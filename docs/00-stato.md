@@ -30,4 +30,4 @@ Nulla.
 
 ## Decisioni aperte
 
-Vedi [Decisioni](01-decisioni.md#scelte-aperte): prima il PC o Android, quale copia di Larry supportare, indirizzo dei testi, come scrivere l'interprete, come si gioca sul telefono.
+Vedi [Decisioni](01-decisioni.md#scelte-aperte): quale copia di Larry supportare, indirizzo dei testi, come si gioca sul telefono.

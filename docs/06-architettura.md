@@ -11,7 +11,7 @@ Ci sono due strade:
 | **A. Da zero dalle specifiche**, con ScummVM come riferimento per i casi dubbi | Codice nostro, leggibile, pensato per chi inizia; struttura come Z-Machine Rebirth | Più lavoro per trovare i comportamenti strani dell'originale |
 | B. Porting del motore AGI di ScummVM, file per file, come in Open Mutant Rebirth | Fedeltà alta da subito; la licenza è compatibile (GPL) | Il motore di ScummVM serve tutte le versioni AGI e le piattaforme dell'epoca: tanto codice che a noi non serve, ed è C++ pensato per il framework di ScummVM |
 
-**Consigliata: A.** AGI è documentato bene e il formato è piccolo (analisi, punto 2). È un interprete come la Z-Machine: si scrive meglio da zero, guardando ScummVM quando le specifiche non bastano. Se si copia una parte di ScummVM, si mette la nota di copyright in cima al file.
+**Scelta: A**, confermata dal maintainer l'11 dicembre 2026. AGI è documentato bene e il formato è piccolo (analisi, punto 2). È un interprete come la Z-Machine: si scrive meglio da zero, guardando ScummVM quando le specifiche non bastano. Se si copia una parte di ScummVM, si mette la nota di copyright in cima al file.
 
 ### Il modello dell'interprete
 
@@ -88,7 +88,7 @@ Le stesse di Z-Machine Rebirth e Open Mutant Rebirth, già nel version catalog c
 
 ### Prima il PC, poi Android
 
-Come in Open Mutant Rebirth: le fasi da 1 a 7 si provano sul PC (`:desktop:run`), Android arriva alla fase 8. Il modulo `:app` resta nel progetto e si compila sempre. È la scelta consigliata e ancora aperta in [Decisioni](01-decisioni.md#scelte-aperte): si può invertire senza buttare nulla.
+Come in Open Mutant Rebirth: le fasi da 1 a 7 si provano sul PC (`:desktop:run`), Android arriva alla fase 8. Il modulo `:app` resta nel progetto e si compila sempre. Scelta confermata dal maintainer l'11 dicembre 2026.
 
 ## 4. Strumenti per il PC
 
