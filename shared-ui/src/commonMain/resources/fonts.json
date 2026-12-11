@@ -1,0 +1,42 @@
+[
+  {
+    "id": "jetbrains-mono",
+    "name": "JetBrains Mono",
+    "author": "JetBrains",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-jetbrains-mono.txt",
+    "source": "https://github.com/JetBrains/JetBrainsMono"
+  },
+  {
+    "id": "ibm-plex-mono",
+    "name": "IBM Plex Mono",
+    "author": "IBM",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-ibm-plex-mono.txt",
+    "source": "https://github.com/IBM/plex"
+  },
+  {
+    "id": "literata",
+    "name": "Literata",
+    "author": "TypeTogether per Google",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-literata.txt",
+    "source": "https://github.com/googlefonts/literata"
+  },
+  {
+    "id": "atkinson-hyperlegible-next",
+    "name": "Atkinson Hyperlegible Next",
+    "author": "Braille Institute of America",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-atkinson-hyperlegible-next.txt",
+    "source": "https://github.com/googlefonts/atkinson-hyperlegible-next"
+  },
+  {
+    "id": "opendyslexic",
+    "name": "OpenDyslexic",
+    "author": "Abbie Gonzalez",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-opendyslexic.txt",
+    "source": "https://github.com/antijingoist/opendyslexic"
+  }
+]

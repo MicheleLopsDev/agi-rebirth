@@ -1,0 +1,55 @@
+# Gradle e build
+.gradle/
+build/
+.kotlin/
+gradle/gradle-daemon-jvm.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Chiavi di firma: non vanno mai nel repository
+*.jks
+*.keystore
+keystore.properties
+
+# File dei giochi AGI originali: il progetto non li distribuisce
+logdir
+picdir
+viewdir
+snddir
+object
+words.tok
+vol.*
+LOGDIR
+PICDIR
+VIEWDIR
+SNDDIR
+OBJECT
+WORDS.TOK
+VOL.*
+*.ovl
+*.OVL
+*.com
+*.COM
+*.exe
+*.EXE
+
+# Salvataggi dei giochi Sierra
+*sg.[0-9]
+*SG.[0-9]
+
+# Cartella dei giochi: resta solo sul tuo computer, tranne il suo LEGGIMI
+games/*
+!games/LEGGIMI.md
+
+# Catalogo locale dell'estrattore (contiene testo del gioco commerciale)
+catalog-local/

@@ -1,0 +1,22 @@
+# Documentazione di AGI Rebirth
+
+Per sapere a che punto siamo: **[Stato del progetto](00-stato.md)**.
+
+Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
+
+1. [Decisioni](01-decisioni.md): scelte prese e scelte aperte.
+2. [Stile del codice](02-stile-del-codice.md): codice da esempio per chi inizia con Kotlin, pochi commenti, solo dove servono.
+3. [Licenze e marchi](03-licenze-e-marchi.md): cosa è libero, cosa no, e le regole che ne derivano.
+4. [Regole generali e metodo delle traduzioni](04-regole-generali-e-traduzioni.md): il documento finale di Z-Machine Rebirth, base del metodo anche qui.
+
+## Flusso di lavoro
+
+- Prima i documenti di analisi, poi il codice.
+- Un documento separato per ogni aspetto del progetto, numerato (`NN-nome.md`).
+- [Stato del progetto](00-stato.md) aggiornato a ogni passo: fatto, in corso, prossimi passi, decisioni aperte.
+- [Decisioni](01-decisioni.md): ogni scelta con data e motivo, le più recenti in cima. Una scelta superata resta, segnata come superata.
+- Quando ci sono più modi di fare una cosa importante, l'assistente propone poche opzioni con quella consigliata; la scelta la fa il maintainer.
+- Prima di ogni sessione di sviluppo l'assistente presenta la lista di classi e risorse da implementare. Il maintainer sceglie quelle che vuole scrivere: per quelle riceve una traccia (cosa fa, ingressi e uscite, casi limite, casi di test) e poi una revisione. Il resto lo implementa l'assistente.
+- Le sessioni si dividono in blocchi brevi: un obiettivo e un punto di controllo per blocco; alla fine l'assistente si ferma, manda un resoconto breve e aspetta il via.
+- I commit vengono preparati dall'assistente; push, release e pubblicazioni solo con l'ok scritto del maintainer.
+- Un passo è "fatto" solo dopo la prova sul dispositivo vero (telefono o PC del maintainer).
