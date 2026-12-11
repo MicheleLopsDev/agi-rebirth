@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Sessione 3, blocco 3b: riempimento e pennello copiati dal disegno di ScummVM; corrette la linea e `F9` del 3a; le 43 stanze di Larry complete in PNG; 83 test | [Sessione 3](09-sessione-3-immagini.md#blocco-3b-fatto) |
 | 2026-12-11 | Sessione 3, blocco 3a: palette EGA, piani, linee di Sierra, lettura dei comandi PIC, `--picture`; i contorni delle 43 stanze di Larry in PNG; 76 test | [Sessione 3](09-sessione-3-immagini.md#blocco-3a-fatto) |
 | 2026-12-11 | Scelte della sessione 3: fai tutto tu, carattere `font8x8` | [Decisioni](01-decisioni.md) |
 | 2026-12-11 | Lista di classi e risorse della sessione 3 (immagini PIC e carattere 8x8), in quattro blocchi | [Sessione 3](09-sessione-3-immagini.md) |
@@ -34,11 +35,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Sessione 3: blocco 3a fatto, prossimo il 3b.
+Sessione 3: blocchi 3a e 3b fatti; il maintainer guarda le 43 stanze in `games/lsl1/pictures`. Prossimo il 3c.
 
 ## Prossimi passi
 
-1. **Blocco 3b**: riempimento e pennello, le 43 immagini complete.
+1. **Il maintainer guarda le stanze** in `games/lsl1/pictures` e dice se sembrano giuste.
+2. **Blocco 3c**: le stanze nella finestra del PC.
 2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte

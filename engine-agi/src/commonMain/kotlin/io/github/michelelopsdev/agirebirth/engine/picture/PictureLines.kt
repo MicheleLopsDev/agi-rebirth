@@ -1,7 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.picture
 
 // Punti e linee sui due piani. Il colore e la priorità correnti si scrivono solo sui piani accesi.
-class PictureLines(private val planes: PicturePlanes) {
+class PictureLines(val planes: PicturePlanes) {
     var color = 0
     var priority = 0
     var colorOn = false
@@ -14,7 +14,7 @@ class PictureLines(private val planes: PicturePlanes) {
         if (priorityOn) planes.priorities[index] = priority.toByte()
     }
 
-    // La linea di Sierra: i due errori partono da metà della distanza più lunga.
+    // La linea di Sierra: l'errore dell'asse più corto parte da metà della distanza più lunga.
     // Va copiata così com'è: un punto diverso cambia dove si ferma un riempimento.
     fun line(fromX: Int, fromY: Int, toX: Int, toY: Int) {
         val x1 = fromX.coerceIn(0, PicturePlanes.WIDTH - 1)
@@ -36,8 +36,8 @@ class PictureLines(private val planes: PicturePlanes) {
         val deltaX = kotlin.math.abs(x2 - x1)
         val deltaY = kotlin.math.abs(y2 - y1)
         val longest = maxOf(deltaX, deltaY)
-        var errorX = if (deltaX >= deltaY) deltaX / 2 else 0
-        var errorY = if (deltaY > deltaX) deltaY / 2 else 0
+        var errorX = if (deltaY > deltaX) deltaY / 2 else 0
+        var errorY = if (deltaY > deltaX) 0 else deltaX / 2
 
         var x = x1
         var y = y1

@@ -5,11 +5,16 @@ import io.github.michelelopsdev.agirebirth.engine.toUnsigned
 // Disegna una PIC: una lista di comandi da F0 a FA, ognuno seguito dai suoi numeri, chiusa da FF.
 // Un comando legge numeri finché non trova un byte da F0 in su, che è il comando successivo.
 fun renderPicture(picture: ByteArray, planes: PicturePlanes = PicturePlanes()): PicturePlanes {
-    PictureReader(picture, PictureLines(planes)).run()
+    val lines = PictureLines(planes)
+    PictureReader(picture, lines, PicturePen(lines)).run()
     return planes
 }
 
-private class PictureReader(private val bytes: ByteArray, private val pen: PictureLines) {
+private class PictureReader(
+    private val bytes: ByteArray,
+    private val pen: PictureLines,
+    private val brush: PicturePen,
+) {
     private var position = 0
 
     fun run() {
@@ -23,9 +28,10 @@ private class PictureReader(private val bytes: ByteArray, private val pen: Pictu
                 0xF5 -> corners(verticalFirst = false)
                 0xF6 -> absoluteLines()
                 0xF7 -> relativeLines()
-                0xF8 -> skipNumbers() // riempimento: arriva nel blocco 3b
-                0xF9 -> nextNumber() // forma del pennello: arriva nel blocco 3b
-                0xFA -> skipNumbers() // punti con il pennello: arrivano nel blocco 3b
+                0xF8 -> fills()
+                // La forma del pennello si legge sempre, anche se è un byte da F0 in su.
+                0xF9 -> { if (position < bytes.size) brush.shape = bytes[position++].toUnsigned() }
+                0xFA -> brushPoints()
                 0xFF -> return
                 // Un byte sconosciuto si salta, come fa l'interprete originale.
                 else -> Unit
@@ -42,8 +48,22 @@ private class PictureReader(private val bytes: ByteArray, private val pen: Pictu
         return value
     }
 
-    private fun skipNumbers() {
-        while (nextNumber() != null) Unit
+    private fun fills() {
+        while (true) {
+            val x = nextNumber() ?: return
+            val y = nextNumber() ?: return
+            fill(pen, x, y)
+        }
+    }
+
+    // Con lo spruzzo, prima di ogni punto c'è il numero che fa partire il generatore pseudo-casuale.
+    private fun brushPoints() {
+        while (true) {
+            if (brush.spray) brush.sprayStart = nextNumber() ?: return
+            val x = nextNumber() ?: return
+            val y = nextNumber() ?: return
+            brush.paint(x, y)
+        }
     }
 
     // F4 e F5: linee a scalino. Dopo il primo punto i numeri sono, a turno, una nuova y e una nuova x.

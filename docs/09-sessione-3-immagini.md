@@ -120,3 +120,17 @@ Scelte del maintainer: **fai tutto tu**, carattere **A** (`font8x8`).
 - Test: 9 per il disegno, 1 su Larry. In tutto **76 test**.
 
 Prova sulla copia del maintainer: `--picture games/lsl1/gioco tutte games/lsl1/pictures` salva le 43 immagini. I contorni si riconoscono: il titolo "Land of the Lounge Lizards" (immagine 1), la facciata dell'hotel con il palo della luce (immagine 11). Senza riempimento alcune immagini sono quasi vuote: la 7, per esempio, è solo un riempimento nero.
+
+### Blocco 3b (fatto)
+
+Riempimento e pennello sono copiati da `engines/agi/picture.cpp` di ScummVM (GPLv3 come noi), letto prima di scrivere il codice.
+
+- `PictureFill.kt`: `fill`, riempimento a righe con una pila di punti. Un punto è vuoto se è bianco sul piano dei colori o rosso su quello delle priorità; con tutti e due i piani accesi conta solo quello dei colori, come nell'originale.
+- `PicturePen`: forma del pennello (dimensione, quadrato o cerchio, spruzzo), le tabelle dei cerchi e il generatore dello spruzzo (`xor 0xB8`). Con lo spruzzo, prima di ogni punto c'è il numero che fa partire il generatore.
+- Due correzioni al blocco 3a, trovate confrontando con ScummVM:
+  - nella linea, la metà della distanza va all'errore dell'asse più corto, non a quello più lungo;
+  - `F9` legge sempre il byte dopo, anche se è da `F0` in su.
+- Il test su Larry torna severo: nessuna delle 43 immagini resta vuota.
+- Test: 7 nuovi per riempimento e pennello. In tutto **83 test**.
+
+Prova sulla copia del maintainer: le 43 immagini in `games/lsl1/pictures` sono complete e a colori. Il titolo (1), la piramide della Sierra (3) e la facciata dell'hotel (11) sembrano giuste. Il controllo a occhio di tutte le stanze lo fa il maintainer.
