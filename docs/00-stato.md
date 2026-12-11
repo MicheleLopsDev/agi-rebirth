@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Sessione 2, blocco 2c: `GameStrings` con il contesto, `StringCatalog`, `--strings` e `--words`; `strings_en.json` di Larry con 1.903 testi; 61 test | [Sessione 2](08-sessione-2-testi.md#blocco-2c-fatto) |
 | 2026-12-11 | Sessione 2, blocco 2b: messaggi delle logiche, vocabolario, inventario; i conteggi di Larry tornano (1.883 messaggi, 1.086 parole in 336 gruppi, 20 oggetti); 52 test | [Sessione 2](08-sessione-2-testi.md#blocco-2b-fatto) |
 | 2026-12-11 | Sessione 2, blocco 2a: indici e volumi (`ResourceDirectory`, `AgiResources`); tutte le 268 risorse di Larry si leggono; 39 test | [Sessione 2](08-sessione-2-testi.md#blocco-2a-fatto) |
 | 2026-12-11 | Lista di classi e risorse della sessione 2 (risorse, testi, foglio di traduzione), in quattro blocchi | [Sessione 2](08-sessione-2-testi.md) |
@@ -29,12 +30,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Sessione 2: blocchi 2a e 2b fatti, prossimo il 2c.
+Sessione 2: blocchi 2a-2c fatti, prossimo il 2d.
 
 ## Prossimi passi
 
-1. **Blocco 2c**: catalogo, `--strings`, `--words`.
-2. **Blocco 2d**: foglio di traduzione.
+1. **Blocco 2d**: foglio di traduzione (`--export-csv`, `--import-csv`).
+2. **Lista di classi della sessione 3** (fase 2: immagini PIC e carattere 8x8).
 
 ## Decisioni aperte
 

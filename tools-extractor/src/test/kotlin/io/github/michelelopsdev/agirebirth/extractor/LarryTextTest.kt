@@ -5,6 +5,8 @@ import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import io.github.michelelopsdev.agirebirth.engine.text.CARRIED_BY_PLAYER
+import io.github.michelelopsdev.agirebirth.engine.text.StringKind
+import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readLogicMessages
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
@@ -45,5 +47,15 @@ class LarryTextTest {
         assertEquals("?", objects[0].name)
         assertEquals("Wallet", objects[1].name)
         assertEquals(CARRIED_BY_PLAYER, objects[1].startRoom)
+    }
+
+    @Test
+    fun `l'estrazione dà 1883 messaggi e 20 nomi con indirizzi diversi`() {
+        val files = larryFiles() ?: return
+        val strings = extractGameStrings(files)
+        assertEquals(1883, strings.count { it.kind == StringKind.MESSAGE })
+        assertEquals(20, strings.count { it.kind == StringKind.OBJECT })
+        assertEquals(strings.size, strings.map { it.address }.distinct().size)
+        assertEquals("object.1", strings.first { it.kind == StringKind.OBJECT }.address)
     }
 }

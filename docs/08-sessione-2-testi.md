@@ -147,3 +147,20 @@ Nel pacchetto `text` di `engine-agi`:
 - `readWord` e `readZeroTerminated` in `TextBytes.kt`; `toUnsigned` in un solo file, `ByteValues.kt`, usato da `resources` e da `text`.
 
 Test: 2 per la decifratura, 3 per i messaggi, 3 per il vocabolario, 2 per l'inventario, 3 su Larry. Su Larry: **1.883 messaggi (1.762 diversi), 1.086 parole in 336 gruppi, 20 oggetti più il segnaposto**, come nell'analisi. In tutto **52 test**.
+
+### Blocco 2c (fatto)
+
+- `extractGameStrings` e `GameString` (`engine-agi`, `text`): prima i messaggi in ordine di logica, poi i 20 nomi degli oggetti (lo 0 si salta). `messageContext` e `objectContext` scrivono il contesto del punto 2. Oltre ai codici previsti spiegano anche `%g` (messaggio della logica 0) e `%o` (nome di un oggetto).
+- `StringCatalog`, `buildCatalog`, `catalogToJson`, `parseCatalog` (`content-pack`): JSON leggibile; nelle traduzioni senza contesto il campo non si scrive.
+- `--strings <cartella> <file>`: rifiuta una cartella che non è un gioco supportato.
+- `--words <cartella>` con `formatVocabulary`: una riga per gruppo, con una nota sui gruppi 0, 1 e 9999. Nel vocabolario ci sono anche parole di più parole, come "look in" o "bottle of".
+- Test: 4 per il contesto, 3 per il catalogo, 1 per `--words`, 1 sull'estrazione di Larry. In tutto **61 test**.
+
+Prova sulla copia del maintainer:
+
+| Comando | Risultato |
+| --- | --- |
+| `--strings games/lsl1/gioco games/lsl1/catalog/strings_en.json` | Scritti 1903 testi: 1883 messaggi e 20 nomi di oggetti |
+| `--words games/lsl1/gioco` | 336 righe, una per gruppo; salvate in `games/lsl1/catalog/words.txt` |
+
+Tutti e due i file stanno in `games/`, fuori da git.
