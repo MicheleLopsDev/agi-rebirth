@@ -105,3 +105,18 @@ Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
 
 1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **4 `PictureFill`**: un algoritmo classico (riempimento con una coda), facile da provare con i test.
 2. Il carattere 8x8: A, B o C (punto 3). Serve solo per il blocco 3d.
+
+Scelte del maintainer: **fai tutto tu**, carattere **A** (`font8x8`).
+
+## 9. Implementazione
+
+### Blocco 3a (fatto)
+
+- `EgaPalette` (`screen`): i 16 colori EGA in ARGB.
+- `PicturePlanes` (`picture`): i due piani di 160x168, bianco e rosso all'inizio.
+- `PictureLines`: punto e linea di Sierra. Le linee verticali e orizzontali sono a parte; le altre usano i due errori che partono da metà della distanza più lunga. Le coordinate fuori dal piano si fermano al bordo.
+- `renderPicture`: legge i comandi `F0`-`F7` e `FF`. `F8`, `F9` e `FA` per ora leggono solo i loro numeri e non disegnano: arrivano nel blocco 3b. Un byte sconosciuto si salta.
+- `--picture <cartella> <numero|tutte> <png o cartella>`: piano dei colori e piano delle priorità affiancati, 640x168.
+- Test: 9 per il disegno, 1 su Larry. In tutto **76 test**.
+
+Prova sulla copia del maintainer: `--picture games/lsl1/gioco tutte games/lsl1/pictures` salva le 43 immagini. I contorni si riconoscono: il titolo "Land of the Lounge Lizards" (immagine 1), la facciata dell'hotel con il palo della luce (immagine 11). Senza riempimento alcune immagini sono quasi vuote: la 7, per esempio, è solo un riempimento nero.

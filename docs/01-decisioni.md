@@ -6,6 +6,8 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-11 | Carattere 8x8 dei testi del gioco: **`font8x8` di Daniel Hepper**, se la licenza di pubblico dominio è confermata nel repository (vedi [Sessione 3](09-sessione-3-immagini.md#3-il-carattere-8x8-da-scegliere)) | Scelta del maintainer: libero da obblighi e già con le lettere accentate |
+| 2026-12-11 | Sessioni 2 e 3: le classi le scrive tutte l'assistente | Scelta del maintainer: "fai tutto tu" |
 | 2026-12-11 | **L'interprete si scrive da zero dalle specifiche AGI**, con ScummVM come riferimento per i casi dubbi (vedi [Architettura](06-architettura.md#1-come-si-scrive-linterprete)) | Scelta del maintainer: AGI è piccolo e documentato; codice nostro e leggibile, come in Z-Machine Rebirth |
 | 2026-12-11 | **Prima il PC, poi Android**: fasi 1-7 sul PC, Android alla fase 8; `:app` si compila sempre | Scelta del maintainer: grafica e logiche si controllano più comodamente sul PC, come in Open Mutant Rebirth |
 | 2026-12-11 | Stessa struttura di cartelle e moduli degli altri progetti (`engine-agi`, `content-pack`, `shared-ui`, `app`, `tools-extractor`, `desktop`, `games`), pacchetto base `io.github.michelelopsdev.agirebirth` | Stesso modo di lavorare: si ritrova tutto dove ci si aspetta |
@@ -21,5 +23,4 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 | --- | --- | --- |
 | Quale copia di Larry è la versione supportata? | La copia del maintainer (AGI 2.440), riconosciuta dalle impronte dei singoli file; in più la versione GOG, se ha file diversi | **La copia del maintainer**, dalle impronte dei singoli file come in Open Mutant Rebirth (vedi [Analisi](05-analisi-formato-e-larry.md#1-la-copia-del-maintainer)) |
 | Indirizzo dei testi nelle traduzioni | Numero della logica + numero del messaggio (`53.12`); il testo inglese come chiave | **Logica + messaggio**: fisso per una release, come l'indirizzo in Zork |
-| Quale carattere 8x8 per i testi del gioco? | `font8x8` di Daniel Hepper (pubblico dominio, da verificare); Ultimate Oldschool PC Font Pack (CC BY-SA 4.0); disegnato dal progetto (CC0) | **`font8x8`** (vedi [Sessione 3](09-sessione-3-immagini.md#3-il-carattere-8x8-da-scegliere)) |
 | Come si gioca sul telefono? | Solo tastiera; tastiera con comandi rapidi come in Z-Machine Rebirth; anche tocco sullo schermo per camminare | Da valutare in un documento dedicato |

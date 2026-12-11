@@ -13,6 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Sessione 3, blocco 3a: palette EGA, piani, linee di Sierra, lettura dei comandi PIC, `--picture`; i contorni delle 43 stanze di Larry in PNG; 76 test | [Sessione 3](09-sessione-3-immagini.md#blocco-3a-fatto) |
+| 2026-12-11 | Scelte della sessione 3: fai tutto tu, carattere `font8x8` | [Decisioni](01-decisioni.md) |
 | 2026-12-11 | Lista di classi e risorse della sessione 3 (immagini PIC e carattere 8x8), in quattro blocchi | [Sessione 3](09-sessione-3-immagini.md) |
 | 2026-12-11 | Sessione 2, blocco 2d: foglio di traduzione (`--export-csv`, `--import-csv`) con le colonne di Z-Machine Rebirth; il foglio di Larry ha 1.903 righe e torna identico; 66 test. **Sessione 2 conclusa: la traduzione può cominciare** | [Sessione 2](08-sessione-2-testi.md#come-si-traduce-larry) |
 | 2026-12-11 | Sessione 2, blocco 2c: `GameStrings` con il contesto, `StringCatalog`, `--strings` e `--words`; `strings_en.json` di Larry con 1.903 testi; 61 test | [Sessione 2](08-sessione-2-testi.md#blocco-2c-fatto) |
@@ -32,11 +34,11 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Nulla. Sessione 2 conclusa.
+Sessione 3: blocco 3a fatto, prossimo il 3b.
 
 ## Prossimi passi
 
-1. **Il maintainer sceglie** le classi della [Sessione 3](09-sessione-3-immagini.md#8-da-scegliere) e il carattere 8x8.
+1. **Blocco 3b**: riempimento e pennello, le 43 immagini complete.
 2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte

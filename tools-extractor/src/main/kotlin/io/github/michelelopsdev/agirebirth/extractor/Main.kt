@@ -7,10 +7,14 @@ import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.engine.picture.renderPicture
+import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
+import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
 import java.io.File
+import javax.imageio.ImageIO
 import kotlin.system.exitProcess
 
 fun main(arguments: Array<String>) {
@@ -21,6 +25,7 @@ fun main(arguments: Array<String>) {
         command == "--hashes" && folder != null -> println(hashesJson(readGameFolder(folder)))
         command == "--strings" && folder != null && arguments.size == 3 -> extractStrings(folder, File(arguments[2]))
         command == "--words" && folder != null -> printWords(folder)
+        command == "--picture" && folder != null && arguments.size == 4 -> savePicture(folder, arguments[2], File(arguments[3]))
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
         command == "--import-csv" && arguments.size == 5 ->
             importSheet(File(arguments[1]), File(arguments[2]), arguments[3], File(arguments[4]))
@@ -30,6 +35,7 @@ fun main(arguments: Array<String>) {
             println("  --hashes <cartella>   stampa i file dei dati AGI nel formato di supported-games.json")
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
+            println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
             exitProcess(1)
@@ -101,4 +107,27 @@ private fun readExisting(file: File): String {
         exitProcess(1)
     }
     return file.readText(Charsets.UTF_8)
+}
+
+// "tutte" salva ogni immagine nella cartella data, con il nome pic-<numero>.png.
+private fun savePicture(folder: File, which: String, output: File) {
+    val resources = AgiResources(readGameFolder(folder))
+    if (which == "tutte") {
+        output.mkdirs()
+        val numbers = resources.numbers(ResourceType.PICTURE)
+        for (number in numbers) {
+            val image = picturePlanesImage(renderPicture(resources.picture(number)))
+            ImageIO.write(image, "png", File(output, "pic-%03d.png".format(number)))
+        }
+        println("Salvate ${numbers.size} immagini in ${output.path}")
+        return
+    }
+    val number = which.toIntOrNull()
+    if (number == null || !resources.has(ResourceType.PICTURE, number)) {
+        println("Non c'è l'immagine $which. Le immagini sono: ${resources.numbers(ResourceType.PICTURE).joinToString(", ")}")
+        exitProcess(2)
+    }
+    output.absoluteFile.parentFile.mkdirs()
+    ImageIO.write(picturePlanesImage(renderPicture(resources.picture(number))), "png", output)
+    println("Salvata l'immagine $number in ${output.path}")
 }
