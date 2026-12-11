@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 11 dicembre 2026
-**Fase attuale:** fase 1, sessione 2 (risorse e testi); fase 0 conclusa. Il motore non è ancora iniziato.
+**Fase attuale:** fase 1 conclusa (risorse e testi). Prossima: fase 2, immagini PIC e carattere 8x8. Il motore non è ancora iniziato.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Sessione 2, blocco 2d: foglio di traduzione (`--export-csv`, `--import-csv`) con le colonne di Z-Machine Rebirth; il foglio di Larry ha 1.903 righe e torna identico; 66 test. **Sessione 2 conclusa: la traduzione può cominciare** | [Sessione 2](08-sessione-2-testi.md#come-si-traduce-larry) |
 | 2026-12-11 | Sessione 2, blocco 2c: `GameStrings` con il contesto, `StringCatalog`, `--strings` e `--words`; `strings_en.json` di Larry con 1.903 testi; 61 test | [Sessione 2](08-sessione-2-testi.md#blocco-2c-fatto) |
 | 2026-12-11 | Sessione 2, blocco 2b: messaggi delle logiche, vocabolario, inventario; i conteggi di Larry tornano (1.883 messaggi, 1.086 parole in 336 gruppi, 20 oggetti); 52 test | [Sessione 2](08-sessione-2-testi.md#blocco-2b-fatto) |
 | 2026-12-11 | Sessione 2, blocco 2a: indici e volumi (`ResourceDirectory`, `AgiResources`); tutte le 268 risorse di Larry si leggono; 39 test | [Sessione 2](08-sessione-2-testi.md#blocco-2a-fatto) |
@@ -30,12 +31,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Sessione 2: blocchi 2a-2c fatti, prossimo il 2d.
+Nulla. Sessione 2 conclusa.
 
 ## Prossimi passi
 
-1. **Blocco 2d**: foglio di traduzione (`--export-csv`, `--import-csv`).
-2. **Lista di classi della sessione 3** (fase 2: immagini PIC e carattere 8x8).
+1. **Lista di classi della sessione 3** (fase 2: immagini PIC e carattere 8x8).
+2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte
 

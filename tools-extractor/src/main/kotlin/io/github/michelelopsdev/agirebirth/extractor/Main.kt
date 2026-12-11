@@ -5,6 +5,7 @@ import io.github.michelelopsdev.agirebirth.content.VerificationResult
 import io.github.michelelopsdev.agirebirth.content.buildCatalog
 import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
+import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
@@ -20,12 +21,17 @@ fun main(arguments: Array<String>) {
         command == "--hashes" && folder != null -> println(hashesJson(readGameFolder(folder)))
         command == "--strings" && folder != null && arguments.size == 3 -> extractStrings(folder, File(arguments[2]))
         command == "--words" && folder != null -> printWords(folder)
+        command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
+        command == "--import-csv" && arguments.size == 5 ->
+            importSheet(File(arguments[1]), File(arguments[2]), arguments[3], File(arguments[4]))
         else -> {
             println("AGI Rebirth, strumenti per il PC.")
             println("  --verify <cartella>   dice se la cartella contiene un gioco supportato")
             println("  --hashes <cartella>   stampa i file dei dati AGI nel formato di supported-games.json")
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
+            println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
+            println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
             exitProcess(1)
         }
     }
@@ -67,4 +73,32 @@ private fun printWords(folder: File) {
         exitProcess(2)
     }
     println(formatVocabulary(readVocabulary(words)))
+}
+
+private fun exportSheet(catalogFile: File, output: File) {
+    val catalog = parseCatalog(readExisting(catalogFile))
+    output.absoluteFile.parentFile.mkdirs()
+    output.bufferedWriter(Charsets.UTF_8).use { writeSheet(catalog, it) }
+    println("Foglio con ${catalog.strings.size} testi: ${output.path}")
+}
+
+private fun importSheet(catalogFile: File, sheet: File, language: String, output: File) {
+    val original = parseCatalog(readExisting(catalogFile))
+    // Excel salva il CSV con un segno di codifica (BOM) all'inizio, che rovinerebbe il nome della prima colonna.
+    val text = readExisting(sheet).removePrefix("\uFEFF")
+    val result = readSheet(original, text.reader(), language)
+    output.absoluteFile.parentFile.mkdirs()
+    output.writeText(catalogToJson(result.catalog) + "\n", Charsets.UTF_8)
+    println("Tradotti e rivisti: ${result.translated}")
+    println("Solo bozza:         ${result.fromDraft}")
+    println("Ancora in inglese:  ${result.missing}")
+    println("Scritto ${output.path}")
+}
+
+private fun readExisting(file: File): String {
+    if (!file.isFile) {
+        println("File non trovato: ${file.path}")
+        exitProcess(1)
+    }
+    return file.readText(Charsets.UTF_8)
 }

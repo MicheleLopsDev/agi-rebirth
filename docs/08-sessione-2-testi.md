@@ -164,3 +164,30 @@ Prova sulla copia del maintainer:
 | `--words games/lsl1/gioco` | 336 righe, una per gruppo; salvate in `games/lsl1/catalog/words.txt` |
 
 Tutti e due i file stanno in `games/`, fuori da git.
+
+### Blocco 2d (fatto)
+
+- `TranslationSheet.kt` (`tools-extractor`): `writeSheet`, `readSheet`, `keepSpaces`, ripresi da Z-Machine Rebirth. Le colonne sono le stesse; nella colonna `oggetto` va il numero dell'oggetto per i nomi dell'inventario.
+- `--export-csv` e `--import-csv`, con il BOM di Excel tolto alla lettura.
+- Test: 5 per il foglio. In tutto **66 test**.
+
+Prova sulla copia del maintainer: il foglio `games/lsl1/catalog/lsl1-it.csv` ha 1.903 righe. Riletto senza traduzioni, dà uno `strings_it.json` con tutti i testi uguali all'inglese, a capo e virgolette compresi.
+
+## Come si traduce Larry
+
+Lo stesso flusso di Zork ([Foglio di traduzione di Z-Machine Rebirth](https://github.com/MicheleLopsDev/zmachine-rebirth/blob/main/docs/19-foglio-di-traduzione.md)):
+
+1. Estrai i testi e crea il foglio (comandi del punto 1).
+2. In Google Fogli: *File → Importa → Carica* `lsl1-it.csv`, separatore **virgola**, senza *Converti testo in numeri, date e formule*. Il foglio resta privato nel tuo Drive: contiene il testo del gioco.
+3. In F2 scrivi `=GOOGLETRANSLATE(D2;"en";"it")` e trascinala in basso. Poi *Copia* e *Incolla speciale → Solo valori* sulla colonna `bozza`.
+4. Rivedi e scrivi la versione giusta nella colonna `traduzione`, guardando il `contesto`.
+5. *File → Scarica → CSV* e rileggi con `--import-csv`.
+
+Regole in più per AGI:
+
+- **I codici `%v`, `%m`, `%w`, `%s`, `%g`, `%o` non si traducono e non si spostano a caso.** Google Translate a volte ci mette uno spazio in mezzo (`% w1`): va tolto.
+- **Gli a capo dentro i messaggi** (il quiz) si rifanno a mano: Google Translate li perde. Il contesto dice quante righe c'erano e quanto era lunga la più lunga.
+- **Prima un glossario** con i nomi ricorrenti (Lefty's, il casinò, la discoteca…) e il tono delle battute.
+- I nomi degli oggetti hanno la maiuscola come nell'originale ("Wallet" → "Portafoglio").
+
+L'interprete non usa ancora `strings_it.json`: lo farà nella fase 7. Intanto la traduzione può andare avanti.
