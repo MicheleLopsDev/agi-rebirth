@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 11 dicembre 2026
-**Fase attuale:** fase 0, sessione 1 (scheletro e importazione). Il motore non è ancora iniziato.
+**Fase attuale:** fase 1, sessione 2 (risorse e testi); fase 0 conclusa. Il motore non è ancora iniziato.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Lista di classi e risorse della sessione 2 (risorse, testi, foglio di traduzione), in quattro blocchi | [Sessione 2](08-sessione-2-testi.md) |
 | 2026-12-11 | Sessione 1, blocco 1c: finestra di importazione sul PC, `--verify` e `--hashes`, la copia di Larry riconosciuta; 29 test; provato dal maintainer | [Sessione 1](07-sessione-1-importazione.md#blocco-1c-fatto) |
 | 2026-12-11 | Sessione 1, blocco 1b: `GameFiles`, `Sha256`, `SupportedGame`, `GameVerifier`, `GameInstaller`, `supported-games.json` con Larry; 24 test | [Sessione 1](07-sessione-1-importazione.md#blocco-1b-fatto) |
 | 2026-12-11 | Sessione 1, blocco 1a: scheletro Gradle con i sei moduli, finestra di prova sul PC, configurazione **desktop**, app Android che si compila; provato dal maintainer in Android Studio | [Sessione 1](07-sessione-1-importazione.md#9-implementazione) |
@@ -30,7 +31,8 @@ Nulla. Sessione 1 conclusa e provata sul PC.
 
 ## Prossimi passi
 
-1. **Lista di classi della sessione 2** (fase 1: risorse, messaggi, vocabolario, inventario, `--strings`, `--export-csv`, `--words`).
+1. **Il maintainer sceglie le classi** della [Sessione 2](08-sessione-2-testi.md#8-da-scegliere) che vuole scrivere.
+2. **Sessione 2**, blocchi 2a-2d.
 
 ## Decisioni aperte
 

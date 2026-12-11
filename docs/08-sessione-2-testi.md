@@ -1,0 +1,125 @@
+# Sessione 2: risorse, testi e foglio di traduzione
+
+*Scritto l'11 dicembre 2026.* Seconda sessione di sviluppo, fase 1 dell'[Architettura](06-architettura.md#6-piano-a-fasi). L'interprete impara a leggere i volumi, i messaggi delle logiche, il vocabolario e l'inventario. I tool estraggono tutti i testi di Larry in `strings_en.json` e li portano nel foglio di traduzione, come in Z-Machine Rebirth. **Alla fine di questa sessione la traduzione può cominciare**, mentre il resto del motore va avanti.
+
+Come sempre: qui sotto la lista di classi e risorse. Il maintainer ha detto "fai tutto tu" per la sessione 1. Se vuole scrivere qualche classe di questa sessione, indica i numeri.
+
+## 1. Cosa deve succedere
+
+```
+gradlew :tools-extractor:run --args="--strings games/lsl1/gioco games/lsl1/catalog/strings_en.json"
+gradlew :tools-extractor:run --args="--export-csv games/lsl1/catalog/strings_en.json games/lsl1/catalog/lsl1-it.csv"
+gradlew :tools-extractor:run --args="--import-csv games/lsl1/catalog/strings_en.json games/lsl1/catalog/lsl1-it.csv it games/lsl1/catalog/strings_it.json"
+gradlew :tools-extractor:run --args="--words games/lsl1/gioco"
+```
+
+1. `--strings` legge la cartella del gioco, controlla che sia supportato e scrive tutti i testi: i 1.883 messaggi delle 46 logiche e i nomi dei 20 oggetti dell'inventario.
+2. `--export-csv` crea il foglio con **le stesse colonne di Z-Machine Rebirth**, così in Google Fogli si lavora allo stesso modo.
+3. `--import-csv` rilegge il foglio tradotto e dice quanti testi sono rivisti, quanti solo in bozza e quanti rimasti in inglese.
+4. `--words` stampa il vocabolario per gruppi di sinonimi: serve per scrivere `input_it.json`.
+
+I file finiscono in `games/lsl1/catalog/`, fuori da git perché contengono il testo del gioco.
+
+## 2. Il formato di `strings_<lingua>.json`
+
+Uguale a quello di Z-Machine Rebirth. Cambiano solo l'intestazione e il valore di `address`.
+
+```json
+{
+    "game": "lsl1",
+    "interpreter": "2.440",
+    "language": "en",
+    "strings": [
+        { "address": "0.12", "kind": "message", "text": "…", "context": "logica 0" },
+        { "address": "object.5", "kind": "object", "text": "…", "context": "oggetto dell'inventario, all'inizio nella stanza 32" }
+    ]
+}
+```
+
+| `kind` | `address` | Cosa aspettarsi |
+| --- | --- | --- |
+| `message` | `<logica>.<messaggio>`, per esempio `53.12` | Quasi sempre una frase intera. Può contenere codici e a capo fissi |
+| `object` | `object.<numero>` | Nome di un oggetto dell'inventario, con la maiuscola come nell'originale |
+
+L'oggetto 0 (`?`) è un segnaposto del gioco e non si estrae. I messaggi con puntatore vuoto non esistono e non si estraggono.
+
+### Il contesto
+
+Il contesto aiuta chi traduce, perché Google Translate non lo vede:
+
+| Cosa c'è nel testo | Contesto |
+| --- | --- |
+| Sempre | `logica N`: di solito la logica N è la stanza N, mentre le logiche basse sono comuni a tutto il gioco |
+| Codici | Cosa vuol dire ognuno: `%w1 = parola scritta dal giocatore`, `%v18 = numero`, `%m10 = messaggio 10 di questa logica`, `%s3 = testo` |
+| A capo fissi | `a capo fissi: 5 righe, la più lunga 26 caratteri`, per rifare l'impaginazione (il quiz) |
+| Oggetti | `oggetto dell'inventario, all'inizio nella stanza N` oppure `in tasca a Larry` (stanza 255) |
+
+Nella fase 3, con il disassemblatore, il contesto saprà anche **come** si stampa un messaggio (finestra o posizione fissa sullo schermo), e quindi quanto spazio ha.
+
+## 3. Classi
+
+| # | Classe | Modulo | Cosa fa | Difficoltà |
+| --- | --- | --- | --- | --- |
+| 1 | `ResourceDirectory` | `:engine-agi`, `resources` | Legge un indice (`logdir`, `picdir`…): per ogni numero, il volume e la posizione; `FF FF FF` vuol dire risorsa assente | Facile |
+| 2 | `AgiResources` | `:engine-agi`, `resources` | Dai `GameFiles` dà i byte di una logica, immagine, VIEW o suono per numero. Controlla l'intestazione `12 34`, il volume e la lunghezza; se non tornano lancia `ResourceException` con il nome della risorsa | Media |
+| 3 | `AvisDurgan` | `:engine-agi`, `text` | Decifra i byte con lo XOR della chiave `Avis Durgan` ripetuta | Facile |
+| 4 | `LogicMessages` | `:engine-agi`, `text` | Dalla logica: lunghezza del bytecode, poi i messaggi numerati da 1. Salta i puntatori vuoti e legge i testi decifrati fino allo zero | Media |
+| 5 | `Vocabulary` | `:engine-agi`, `text` | Legge `words.tok`: parole con il loro gruppo, `groupOf(parola)`, `wordsOf(gruppo)`. Le lettere sono in XOR con `7F` e ogni parola riusa l'inizio della precedente | Media |
+| 6 | `InventoryObjects` | `:engine-agi`, `text` | Legge `object`, decifrato con `Avis Durgan`: per ogni oggetto il nome e la stanza iniziale (255 = in tasca a Larry) | Facile |
+| 7 | `GameStrings` | `:engine-agi`, `text` | Mette insieme messaggi e nomi in un elenco di `GameString` (indirizzo, tipo, testo, contesto), con il contesto del punto 2 | Media |
+| 8 | `StringCatalog` | `:content-pack` | Scrive e legge `strings_<lingua>.json` con kotlinx.serialization | Facile |
+| 9 | `--strings` | `:tools-extractor` | Verifica la cartella, estrae e scrive il catalogo | Facile |
+| 10 | `TranslationSheet` | `:tools-extractor` | `--export-csv` e `--import-csv`, con Apache Commons CSV. Si parte da quello di Z-Machine Rebirth: stesse colonne, stessa regola traduzione → bozza → inglese, spazi iniziali e finali rimessi da soli | Facile (riuso) |
+| 11 | `--words` | `:tools-extractor` | Il vocabolario per gruppi, una riga per gruppo: `12: look, examine, check` | Facile |
+
+## 4. Risorse
+
+| Risorsa | Dove | Contenuto |
+| --- | --- | --- |
+| `games/lsl1/catalog/` | Fuori da git | `strings_en.json`, il foglio CSV, `strings_it.json` |
+| `local.properties` | Fuori da git | Già c'è `agi.game.dir`, usato dai test sulla copia vera |
+
+Nessuna risorsa nuova nel repository: i testi del gioco non ci vanno mai.
+
+## 5. Test
+
+| Test | Modulo | File del gioco? |
+| --- | --- | --- |
+| `ResourceDirectory` legge volume e posizione da tre byte | `:engine-agi` | No, byte scritti nel test |
+| `ResourceDirectory` salta le risorse `FF FF FF` | `:engine-agi` | No |
+| `AgiResources` legge una risorsa da un volume finto | `:engine-agi` | No |
+| `AgiResources` lancia `ResourceException` se manca `12 34` | `:engine-agi` | No |
+| `AvisDurgan` decifrato due volte torna uguale | `:engine-agi` | No |
+| `LogicMessages` legge due messaggi e salta un puntatore vuoto (logica finta) | `:engine-agi` | No |
+| `Vocabulary` ricostruisce le parole che riusano l'inizio della precedente | `:engine-agi` | No |
+| `InventoryObjects` legge nome e stanza (file finto) | `:engine-agi` | No |
+| Il contesto spiega i codici e conta gli a capo | `:engine-agi` | No |
+| `StringCatalog` scrive e rilegge lo stesso catalogo | `:content-pack` | No |
+| Il foglio: intestazione, virgolette e a capo, priorità traduzione/bozza/inglese, spazi | `:tools-extractor` | No |
+| Larry: tutte le risorse dei quattro indici si leggono (46, 43, 151, 28) | `:tools-extractor` | Sì |
+| Larry: 1.883 messaggi, 1.086 parole in 336 gruppi, 20 oggetti | `:tools-extractor` | Sì |
+
+I numeri attesi vengono dall'[Analisi](05-analisi-formato-e-larry.md#3-quanto-ce-da-tradurre). Nei test non si copia il testo del gioco: si controllano solo conteggi e pochi nomi di una parola.
+
+## 6. Casi limite
+
+- Indice più corto di un multiplo di 3: si ignora il pezzo finale.
+- Risorsa in un volume che non c'è (`vol.3`): `ResourceException`, non un crash senza spiegazione.
+- Logica senza messaggi: elenco vuoto.
+- Due messaggi con lo stesso testo: restano due righe, perché hanno indirizzi diversi. Nel foglio si traducono una volta e si copia; un aiuto per farlo si valuta dopo.
+- Parole del vocabolario con il gruppo 0 (parole ignorate, come "the") e 9999 (resto della riga): `--words` le segnala.
+
+## 7. Blocchi
+
+| Blocco | Obiettivo | Punto di controllo |
+| --- | --- | --- |
+| 2a | Classi 1-2: indici e volumi | Il test su Larry legge tutte le risorse |
+| 2b | Classi 3-6: messaggi, vocabolario, inventario | I conteggi di Larry tornano |
+| 2c | Classi 7-9 e 11: catalogo, `--strings`, `--words` | Hai `strings_en.json` di Larry e la lista dei gruppi |
+| 2d | Classe 10: foglio di traduzione | Il CSV si apre in Google Fogli come quello di Zork |
+
+Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
+
+## 8. Da scegliere
+
+Il maintainer indica i numeri delle classi che vuole scrivere lui. Per allenarsi consiglio la **5 `Vocabulary`**: un piccolo formato binario con un trucco (le parole che riusano l'inizio della precedente), facile da provare con i test. Se il maintainer dice "fai tutto tu", le scrive l'assistente.

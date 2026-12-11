@@ -70,7 +70,7 @@ Le fonti sono le *AGI Specifications* della comunità e il motore AGI di ScummVM
 | Caratteri | circa 99.000 | — |
 | Lunghezza dei messaggi | mediana 39 caratteri, massimo 490 | — |
 | Vocabolario del parser | 1.086 parole in 336 gruppi | — |
-| Oggetti dell'inventario | 21 | — |
+| Oggetti dell'inventario | 20, più il segnaposto 0 | — |
 
 **Larry ha più o meno lo stesso numero di testi di Zork I.** Le logiche con più messaggi sono la 53 (187), la 0 (178), la 36 (113), la 15 (83) e la 22 (72).
 
@@ -91,7 +91,7 @@ Il metodo di Z-Machine Rebirth vale quasi pari pari:
 | Indirizzo del testo | **Numero della logica + numero del messaggio** (per esempio `53.12`): fisso per una data release, come l'indirizzo in Zork |
 | `strings_<lingua>.json` nel pacchetto | Uguale |
 | `input_<lingua>.json`: parole italiane → parole del dizionario inglese | Uguale: le parole italiane si trasformano in parole di `words.tok`. Basta una parola qualunque del gruppo giusto |
-| `objects_<lingua>.json` con genere e numero | Serve meno: i messaggi sono quasi sempre frasi intere. I 21 nomi dell'inventario si traducono come testi |
+| `objects_<lingua>.json` con genere e numero | Serve meno: i messaggi sono quasi sempre frasi intere. I 20 nomi dell'inventario si traducono come testi |
 | Desinenze tra graffe | Probabilmente inutili; da rivalutare dopo aver giocato in italiano |
 | Codici di Zork da non toccare | I codici `%v`, `%m`, `%w`, `%s` |
 
