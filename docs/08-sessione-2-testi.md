@@ -123,3 +123,15 @@ Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
 ## 8. Da scegliere
 
 Il maintainer indica i numeri delle classi che vuole scrivere lui. Per allenarsi consiglio la **5 `Vocabulary`**: un piccolo formato binario con un trucco (le parole che riusano l'inizio della precedente), facile da provare con i test. Se il maintainer dice "fai tutto tu", le scrive l'assistente.
+
+Scelta del maintainer: **fai tutto tu**.
+
+## 9. Implementazione
+
+### Blocco 2a (fatto)
+
+- `readResourceDirectory` e `ResourceLocation` (`engine-agi`, pacchetto `resources`): 3 byte per risorsa, `FF FF FF` saltato, pezzo finale incompleto ignorato.
+- `AgiResources`: `numbers`, `has`, `load` e le scorciatoie `logic`, `picture`, `view`, `sound`. Ogni errore (risorsa assente, volume mancante, `12 34` assente, volume diverso, lunghezza oltre la fine) dà una `ResourceException` che dice quale risorsa e quale volume.
+- `ResourceType` tiene il nome del file indice e il nome in italiano della risorsa, usato nei messaggi di errore.
+- `Byte.toUnsigned()`: in Kotlin un `Byte` va da -128 a 127, mentre nei formati AGI ogni byte è un numero da 0 a 255.
+- Test: 3 per gli indici, 6 per i volumi, 1 su Larry. Il test su Larry legge tutte le risorse: 46 logiche, 43 immagini, 151 VIEW e 28 suoni. In tutto **39 test**.
