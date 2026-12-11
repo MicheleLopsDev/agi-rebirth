@@ -10,6 +10,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 4. [Regole generali e metodo delle traduzioni](04-regole-generali-e-traduzioni.md): il documento finale di Z-Machine Rebirth, base del metodo anche qui.
 5. [Analisi del formato AGI e della copia di Larry](05-analisi-formato-e-larry.md): file, impronte, versione, quanto testo c'è da tradurre e cosa serve per leggerlo.
 6. [Architettura](06-architettura.md): come si scrive l'interprete, moduli, versioni, strumenti, verifica e piano a fasi.
+7. [Sessione 1: scheletro e importazione](07-sessione-1-importazione.md): classi, risorse, test e blocchi della prima sessione di sviluppo.
 
 ## Flusso di lavoro
 

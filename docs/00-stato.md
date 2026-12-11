@@ -13,6 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Lista di classi e risorse della sessione 1 (scheletro e importazione), in tre blocchi | [Sessione 1](07-sessione-1-importazione.md) |
+| 2026-12-11 | Scelte confermate: interprete da zero, prima il PC | [Decisioni](01-decisioni.md) |
 | 2026-12-11 | Repository avviato: README, LICENSE GPLv3, `.gitignore`, `.gitattributes`, `games/LEGGIMI.md` | [README](../README.md) |
 | 2026-12-11 | Risorse comuni copiate da Z-Machine Rebirth: wrapper Gradle, version catalog, `gradle.properties`, caratteri OFL con licenze, regole generali | [Decisioni](01-decisioni.md) |
 | 2026-12-11 | Architettura: interprete scritto da zero dalle specifiche, moduli e pacchetti, versioni, strumenti, verifica con la partita completa, piano in 10 fasi; prima il PC | [Architettura](06-architettura.md) |
@@ -25,8 +27,8 @@ Nulla.
 
 ## Prossimi passi
 
-1. **Lista di classi e risorse della sessione 1** (fase 0 dell'[Architettura](06-architettura.md#6-piano-a-fasi)): scheletro per Android Studio, moduli vuoti, importazione della cartella del gioco con le impronte, `--verify` e `--hashes`.
-2. **Sessione 1**, in blocchi brevi, con la prova sul PC.
+1. **Il maintainer sceglie le classi** della [Sessione 1](07-sessione-1-importazione.md#8-da-scegliere) che vuole scrivere.
+2. **Sessione 1**, blocchi 1a-1c, con la prova sul PC.
 
 ## Decisioni aperte
 
