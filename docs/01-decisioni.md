@@ -21,4 +21,5 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 | --- | --- | --- |
 | Quale copia di Larry è la versione supportata? | La copia del maintainer (AGI 2.440), riconosciuta dalle impronte dei singoli file; in più la versione GOG, se ha file diversi | **La copia del maintainer**, dalle impronte dei singoli file come in Open Mutant Rebirth (vedi [Analisi](05-analisi-formato-e-larry.md#1-la-copia-del-maintainer)) |
 | Indirizzo dei testi nelle traduzioni | Numero della logica + numero del messaggio (`53.12`); il testo inglese come chiave | **Logica + messaggio**: fisso per una release, come l'indirizzo in Zork |
+| Quale carattere 8x8 per i testi del gioco? | `font8x8` di Daniel Hepper (pubblico dominio, da verificare); Ultimate Oldschool PC Font Pack (CC BY-SA 4.0); disegnato dal progetto (CC0) | **`font8x8`** (vedi [Sessione 3](09-sessione-3-immagini.md#3-il-carattere-8x8-da-scegliere)) |
 | Come si gioca sul telefono? | Solo tastiera; tastiera con comandi rapidi come in Z-Machine Rebirth; anche tocco sullo schermo per camminare | Da valutare in un documento dedicato |

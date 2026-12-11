@@ -12,6 +12,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 6. [Architettura](06-architettura.md): come si scrive l'interprete, moduli, versioni, strumenti, verifica e piano a fasi.
 7. [Sessione 1: scheletro e importazione](07-sessione-1-importazione.md): classi, risorse, test e blocchi della prima sessione di sviluppo.
 8. [Sessione 2: risorse, testi e foglio di traduzione](08-sessione-2-testi.md): indici, volumi, messaggi, vocabolario, inventario, `--strings`, `--words` e il foglio CSV.
+9. [Sessione 3: immagini PIC e carattere 8x8](09-sessione-3-immagini.md): come è fatta una PIC, linee, riempimento, pennello, `--picture`, la finestra con le stanze e il carattere dei testi.
 
 ## Flusso di lavoro
 

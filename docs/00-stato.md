@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 11 dicembre 2026
-**Fase attuale:** fase 1 conclusa (risorse e testi). Prossima: fase 2, immagini PIC e carattere 8x8. Il motore non è ancora iniziato.
+**Fase attuale:** fase 2, sessione 3 (immagini PIC e carattere 8x8); fasi 0 e 1 concluse. Il motore non è ancora iniziato.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Lista di classi e risorse della sessione 3 (immagini PIC e carattere 8x8), in quattro blocchi | [Sessione 3](09-sessione-3-immagini.md) |
 | 2026-12-11 | Sessione 2, blocco 2d: foglio di traduzione (`--export-csv`, `--import-csv`) con le colonne di Z-Machine Rebirth; il foglio di Larry ha 1.903 righe e torna identico; 66 test. **Sessione 2 conclusa: la traduzione può cominciare** | [Sessione 2](08-sessione-2-testi.md#come-si-traduce-larry) |
 | 2026-12-11 | Sessione 2, blocco 2c: `GameStrings` con il contesto, `StringCatalog`, `--strings` e `--words`; `strings_en.json` di Larry con 1.903 testi; 61 test | [Sessione 2](08-sessione-2-testi.md#blocco-2c-fatto) |
 | 2026-12-11 | Sessione 2, blocco 2b: messaggi delle logiche, vocabolario, inventario; i conteggi di Larry tornano (1.883 messaggi, 1.086 parole in 336 gruppi, 20 oggetti); 52 test | [Sessione 2](08-sessione-2-testi.md#blocco-2b-fatto) |
@@ -35,7 +36,7 @@ Nulla. Sessione 2 conclusa.
 
 ## Prossimi passi
 
-1. **Lista di classi della sessione 3** (fase 2: immagini PIC e carattere 8x8).
+1. **Il maintainer sceglie** le classi della [Sessione 3](09-sessione-3-immagini.md#8-da-scegliere) e il carattere 8x8.
 2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte

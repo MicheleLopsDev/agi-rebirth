@@ -1,0 +1,107 @@
+# Sessione 3: immagini PIC e carattere 8x8
+
+*Scritto l'11 dicembre 2026.* Terza sessione di sviluppo, fase 2 dell'[Architettura](06-architettura.md#6-piano-a-fasi). L'interprete impara a disegnare le stanze: le 43 immagini PIC di Larry, sul piano dei colori e su quello delle priorità. Le immagini si vedono in un PNG con `--picture` e nella finestra del PC, scorrendole con le frecce. Alla fine si sceglie e si prepara il carattere 8x8 per i testi del gioco.
+
+Come sempre: qui sotto la lista di classi e risorse. Il maintainer indica i numeri delle classi che vuole scrivere, oppure dice "fai tutto tu".
+
+## 1. Come è fatta un'immagine PIC
+
+Una PIC non è un'immagine a pixel: è una **lista di comandi di disegno**. Ogni comando è un byte da `F0` a `FA`, seguito dai suoi numeri; `FF` chiude l'immagine.
+
+| Byte | Comando | Numeri dopo |
+| --- | --- | --- |
+| `F0` | Colore del piano dei colori, disegno acceso | 1: il colore (0-15) |
+| `F1` | Disegno sul piano dei colori spento | — |
+| `F2` | Colore del piano delle priorità, disegno acceso | 1: la priorità (0-15) |
+| `F3` | Disegno sul piano delle priorità spento | — |
+| `F4` | Linee "a scalino", prima in verticale | x, y, poi y, x, y… alternati |
+| `F5` | Linee "a scalino", prima in orizzontale | x, y, poi x, y, x… alternati |
+| `F6` | Linee assolute | coppie x, y |
+| `F7` | Linee relative | un punto, poi spostamenti brevi in un byte |
+| `F8` | Riempimento | coppie x, y da cui riempire |
+| `F9` | Forma del pennello | 1: dimensione, forma (cerchio o quadrato) e se è "a spruzzo" |
+| `FA` | Punti con il pennello | coppie x, y (e un numero per lo spruzzo) |
+
+- I due piani sono di **160x168 punti**. All'inizio il piano dei colori è tutto bianco (15) e quello delle priorità tutto rosso (4).
+- Il **riempimento** si allarga solo sui punti ancora "vuoti": bianchi sul piano dei colori, rossi su quello delle priorità. È la parte con più casi strani.
+- Le **linee** usano l'algoritmo di Sierra, con il suo arrotondamento: un pixel diverso cambia un riempimento, quindi va copiato con cura.
+- Lo **spruzzo** usa tabelle fisse e un generatore pseudo-casuale semplice, sempre uguale: lo stesso disegno dà sempre gli stessi pixel.
+
+I dettagli sono nelle *AGI Specifications*. Il disegno di ScummVM (`engines/agi/picture.cpp`) è il riferimento per i casi dubbi.
+
+## 2. Classi
+
+| # | Classe | Modulo | Cosa fa | Difficoltà |
+| --- | --- | --- | --- | --- |
+| 1 | `EgaPalette` | `:engine-agi`, `screen` | I 16 colori EGA come numeri ARGB, per PNG e finestra | Facile |
+| 2 | `PicturePlanes` | `:engine-agi`, `picture` | I due piani di 160x168 byte, con `colorAt`, `priorityAt` e i valori iniziali | Facile |
+| 3 | `PictureLines` | `:engine-agi`, `picture` | Punto e linea con l'arrotondamento di Sierra, linee a scalino | Media |
+| 4 | `PictureFill` | `:engine-agi`, `picture` | Il riempimento sui due piani, con le regole dei punti vuoti. Con una coda, non ricorsivo, così non finisce lo stack | Media |
+| 5 | `PicturePen` | `:engine-agi`, `picture` | Pennello: cerchio o quadrato, da 0 a 7, pieno o a spruzzo con la tabella fissa | Media |
+| 6 | `PictureRenderer` | `:engine-agi`, `picture` | Legge i comandi `F0`-`FF` e chiama linee, riempimento e pennello. Un comando sconosciuto si salta fino al prossimo `F0`-`FF`, come fa l'originale | Media |
+| 7 | `--picture` | `:tools-extractor` | `--picture <cartella> <numero> <png>`: piano dei colori e piano delle priorità affiancati, punti larghi il doppio (320x168 ciascuno), con `javax.imageio` | Facile |
+| 8 | `PixelImage` | `:shared-ui` | Mostra un'immagine a pixel con scalatura intera e pixel nitidi. Si parte da quello di Open Mutant Rebirth | Facile (riuso) |
+| 9 | `PictureViewer` | `:shared-ui` | Schermata di prova a gioco installato: frecce per cambiare immagine, `P` per il piano delle priorità, il numero in alto | Facile |
+| 10 | `Font8x8` | `:engine-agi`, `screen` | Il carattere 8x8 dei testi del gioco, letto da una risorsa, con à è é ì ò ù | Facile |
+| 11 | `TextDrawing` | `:engine-agi`, `screen` | Scrive un testo nel framebuffer, su una griglia di 40x25 caratteri, con colore del testo e dello sfondo | Facile |
+
+Niente framework: `PictureRenderer` riceve i byte della PIC e i due piani, e li riempie.
+
+## 3. Il carattere 8x8: da scegliere
+
+Il carattere originale di Sierra (`hgc_font`) non si usa. Tre possibilità:
+
+| Opzione | Licenza | Pro | Contro |
+| --- | --- | --- | --- |
+| **A. `font8x8` di Daniel Hepper** | Pubblico dominio (da verificare nel repository) | Ha ASCII e le lettere accentate latine; nessun obbligo | Un po' diverso dal carattere del PC dell'epoca |
+| B. *Ultimate Oldschool PC Font Pack* (VileR) | CC BY-SA 4.0 | È il carattere del PC IBM, identico all'originale | Crediti obbligatori e il carattere resta CC BY-SA |
+| C. Disegnato apposta e generato dal progetto | CC0 | Tutto nostro | Più lavoro, e va disegnato bene |
+
+**Consigliata: A**, se la licenza è confermata: libera da obblighi e già completa di accenti. In ogni caso il carattere si salva come risorsa JSON o binaria in `:engine-agi`, con la sua licenza in `resources/licenses/`.
+
+## 4. Risorse
+
+| Risorsa | Dove | Contenuto |
+| --- | --- | --- |
+| Tabelle del pennello | Nel codice di `PicturePen` | Le tabelle fisse dello spruzzo e delle forme dei pennelli: dati del formato, non del gioco |
+| `font8x8.json` (o `.bin`) | `:engine-agi`, risorse | Il carattere scelto al punto 3, con la licenza |
+| `games/lsl1/pictures/` | Fuori da git | I PNG creati con `--picture` |
+
+## 5. Test
+
+| Test | Modulo | File del gioco? |
+| --- | --- | --- |
+| I piani iniziano bianco e rosso | `:engine-agi` | No |
+| Una linea orizzontale, una verticale e una diagonale accendono i punti attesi | `:engine-agi` | No |
+| Le linee a scalino `F4` e `F5` | `:engine-agi` | No |
+| Il riempimento si ferma ai bordi disegnati e non esce dal piano | `:engine-agi` | No |
+| Il riempimento non tocca un piano spento | `:engine-agi` | No |
+| Il pennello quadrato e quello a cerchio di dimensione 1 | `:engine-agi` | No |
+| Un comando sconosciuto si salta | `:engine-agi` | No |
+| `TextDrawing` scrive una lettera nella cella giusta | `:engine-agi` | No |
+| Larry: tutte le 43 immagini si disegnano senza errori | `:tools-extractor` | Sì |
+| Larry: l'impronta dei pixel di tre immagini resta uguale (test di non regressione) | `:tools-extractor` | Sì |
+
+Il test di non regressione non dice se l'immagine è giusta: dice solo che non cambia per sbaglio. Che sia giusta lo controlla il maintainer a occhio, confrontandola con ScummVM (punto 6).
+
+## 6. Come si controlla che un'immagine sia giusta
+
+Prima scelta: **a occhio**, con `--picture` e la finestra, confrontando con il gioco in ScummVM. Le differenze di un pixel si vedono quasi sempre perché un riempimento "esce" o non arriva.
+
+Se servirà più precisione: schermate di ScummVM salvate in `games/lsl1/riferimento/`, confrontate pixel per pixel solo nella zona dell'immagine. È più lavoro, perché nelle schermate ci sono anche i personaggi e la barra di stato: si valuta solo se il controllo a occhio non basta.
+
+## 7. Blocchi
+
+| Blocco | Obiettivo | Punto di controllo |
+| --- | --- | --- |
+| 3a | Classi 1-3 e 6 senza riempimento e pennello, più `--picture` | I contorni delle stanze in PNG |
+| 3b | Classi 4-5: riempimento e pennello | Le 43 immagini complete in PNG; le guardi e dici se sembrano giuste |
+| 3c | Classi 8-9: le immagini nella finestra del PC | Scorri le stanze con le frecce |
+| 3d | Classi 10-11: il carattere 8x8 scelto al punto 3 | Una riga di testo con gli accenti nella finestra |
+
+Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
+
+## 8. Da scegliere
+
+1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **4 `PictureFill`**: un algoritmo classico (riempimento con una coda), facile da provare con i test.
+2. Il carattere 8x8: A, B o C (punto 3). Serve solo per il blocco 3d.
