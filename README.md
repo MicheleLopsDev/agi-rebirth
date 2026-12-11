@@ -66,6 +66,8 @@ Le versioni supportate, con le loro impronte SHA-256, saranno elencate qui dopo 
 | `:app` | App Android |
 | `:tools-extractor` | Strumenti per il PC: verifica dei file, estrazione dei testi, foglio di traduzione, pacchetti |
 
+Dettagli in [Architettura](docs/06-architettura.md).
+
 ## Aprire il progetto
 
 1. Clona il repository.
@@ -84,6 +86,7 @@ I moduli arriveranno con lo scheletro del progetto, dopo l'analisi.
 | [Licenze e marchi](docs/03-licenze-e-marchi.md) | Cosa è libero, cosa no, e cosa ne consegue |
 | [Regole generali e traduzioni](docs/04-regole-generali-e-traduzioni.md) | Il metodo ereditato da Z-Machine Rebirth |
 | [Analisi del formato e di Larry](docs/05-analisi-formato-e-larry.md) | File AGI, impronte, quanto testo c'è da tradurre |
+| [Architettura](docs/06-architettura.md) | Moduli, versioni, strumenti, verifica, piano a fasi |
 
 ## Contribuire
 
