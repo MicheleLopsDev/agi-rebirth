@@ -113,3 +113,14 @@ Scelta del maintainer: **fai tutto tu**.
 - `local.properties` (fuori da git): `sdk.dir` e `agi.game.dir=games/lsl1/gioco`.
 
 Prova dell'assistente: `gradlew :desktop:compileKotlin :app:assembleDebug :tools-extractor:run test` passa con il Java di Android Studio.
+
+### Blocco 1b (fatto)
+
+- `GameFiles` (`:engine-agi`): nomi senza maiuscole, copia indipendente. Rispetto a Open Mutant non ha `onChange`, che serviva ai salvataggi di quel gioco.
+- `Sha256`, `ResourceReader`, `FileStorage` (`:content-pack`): `expect`/`actual` per PC e Android, come in Open Mutant.
+- `SupportedGame`: `supported-games.json` contiene un **elenco** di giochi (per ora solo `lsl1`, con i 9 file), così aggiungere un gioco AGI vuol dire aggiungere un elemento.
+- `GameVerifier`: rispetto alla lista ha un risultato in più, `UnsupportedGame` (c'è `logdir` ma nessun file coincide), oltre a `NotAnAgiGame`. Per dire cosa manca sceglie il gioco con più file uguali.
+- `GameInstaller`: copia solo i file dei dati in `games/<id>/` e scrive `game.properties` (id, interprete, data); `installedGames()` e `installedFiles(gioco)`.
+- 24 test: 6 per `GameFiles`, 2 per SHA-256, 2 per `supported-games.json`, 8 per `GameVerifier`, 6 per `GameInstaller`.
+
+Il test sulla copia vera di Larry arriva nel blocco 1c, insieme a `GameFolderReader`.

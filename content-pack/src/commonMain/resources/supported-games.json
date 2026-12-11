@@ -1,0 +1,57 @@
+{
+  "games": [
+    {
+      "id": "lsl1",
+      "title": "Leisure Suit Larry in the Land of the Lounge Lizards",
+      "interpreter": "2.440",
+      "language": "en",
+      "checkedFiles": [
+        {
+          "name": "logdir",
+          "size": 177,
+          "sha256": "2e324c91a16e2f2a417f6c50302ae4cd3178daee0881507d5c49bedd6efd4b65"
+        },
+        {
+          "name": "picdir",
+          "size": 138,
+          "sha256": "5a37d27e75c7df3f952401957e3ea858c34e8a485bad508234276acb1c7d8dc2"
+        },
+        {
+          "name": "viewdir",
+          "size": 573,
+          "sha256": "dda43420b4da5eaa47eb7a0eafff37b095a0e8264729d51fd6dcd9585b342687"
+        },
+        {
+          "name": "snddir",
+          "size": 102,
+          "sha256": "5d0ce0e056ed5391bfaf928943173c8bdf04611132fd415ac25214ed73933e7c"
+        },
+        {
+          "name": "object",
+          "size": 311,
+          "sha256": "772c057edfd5ef994465580e3bb944f790e20661921d894f54b68920fa26647d"
+        },
+        {
+          "name": "words.tok",
+          "size": 6597,
+          "sha256": "c915d38790325343154322fa1ad9e529bb548a45f3c09c12e9e8942a1bca0853"
+        },
+        {
+          "name": "vol.0",
+          "size": 66731,
+          "sha256": "f2daa356884bcab37275f0f054b4194edef2dcf79cb1844949458d263f728d03"
+        },
+        {
+          "name": "vol.1",
+          "size": 146558,
+          "sha256": "a73d519422473974386debbcf8b2e2cf208130897d38ab702fbf1e3e9eaec3a4"
+        },
+        {
+          "name": "vol.2",
+          "size": 237821,
+          "sha256": "95f87b854aece8b769b56d669da5c982709b7f784f5b621e839a07e6854a95dd"
+        }
+      ]
+    }
+  ]
+}

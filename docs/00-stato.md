@@ -13,7 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
-| 2026-12-11 | Sessione 1, blocco 1a: scheletro Gradle con i sei moduli, finestra di prova sul PC, configurazione **desktop**, app Android che si compila; da provare in Android Studio | [Sessione 1](07-sessione-1-importazione.md#9-implementazione) |
+| 2026-12-11 | Sessione 1, blocco 1b: `GameFiles`, `Sha256`, `SupportedGame`, `GameVerifier`, `GameInstaller`, `supported-games.json` con Larry; 24 test | [Sessione 1](07-sessione-1-importazione.md#blocco-1b-fatto) |
+| 2026-12-11 | Sessione 1, blocco 1a: scheletro Gradle con i sei moduli, finestra di prova sul PC, configurazione **desktop**, app Android che si compila; provato dal maintainer in Android Studio | [Sessione 1](07-sessione-1-importazione.md#9-implementazione) |
 | 2026-12-11 | Lista di classi e risorse della sessione 1 (scheletro e importazione), in tre blocchi | [Sessione 1](07-sessione-1-importazione.md) |
 | 2026-12-11 | Scelte confermate: interprete da zero, prima il PC | [Decisioni](01-decisioni.md) |
 | 2026-12-11 | Repository avviato: README, LICENSE GPLv3, `.gitignore`, `.gitattributes`, `games/LEGGIMI.md` | [README](../README.md) |
@@ -24,12 +25,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Sessione 1: blocco 1a scritto, in attesa della prova del maintainer.
+Sessione 1: blocchi 1a e 1b fatti, manca il blocco 1c.
 
 ## Prossimi passi
 
-1. **Prova del blocco 1a**: aprire il progetto in Android Studio e avviare la configurazione **desktop**.
-2. **Blocco 1b**: classi 1-5 e `supported-games.json`, con i test. Il maintainer ha scelto "fai tutto tu".
+1. **Blocco 1c**: finestra di importazione sul PC, `--verify` e `--hashes`, test sulla copia vera.
+2. **Prova del maintainer**: scegliere `games/lsl1/gioco` e vedere **Gioco installato**.
 
 ## Decisioni aperte
 
