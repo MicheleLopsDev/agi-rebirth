@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 11 dicembre 2026
-**Fase attuale:** fase 0, avvio del repository. Il motore non è ancora iniziato.
+**Fase attuale:** fase 0, sessione 1 (scheletro e importazione). Il motore non è ancora iniziato.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Sessione 1, blocco 1a: scheletro Gradle con i sei moduli, finestra di prova sul PC, configurazione **desktop**, app Android che si compila; da provare in Android Studio | [Sessione 1](07-sessione-1-importazione.md#9-implementazione) |
 | 2026-12-11 | Lista di classi e risorse della sessione 1 (scheletro e importazione), in tre blocchi | [Sessione 1](07-sessione-1-importazione.md) |
 | 2026-12-11 | Scelte confermate: interprete da zero, prima il PC | [Decisioni](01-decisioni.md) |
 | 2026-12-11 | Repository avviato: README, LICENSE GPLv3, `.gitignore`, `.gitattributes`, `games/LEGGIMI.md` | [README](../README.md) |
@@ -23,12 +24,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Nulla.
+Sessione 1: blocco 1a scritto, in attesa della prova del maintainer.
 
 ## Prossimi passi
 
-1. **Il maintainer sceglie le classi** della [Sessione 1](07-sessione-1-importazione.md#8-da-scegliere) che vuole scrivere.
-2. **Sessione 1**, blocchi 1a-1c, con la prova sul PC.
+1. **Prova del blocco 1a**: aprire il progetto in Android Studio e avviare la configurazione **desktop**.
+2. **Blocco 1b**: classi 1-5 e `supported-games.json`, con i test. Il maintainer ha scelto "fai tutto tu".
 
 ## Decisioni aperte
 

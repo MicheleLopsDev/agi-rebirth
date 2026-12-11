@@ -96,3 +96,20 @@ Il JSON si legge con **kotlinx.serialization** 1.12.0.
 ## 8. Da scegliere
 
 Il maintainer indica i numeri delle classi che vuole scrivere lui, per esempio "1, 4". Per allenarsi consiglio **1 `GameFiles`** (strutture dati di base) e **4 `GameVerifier`** (logica con risultati diversi e test). Se il maintainer dice "fai tutto tu", le scrive l'assistente.
+
+Scelta del maintainer: **fai tutto tu**.
+
+## 9. Implementazione
+
+### Blocco 1a (fatto)
+
+- `settings.gradle.kts` e `build.gradle.kts` come in Open Mutant Rebirth, con i sei moduli.
+- Version catalog: aggiunto kotlinx-coroutines 1.11.0.
+- `engine-agi` e `content-pack` per ora senza codice. `shared-ui` ha `App()`, una schermata nera con la scritta "AGI Rebirth", e la classe delle risorse in `io.github.michelelopsdev.agirebirth.ui.resources` per i caratteri OFL.
+- `desktop`: finestra di 640x400. Il pacchetto con jpackage arriverà con le release.
+- `app`: `MainActivity` con la stessa schermata, senza icona per ora.
+- `tools-extractor`: `Main` che stampa solo una riga.
+- `.run/desktop.run.xml`: configurazione **desktop** in Android Studio.
+- `local.properties` (fuori da git): `sdk.dir` e `agi.game.dir=games/lsl1/gioco`.
+
+Prova dell'assistente: `gradlew :desktop:compileKotlin :app:assembleDebug :tools-extractor:run test` passa con il Java di Android Studio.
