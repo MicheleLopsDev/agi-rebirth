@@ -124,3 +124,21 @@ Prova dell'assistente: `gradlew :desktop:compileKotlin :app:assembleDebug :tools
 - 24 test: 6 per `GameFiles`, 2 per SHA-256, 2 per `supported-games.json`, 8 per `GameVerifier`, 6 per `GameInstaller`.
 
 Il test sulla copia vera di Larry arriva nel blocco 1c, insieme a `GameFolderReader`.
+
+### Blocco 1c (fatto)
+
+- `GameFolderReader` (`readGameFolder`) sta in `:content-pack`, nella parte per il PC, e non in `:desktop`: serve anche a `:tools-extractor`, come in Open Mutant.
+- `DataFolder`, `FolderPicker`, `Main` del PC: cartella dei dati `AgiRebirth`, finestra "Scegli cartella" con l'aspetto del sistema.
+- `ImportScreen` e `App`: un messaggio per ogni risultato della verifica. Su Android il pulsante non c'è ancora: l'app dice che la scelta della cartella arriva più avanti (fase 8).
+- `tools-extractor`: `--verify <cartella>` e `--hashes <cartella>`. `--hashes` elenca solo i file dei dati AGI (indici, `object`, `words.tok`, volumi in ordine di numero), già nel formato di `supported-games.json`.
+- Test: `GameFolderReader` (2), `hashesJson` (2), la copia vera di Larry (1). In tutto **29 test**.
+
+Prove dell'assistente sulla copia del maintainer:
+
+| Comando | Risultato |
+| --- | --- |
+| `--verify games/lsl1/gioco` | Riconosciuto: Leisure Suit Larry in the Land of the Lounge Lizards (AGI 2.440) |
+| `--verify games/lsl1` | Non è un gioco AGI: manca logdir |
+| `--hashes games/lsl1/gioco` | Le stesse impronte di `supported-games.json` |
+
+Attenzione: nei moduli multipiattaforma (`engine-agi`, `content-pack`) `gradlew test` non lancia i test. Servono `gradlew allTests` oppure `:content-pack:jvmTest`.

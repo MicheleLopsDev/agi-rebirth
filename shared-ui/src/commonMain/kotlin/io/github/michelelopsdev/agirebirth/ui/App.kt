@@ -1,25 +1,31 @@
 package io.github.michelelopsdev.agirebirth.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.github.michelelopsdev.agirebirth.content.GameInstaller
+import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
+import io.github.michelelopsdev.agirebirth.engine.GameFiles
 
+// La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
+// il resto è uguale su PC e Android. pickGameFolder riceve la funzione da chiamare con i file letti.
 @Composable
-fun App() {
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = "AGI Rebirth",
-            style = TextStyle(color = Color.White, fontSize = 32.sp),
-        )
+fun App(
+    dataFolder: String,
+    pickGameFolder: ((onPicked: (GameFiles) -> Unit) -> Unit)?,
+) {
+    val installer = remember { GameInstaller(dataFolder, loadSupportedGames()) }
+    var state by remember {
+        val installed = installer.installedGames().firstOrNull()
+        mutableStateOf(if (installed != null) ImportState.Installed(installed.title) else ImportState.NoGame)
     }
+    // Per ora, a gioco installato, la schermata resta questa: l'interprete arriva dalla fase 1.
+    ImportScreen(
+        state = state,
+        onPickFolder = pickGameFolder?.let { pick ->
+            { pick { files -> state = importStateFor(installer.install(files)) } }
+        },
+    )
 }
