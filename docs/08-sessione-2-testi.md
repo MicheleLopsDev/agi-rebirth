@@ -135,3 +135,15 @@ Scelta del maintainer: **fai tutto tu**.
 - `ResourceType` tiene il nome del file indice e il nome in italiano della risorsa, usato nei messaggi di errore.
 - `Byte.toUnsigned()`: in Kotlin un `Byte` va da -128 a 127, mentre nei formati AGI ogni byte è un numero da 0 a 255.
 - Test: 3 per gli indici, 6 per i volumi, 1 su Larry. Il test su Larry legge tutte le risorse: 46 logiche, 43 immagini, 151 VIEW e 28 suoni. In tutto **39 test**.
+
+### Blocco 2b (fatto)
+
+Nel pacchetto `text` di `engine-agi`:
+
+- `decryptAvisDurgan`: lo XOR con la chiave ripetuta.
+- `readLogicMessages` e `LogicMessage`: i messaggi numerati da 1, senza i puntatori vuoti. Una logica tagliata o senza messaggi dà un elenco vuoto, non un crash.
+- `readVocabulary` e `Vocabulary`: `words`, `groupOf` (senza badare alle maiuscole), `wordsOf`, `groups`, più i gruppi speciali 0, 1 e 9999 come costanti. `words.tok` è l'unico file con i numeri a 2 byte col byte alto per primo.
+- `readInventoryObjects` e `InventoryObject`: nome e stanza iniziale. `CARRIED_BY_PLAYER` vale 255, cioè in tasca a Larry.
+- `readWord` e `readZeroTerminated` in `TextBytes.kt`; `toUnsigned` in un solo file, `ByteValues.kt`, usato da `resources` e da `text`.
+
+Test: 2 per la decifratura, 3 per i messaggi, 3 per il vocabolario, 2 per l'inventario, 3 su Larry. Su Larry: **1.883 messaggi (1.762 diversi), 1.086 parole in 336 gruppi, 20 oggetti più il segnaposto**, come nell'analisi. In tutto **52 test**.

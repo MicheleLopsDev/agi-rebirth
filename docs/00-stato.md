@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-11 | Sessione 2, blocco 2b: messaggi delle logiche, vocabolario, inventario; i conteggi di Larry tornano (1.883 messaggi, 1.086 parole in 336 gruppi, 20 oggetti); 52 test | [Sessione 2](08-sessione-2-testi.md#blocco-2b-fatto) |
 | 2026-12-11 | Sessione 2, blocco 2a: indici e volumi (`ResourceDirectory`, `AgiResources`); tutte le 268 risorse di Larry si leggono; 39 test | [Sessione 2](08-sessione-2-testi.md#blocco-2a-fatto) |
 | 2026-12-11 | Lista di classi e risorse della sessione 2 (risorse, testi, foglio di traduzione), in quattro blocchi | [Sessione 2](08-sessione-2-testi.md) |
 | 2026-12-11 | Sessione 1, blocco 1c: finestra di importazione sul PC, `--verify` e `--hashes`, la copia di Larry riconosciuta; 29 test; provato dal maintainer | [Sessione 1](07-sessione-1-importazione.md#blocco-1c-fatto) |
@@ -28,12 +29,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Sessione 2: blocco 2a fatto, prossimo il 2b.
+Sessione 2: blocchi 2a e 2b fatti, prossimo il 2c.
 
 ## Prossimi passi
 
-1. **Blocco 2b**: messaggi, vocabolario, inventario.
-2. **Blocchi 2c e 2d**: catalogo, `--strings`, `--words`, foglio di traduzione.
+1. **Blocco 2c**: catalogo, `--strings`, `--words`.
+2. **Blocco 2d**: foglio di traduzione.
 
 ## Decisioni aperte
 

@@ -1,5 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.resources
 
+import io.github.michelelopsdev.agirebirth.engine.toUnsigned
+
 // Dove sta una risorsa: in quale volume (vol.0, vol.1...) e a quale byte.
 data class ResourceLocation(val volume: Int, val offset: Int)
 
@@ -19,6 +21,3 @@ fun readResourceDirectory(bytes: ByteArray): Map<Int, ResourceLocation> {
     }
     return locations
 }
-
-// In Kotlin Byte va da -128 a 127: nei formati AGI ogni byte è un numero da 0 a 255.
-internal fun Byte.toUnsigned(): Int = toInt() and 0xFF

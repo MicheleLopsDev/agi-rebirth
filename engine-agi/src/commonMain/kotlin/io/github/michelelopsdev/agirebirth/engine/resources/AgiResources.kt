@@ -1,6 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.resources
 
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
+import io.github.michelelopsdev.agirebirth.engine.toUnsigned
 
 enum class ResourceType(val directoryFile: String, val label: String) {
     LOGIC("logdir", "logica"),
