@@ -8,6 +8,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 2. [Stile del codice](02-stile-del-codice.md): codice da esempio per chi inizia con Kotlin, pochi commenti, solo dove servono.
 3. [Licenze e marchi](03-licenze-e-marchi.md): cosa è libero, cosa no, e le regole che ne derivano.
 4. [Regole generali e metodo delle traduzioni](04-regole-generali-e-traduzioni.md): il documento finale di Z-Machine Rebirth, base del metodo anche qui.
+5. [Analisi del formato AGI e della copia di Larry](05-analisi-formato-e-larry.md): file, impronte, versione, quanto testo c'è da tradurre e cosa serve per leggerlo.
 
 ## Flusso di lavoro
 

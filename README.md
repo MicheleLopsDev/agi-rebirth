@@ -83,6 +83,7 @@ I moduli arriveranno con lo scheletro del progetto, dopo l'analisi.
 | [Stile del codice](docs/02-stile-del-codice.md) | Come scriviamo il codice e i commenti |
 | [Licenze e marchi](docs/03-licenze-e-marchi.md) | Cosa è libero, cosa no, e cosa ne consegue |
 | [Regole generali e traduzioni](docs/04-regole-generali-e-traduzioni.md) | Il metodo ereditato da Z-Machine Rebirth |
+| [Analisi del formato e di Larry](docs/05-analisi-formato-e-larry.md) | File AGI, impronte, quanto testo c'è da tradurre |
 
 ## Contribuire
 

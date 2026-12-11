@@ -18,5 +18,6 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 | Domanda | Opzioni | Consigliata |
 | --- | --- | --- |
 | Prima il PC o prima Android? | PC prima, come Open Mutant Rebirth; Android prima, come Z-Machine Rebirth | **PC prima**: grafica e LOGIC si controllano più comodamente |
-| Quale copia di Larry è la versione supportata? | Quella nell'archivio del maintainer (AGI v2, file in minuscolo); la versione GOG | Da decidere dopo l'analisi dei file e delle impronte |
+| Quale copia di Larry è la versione supportata? | La copia del maintainer (AGI 2.440), riconosciuta dalle impronte dei singoli file; in più la versione GOG, se ha file diversi | **La copia del maintainer**, dalle impronte dei singoli file come in Open Mutant Rebirth (vedi [Analisi](05-analisi-formato-e-larry.md#1-la-copia-del-maintainer)) |
+| Indirizzo dei testi nelle traduzioni | Numero della logica + numero del messaggio (`53.12`); il testo inglese come chiave | **Logica + messaggio**: fisso per una release, come l'indirizzo in Zork |
 | Come si gioca sul telefono? | Solo tastiera; tastiera con comandi rapidi come in Z-Machine Rebirth; anche tocco sullo schermo per camminare | Da valutare in un documento dedicato |
