@@ -11,6 +11,7 @@ import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
+import kotlin.random.Random
 
 // Il ciclo del gioco: legge un tasto, sceglie le direzioni, esegue la logica 0 che chiama le altre,
 // anima e muove gli oggetti e ricompone lo schermo. Chi lo usa chiama cycle() ogni cycleMilliseconds.
@@ -30,6 +31,8 @@ class Interpreter(
     private val interpreterText: (String) -> String = { it },
     commandTranslator: CommandTranslator = CommandTranslator(),
     saveSlots: SaveSlots = MemorySaveSlots(),
+    // Con un seme fisso la stessa partita va sempre allo stesso modo: serve ai test.
+    random: Random = Random.Default,
 ) {
     val screen = GameScreen()
     private val sounds = SoundCommands(state, host, loadSound)
@@ -50,7 +53,7 @@ class Interpreter(
         state.setFlag(GameState.EGO_ON_WATER_FLAG, ground.water)
         state.setFlag(GameState.EGO_ON_TRIGGER_FLAG, ground.trigger)
     }
-    private val motion = Motion(state, screen, placement)
+    private val motion = Motion(state, screen, placement, random)
     private val animation = Animation(state, placement)
     private val keyboard = Keyboard(state, screen, motion)
     private val clock = GameClock(state)
@@ -65,6 +68,7 @@ class Interpreter(
     private val logics: LogicInterpreter = LogicInterpreter(
         state,
         loadLogic,
+        commands = Commands(state, random),
         conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(timedHost::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
         host = timedHost,
         moreCommands = listOf(

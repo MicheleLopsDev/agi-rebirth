@@ -49,12 +49,7 @@ fun LarryPlayer.fromBarToStairsInItalian() {
     press(AgiKey.DOWN)
     waitUntil("il bar") { room == 15 }
 
-    walkTo(133..148, 138..153)
-    ask("bussa alla porta", "finta pelle")
-    waitUntil("la domanda") { messages.last().contains("parola d'ordine") }
-    type("mi manda Ken")
-    waitUntil("il retro") { room == 16 }
-    wait(40)
+    intoBackRoom()
     walkTo(80..100, 125..143)
     ask("usa il telecomando", "tasto di accensione")
     while (variable(82) != 21) {
@@ -62,18 +57,36 @@ fun LarryPlayer.fromBarToStairsInItalian() {
         ask("cambia canale", "tasto dei canali")
     }
     waitUntil("il programma giusto") { messages.last().contains("livello culturale") }
+    upstairs()
+}
+
+// Dal bar al retro, con la parola d'ordine.
+private fun LarryPlayer.intoBackRoom() {
+    walkTo(133..148, 138..153)
+    ask("bussa alla porta", "finta pelle")
+    waitUntil("la domanda") { messages.last().contains("parola d'ordine") }
+    type("mi manda Ken")
+    waitUntil("il retro") { room == 16 }
+    wait(40)
+}
+
+private fun LarryPlayer.upstairs() {
     walkTo(0..159, 40..41)
     press(AgiKey.UP)
     waitUntil("il piano di sopra") { room == 17 }
 }
 
-// Cioccolatini 2, martello 3.
-fun LarryPlayer.fromStairsToStreetInItalian() {
-    // Dalle scale si entra nella camera solo passando a sinistra della ringhiera.
+// Dalle scale si entra nella camera solo passando a sinistra della ringhiera.
+private fun LarryPlayer.intoBedroom() {
     walkTo(40..41, 114..116)
     press(AgiKey.DOWN)
     wait(6)
     walkTo(60..70, 140..150)
+}
+
+// Cioccolatini 2, martello 3.
+fun LarryPlayer.fromStairsToStreetInItalian() {
+    intoBedroom()
     walkTo(124..139, 138..155)
     type("prendi i cioccolatini")
     walkTo(116..137, 118..130)
@@ -115,7 +128,7 @@ fun LarryPlayer.byTaxi(place: String, destination: Int) {
 
 // Vino 1, rivista 1, profilattico 4, rivista letta 1.
 fun LarryPlayer.atTheStoreInItalian() {
-    walkTo(30..45, 113..116)
+    walkTo(34..45, 113..116)
     press(AgiKey.UP)
     waitUntil("il negozio") { room == 21 }
     walkTo(55..85, 150..157)
@@ -150,7 +163,7 @@ fun LarryPlayer.atThePhoneInItalian() {
     waitUntil("la fine del sondaggio") { messages.last().contains("riattaccato") }
 
     // Il telefono squilla solo quando si torna in questa strada.
-    walkTo(30..45, 113..116)
+    walkTo(34..45, 113..116)
     press(AgiKey.UP)
     waitUntil("il negozio") { room == 21 }
     walkTo(0..159, 167..167)
@@ -160,4 +173,38 @@ fun LarryPlayer.atThePhoneInItalian() {
     walkTo(52..69, 126..150)
     waitUntil("lo squillo") { messages.last().contains("Driin") }
     ask("rispondi al telefono", "Eva")
+}
+
+// Preservativo 10, la prostituta 11, preservativo buttato 1. Si torna in strada dalle scale.
+fun LarryPlayer.backToTheBedroomInItalian() {
+    byTaxi("al bar", 11)
+    walkTo(52..68, 132..135)
+    type("apri la porta")
+    waitUntil("il bar") { room == 15 }
+    intoBackRoom()
+    upstairs()
+
+    intoBedroom()
+    walkTo(38..48, 145..151)
+    type("spogliati")
+    waitUntil("Larry pronto") { variable(30) == 26 }
+    ask("mettiti il preservativo", "momento perfetto")
+    type("sali sul letto")
+    waitUntil("la fine") { messages.last().contains("Per fortuna") }
+    ask("togliti il preservativo", "Buona idea")
+
+    // Per scendere si ripassa a sinistra della ringhiera, verso l'alto.
+    walkTo(40..41, 119..125)
+    press(AgiKey.UP)
+    wait(12)
+    walkTo(53..54, 112..116)
+    walkTo(66..70, 132..133)
+    waitUntil("il retro") { room == 16 }
+    walkTo(22..33, 124..136)
+    type("apri la porta")
+    waitUntil("il bar") { room == 15 }
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada") { room == 11 }
+    press(AgiKey.STOP)
 }

@@ -34,7 +34,7 @@ class LarryPlayTest {
     }
 
     @Test
-    fun `dalla camera al negozio, in italiano`() {
+    fun `la partita completa, in italiano`() {
         val path = System.getProperty("agi.game.dir") ?: return println("LarryPlayTest saltato: manca agi.game.dir")
         val larry = LarryPlayer(File(path), startRoom = 11, larryTranslation() ?: return)
         larry.fromStreetToBarInItalian()
@@ -45,6 +45,8 @@ class LarryPlayTest {
         larry.atTheStoreInItalian()
         larry.atThePhoneInItalian()
         assertEquals(52, larry.score)
+        larry.backToTheBedroomInItalian()
+        assertEquals(74, larry.score)
         larry.saveMessages()
     }
 

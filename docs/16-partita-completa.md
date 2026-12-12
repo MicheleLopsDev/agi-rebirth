@@ -11,6 +11,7 @@ Un test gioca a Larry in italiano, dal primo schermo al finale, e controlla il p
 - **`LarryPlayer`** scrive i comandi, cammina e risponde alle domande. Se si blocca, lascia la schermata in `tools-extractor/build/partita/bloccato.png`.
 - **`LarryRoute.kt`** è il percorso, un pezzo per funzione.
 - **`LarryPlayTest`** gioca i pezzi uno dopo l'altro. I messaggi usciti restano in `tools-extractor/build/partita/messaggi.txt`, fuori da git.
+- **I numeri a caso sono fissi**: con lo stesso seme la partita va sempre allo stesso modo. Con la variabile d'ambiente `LARRY_SEED` si provano altre partite; i pezzi 1-3 passano con i semi da 1 a 7.
 
 I punti vengono dalle logiche: sommando tutti i comandi che aumentano il punteggio si arriva **esattamente a 222**.
 
@@ -20,7 +21,7 @@ I punti vengono dalle logiche: sommando tutti i comandi che aumentano il puntegg
 | --- | --- | --- | --- | --- |
 | 1 | Da Lefty's: whisky 1, rosa 1, telecomando 2, password 2, anello 3, giornale 1, televisione 3, magnaccia 8 | 21 | 21 | Fatto |
 | 2 | Cioccolatini 2, martello 3, primo taxi 1; al negozio vino 1, rivista 1 e 1, profilattico 4; fuori coltellino 5, telefono 1, Sierra 5, sondaggio 2, risposta 5 | 31 | 52 | Fatto |
-| 3 | Di nuovo in camera da Lefty's: 10, 11 e 1 | 22 | 74 | |
+| 3 | Di nuovo in camera da Lefty's: 10, 11 e 1 | 22 | 74 | Fatto |
 | 4 | Casinò: tessera 1, cabaret 1, mela 3, uomo con l'impermeabile 1; vincere soldi al gioco | 6 | 80 | |
 | 5 | Discoteca: tessera 5, sguardo 1, sedersi 1, parlare 1, ballo 5, rosa 5, cioccolatini 5, anello 5, soldi 7 | 35 | 115 | |
 | 6 | Matrimonio 12; radio 1, vino a domicilio 5, corda tagliata 10, corda presa 3 | 31 | 146 | |
@@ -37,11 +38,12 @@ L'ordine dei pezzi 3-8 può cambiare un po' giocando. Nel pezzo 4 bisogna vincer
 | 2 | "scendi dalla scala antincendio" faceva buttare Larry di sotto | "scendi da" vale `exit` |
 | 1 | "Un'altra noiosa programma educativo" e altri tre canali della TV | Nomi femminili: "trasmissione educativa" |
 | 2 | Virgolette sbagliate in "rispondi al telefono?!" | Corrette nel foglio |
+| 3 | "Sali sul letto" e "vai a letto" non si capivano | Valgono `enter bed` |
 
 Le correzioni ai testi sono nel pacchetto locale `games/lsl1/lsl1-it-2.zip`.
 
 ## Da sapere
 
 - **Cambiando stanza Larry continua a camminare**, come nell'originale: uscendo dal negozio con la freccia giù, senza fermarsi, finisce sotto una macchina.
-- Nella camera sopra Lefty's si entra passando **a sinistra della ringhiera**: la zona davanti è la scala.
+- Nella camera sopra Lefty's si entra passando **a sinistra della ringhiera**: la zona davanti è la scala. Per scendere si sale prima diritti e poi si va a destra: in diagonale il gioco rimanda indietro.
 - Il telefono squilla dopo il sondaggio, solo se si esce dalla strada e ci si torna.

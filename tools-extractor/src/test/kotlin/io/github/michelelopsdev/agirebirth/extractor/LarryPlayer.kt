@@ -18,6 +18,7 @@ import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
+import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 
 // Gioca a Larry al posto di una persona: scrive comandi, cammina fino a un posto e aspetta.
@@ -36,7 +37,7 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
             game.pressKey(AgiKey.ENTER)
         }
     }
-    val game: Interpreter = newGame(readGameFolder(gameFolder), host, startRoom, translation, saveSlots)
+    val game: Interpreter = newGame(readGameFolder(gameFolder), host, startRoom, translation, saveSlots, Random(SEED))
     private val painter = ScreenPainter(loadGameFont())
     private val ego get() = game.screen.objects[GameScreen.EGO]
     val room get() = variable(GameState.ROOM)
@@ -153,6 +154,9 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
 
     private companion object {
         const val LONGEST_WALK = 1_000
+
+        // Cambiando LARRY_SEED si prova la stessa partita con altri numeri a caso.
+        val SEED = System.getenv("LARRY_SEED")?.toInt() ?: 1
         val KEYS = listOf(
             AgiKey.UP, AgiKey.UP_RIGHT, AgiKey.RIGHT, AgiKey.DOWN_RIGHT,
             AgiKey.DOWN, AgiKey.DOWN_LEFT, AgiKey.LEFT, AgiKey.UP_LEFT,

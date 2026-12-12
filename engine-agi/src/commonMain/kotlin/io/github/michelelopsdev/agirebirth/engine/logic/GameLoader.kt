@@ -12,6 +12,7 @@ import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 import io.github.michelelopsdev.agirebirth.engine.view.readView
+import kotlin.random.Random
 
 // Prepara una partita nuova dai file del gioco. Logiche, VIEW e suoni si leggono una volta sola.
 // I testi si traducono qui, mentre si leggono: il resto dell'interprete non sa in che lingua sono.
@@ -21,6 +22,7 @@ fun newGame(
     startRoom: Int? = null,
     translation: Translation = Translation(),
     saveSlots: SaveSlots = MemorySaveSlots(),
+    random: Random = Random.Default,
 ): Interpreter {
     val resources = AgiResources(files)
     val inventory = files.read("OBJECT")?.let { readInventoryObjects(it) }.orEmpty()
@@ -43,6 +45,7 @@ fun newGame(
         interpreterText = translation::interpreterText,
         commandTranslator = translation.commands,
         saveSlots = saveSlots,
+        random = random,
     )
 }
 

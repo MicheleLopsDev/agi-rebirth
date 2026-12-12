@@ -118,6 +118,8 @@ class LarryCommandsTest {
             premi il pulsante due
             guarda sotto il letto
             sdraiati sul letto
+            sali sul letto
+            vai a letto
             sali sul cassonetto
             guarda nel bidone
             guarda fuori dalla finestra
