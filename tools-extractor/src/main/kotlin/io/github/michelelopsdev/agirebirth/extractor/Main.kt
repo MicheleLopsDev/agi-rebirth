@@ -46,7 +46,7 @@ fun main(arguments: Array<String>) {
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
             println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
-            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
+            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>] [--tasti <ciclo:tasto,…>]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --view <cartella> <numero|tutte> <png o cartella>   tutti i cel di una VIEW in PNG, un loop per riga")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
@@ -195,19 +195,25 @@ private fun saveLogic(folder: File, which: String, output: File?) {
 }
 
 private fun runGame(folder: File, cycles: String, options: List<String>) {
-    val roomOption = options.indexOf("--stanza")
-    val startRoom = if (roomOption < 0) null else options.getOrNull(roomOption + 1)?.toIntOrNull()
-    if (roomOption >= 0 && (startRoom == null || startRoom !in 1..255)) {
+    fun option(name: String): String? = options.indexOf(name).takeIf { it >= 0 }?.let { options.getOrElse(it + 1) { "" } }
+    val startRoom = option("--stanza")?.let { it.toIntOrNull() ?: 0 }
+    if (startRoom != null && startRoom !in 1..255) {
         println("Dopo --stanza ci vuole il numero della stanza, da 1 a 255")
         exitProcess(2)
     }
-    val output = options.firstOrNull()?.takeIf { it != "--stanza" }?.let { File(it) }
+    val keyText = option("--tasti")
+    val keys = if (keyText == null) emptyList() else parseKeys(keyText)
+    if (keys == null) {
+        println("Non capisco i tasti \"$keyText\". Un esempio: 10:destra,30:invio,31:a")
+        exitProcess(2)
+    }
+    val output = options.firstOrNull()?.takeIf { !it.startsWith("--") }?.let { File(it) }
     val count = cycles.toIntOrNull()
     if (count == null || count <= 0) {
         println("Il numero di cicli deve essere un numero positivo, non $cycles")
         exitProcess(2)
     }
-    val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom)
+    val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom, keys)
     lines.forEach(::println)
     println("Dopo ${interpreter.cycles} cicli: stanza ${interpreter.state.variable(0)}" + if (interpreter.quit) ", gioco finito" else "")
     if (interpreter.skipped.isNotEmpty()) {

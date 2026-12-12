@@ -9,6 +9,9 @@ class GameScreen {
     val objects = List(OBJECT_COUNT) { AnimatedObject(it) }
     var horizon = DEFAULT_HORIZON
 
+    // Quelli che si muovono e si animano in questo ciclo.
+    val activeObjects: List<AnimatedObject> get() = objects.filter { it.animated && it.updating && it.drawn }
+
     // La stanza senza oggetti: le linee di controllo si leggono da qui.
     var background = PicturePlanes()
         private set
@@ -93,11 +96,7 @@ class GameScreen {
 
     // Il cambio di stanza toglie gli oggetti di mezzo ma non dimentica VIEW e posizioni.
     fun resetForRoom() {
-        for (item in objects) {
-            item.animated = false
-            item.drawn = false
-            item.updating = true
-        }
+        objects.forEach { it.resetForRoom() }
         horizon = DEFAULT_HORIZON
     }
 

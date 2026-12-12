@@ -2,6 +2,7 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.view.Cel
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
+import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import io.github.michelelopsdev.agirebirth.engine.view.ViewLoop
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 import kotlin.test.Test
@@ -15,7 +16,8 @@ class ObjectCommandsTest {
 
     // Due loop, di 3 e di 1 cel, tutti di 6x5.
     private val view = ViewResource(7, listOf(loop(3), loop(1)), null)
-    private val commands = ObjectCommands(state, screen, { byteArrayOf(0xFF.toByte()) }, { view })
+    private val placement = ObjectPlacement(screen)
+    private val commands = ObjectCommands(state, screen, placement, Motion(state, screen, placement), Animation(state, placement), { byteArrayOf(0xFF.toByte()) }, { view })
 
     private fun loop(cels: Int) = ViewLoop(List(cels) { Cel(6, 5, 15, false, ByteArray(30)) })
 

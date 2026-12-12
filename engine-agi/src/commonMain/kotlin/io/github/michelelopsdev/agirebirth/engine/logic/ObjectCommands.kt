@@ -1,24 +1,23 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
-import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.view.AnimatedObject
+import io.github.michelelopsdev.agirebirth.engine.view.CycleKind
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
+import io.github.michelelopsdev.agirebirth.engine.view.MotionKind
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 import kotlin.math.abs
 
-// I comandi e i test sulla stanza e sugli oggetti animati. Il movimento e l'animazione arrivano dopo.
+// I comandi e i test sulla stanza e sugli oggetti animati. Il movimento lo fa Motion, le pose Animation.
 class ObjectCommands(
     private val state: GameState,
     private val screen: GameScreen,
+    private val placement: ObjectPlacement,
+    private val motion: Motion,
+    private val animation: Animation,
     private val loadPicture: (Int) -> ByteArray,
     private val loadView: (Int) -> ViewResource,
 ) {
-    private val placement = ObjectPlacement(screen) { ground ->
-        state.setFlag(GameState.EGO_ON_WATER_FLAG, ground.water)
-        state.setFlag(GameState.EGO_ON_TRIGGER_FLAG, ground.trigger)
-    }
-
     // Come Commands: dice se conosce il comando.
     fun execute(name: String, arguments: IntArray): Boolean {
         fun a(index: Int) = arguments[index]
@@ -58,8 +57,8 @@ class ObjectCommands(
             "set.view.v" -> change(item()) { it.changeView(loadView(v(1))) }
             "set.loop" -> change(item()) { it.changeLoop(a(1)) }
             "set.loop.v" -> change(item()) { it.changeLoop(v(1)) }
-            "set.cel" -> change(item()) { it.changeCel(a(1)) }
-            "set.cel.v" -> change(item()) { it.changeCel(v(1)) }
+            "set.cel" -> setCel(item(), a(1))
+            "set.cel.v" -> setCel(item(), v(1))
             "fix.loop" -> item().fixedLoop = true
             "release.loop" -> item().fixedLoop = false
             "last.cel" -> setV(1, item().cels.size - 1)
@@ -72,6 +71,42 @@ class ObjectCommands(
             "set.priority.v" -> fixPriority(item(), v(1))
             "release.priority" -> item().fixedPriority = false
             "get.priority" -> setV(1, item().priority)
+
+            "stop.cycling" -> item().cycling = false
+            "start.cycling" -> item().cycling = true
+            "normal.cycle" -> {
+                item().cycleKind = CycleKind.FORWARD
+                item().cycling = true
+            }
+            "reverse.cycle" -> {
+                item().cycleKind = CycleKind.BACKWARD
+                item().cycling = true
+            }
+            "end.of.loop" -> animation.playOnce(item(), CycleKind.TO_LAST, flag = a(1))
+            "reverse.loop" -> animation.playOnce(item(), CycleKind.TO_FIRST, flag = a(1))
+            "cycle.time" -> {
+                item().cycleTime = v(1)
+                item().cycleCountdown = v(1)
+            }
+
+            "step.size" -> item().stepSize = v(1)
+            "step.time" -> {
+                item().stepTime = v(1)
+                item().stepCountdown = v(1)
+            }
+            "stop.motion" -> motion.stop(item())
+            "start.motion" -> motion.start(item())
+            "normal.motion" -> item().motionKind = MotionKind.NORMAL
+            "move.obj" -> motion.moveTo(item(), a(1), a(2), step = a(3), flag = a(4))
+            "move.obj.v" -> motion.moveTo(item(), v(1), v(2), step = v(3), flag = a(4))
+            "follow.ego" -> motion.startFollowing(item(), step = a(1), flag = a(2))
+            "wander" -> motion.startWandering(item())
+            "set.dir" -> item().direction = v(1)
+            "get.dir" -> setV(1, item().direction)
+            "program.control" -> motion.playerControl = false
+            "player.control" -> motion.givePlayerControl()
+            "block" -> motion.block = Block(a(0), a(1), a(2), a(3))
+            "unblock" -> motion.block = null
 
             "set.horizon" -> screen.horizon = a(0)
             "ignore.horizon" -> item().ignoresHorizon = true
@@ -112,11 +147,13 @@ class ObjectCommands(
         item.previousX = item.x
         item.previousY = item.y
         item.drawn = true
+        item.keepCelOnce = false
     }
 
     private fun moveTo(item: AnimatedObject, x: Int, y: Int) {
         item.x = x
         item.y = y
+        item.justPlaced = true
         placement.findFreePlace(item)
     }
 
@@ -125,12 +162,14 @@ class ObjectCommands(
         item.priority = priority
     }
 
-    // Un cel più grande può uscire dallo schermo: l'originale sposta l'oggetto quanto basta.
+    private fun setCel(item: AnimatedObject, number: Int) {
+        change(item) { it.changeCel(number) }
+        item.keepCelOnce = false
+    }
+
     private fun change(item: AnimatedObject, action: (AnimatedObject) -> Unit) {
         action(item)
-        if (item.x + item.width > PicturePlanes.WIDTH) item.x = PicturePlanes.WIDTH - item.width
-        if (item.y - item.height + 1 < 0) item.y = item.height - 1
-        if (item.y <= screen.horizon && !item.ignoresHorizon) item.y = screen.horizon + 1
+        placement.keepOnScreen(item)
     }
 
     // Gli argomenti sono VIEW, loop, cel, x, y, priorità e margine.

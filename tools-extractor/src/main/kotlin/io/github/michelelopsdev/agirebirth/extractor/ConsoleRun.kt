@@ -1,6 +1,7 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
+import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
 import io.github.michelelopsdev.agirebirth.engine.logic.GameState
 import io.github.michelelopsdev.agirebirth.engine.logic.Interpreter
@@ -13,7 +14,13 @@ import io.github.michelelopsdev.agirebirth.engine.view.readView
 
 // Fa girare il gioco senza finestra per un certo numero di cicli e racconta cosa succede:
 // i cambi di stanza, le immagini disegnate e i messaggi. Restituisce le righe e l'interprete.
-fun runInConsole(files: GameFiles, cycles: Int, startRoom: Int? = null): Pair<List<String>, Interpreter> {
+// keys sono i tasti da premere, con il ciclo in cui premerli.
+fun runInConsole(
+    files: GameFiles,
+    cycles: Int,
+    startRoom: Int? = null,
+    keys: List<Pair<Int, AgiKey>> = emptyList(),
+): Pair<List<String>, Interpreter> {
     val resources = AgiResources(files)
     val inventory = files.read("OBJECT")?.let { readInventoryObjects(it) }.orEmpty()
     val state = GameState(inventory.map { it.startRoom })
@@ -51,6 +58,29 @@ fun runInConsole(files: GameFiles, cycles: Int, startRoom: Int? = null): Pair<Li
         loadView = { number -> views.getOrPut(number) { readView(number, resources.view(number)) } },
         startRoom = startRoom,
     )
-    repeat(cycles) { interpreter.cycle() }
+    for (cycle in 1..cycles) {
+        keys.filter { it.first == cycle }.forEach { interpreter.pressKey(it.second) }
+        interpreter.cycle()
+    }
     return lines to interpreter
 }
+
+// "10:destra,30:invio,31:a" sono tre tasti nei cicli 10, 30 e 31. null se qualcosa non si capisce.
+fun parseKeys(text: String): List<Pair<Int, AgiKey>>? = text.split(",").map { part ->
+    val cycle = part.substringBefore(":").trim().toIntOrNull() ?: return null
+    val name = part.substringAfter(":", "").trim().lowercase()
+    val key = KEY_NAMES[name] ?: name.singleOrNull()?.let { AgiKey(it.code) } ?: return null
+    cycle to key
+}
+
+private val KEY_NAMES = mapOf(
+    "su" to AgiKey.UP,
+    "destra" to AgiKey.RIGHT,
+    "giu" to AgiKey.DOWN,
+    "sinistra" to AgiKey.LEFT,
+    "fermo" to AgiKey.STOP,
+    "invio" to AgiKey.ENTER,
+    "esc" to AgiKey.ESCAPE,
+    "tab" to AgiKey.TAB,
+    "spazio" to AgiKey(32),
+) + (1..10).associate { "f$it" to AgiKey.function(it) }

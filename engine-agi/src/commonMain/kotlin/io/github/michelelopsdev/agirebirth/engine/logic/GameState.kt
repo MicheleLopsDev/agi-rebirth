@@ -8,6 +8,9 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
     val strings = Array(STRING_COUNT) { "" }
     val controllers = BooleanArray(COUNT)
 
+    // Quale controller accende ogni tasto: lo decide il gioco con set.key.
+    val keyControllers = mutableMapOf<AgiKey, Int>()
+
     // La stanza di ogni oggetto dell'inventario; CARRIED vuol dire che lo porta il giocatore.
     val inventoryRooms = inventoryRooms.toIntArray()
 
@@ -46,6 +49,10 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val MAX_SCORE = 7
         const val UNKNOWN_WORD = 9
         const val CYCLE_DELAY = 10
+        const val CLOCK_SECONDS = 11
+        const val CLOCK_MINUTES = 12
+        const val CLOCK_HOURS = 13
+        const val CLOCK_DAYS = 14
         const val EGO_VIEW = 16
         const val KEY_PRESSED = 19
         const val COMPUTER = 20

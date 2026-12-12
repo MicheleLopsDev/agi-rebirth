@@ -1,5 +1,11 @@
 package io.github.michelelopsdev.agirebirth.engine.view
 
+// Come avanzano i cel: in avanti, all'indietro, oppure una volta sola fino all'ultimo o al primo.
+enum class CycleKind { FORWARD, BACKWARD, TO_LAST, TO_FIRST }
+
+// Chi decide la direzione: nessuno (o le frecce, per Larry), il caso, Larry da seguire o un punto da raggiungere.
+enum class MotionKind { NORMAL, WANDER, FOLLOW_EGO, MOVE_TO }
+
 // Un personaggio o una cosa sopra la stanza; il numero 0 è Larry. La posizione è quella dei piedi:
 // x è il bordo sinistro del cel, y la sua riga più bassa.
 class AnimatedObject(val number: Int) {
@@ -32,6 +38,30 @@ class AnimatedObject(val number: Int) {
     var ignoresBlocks = false
     var onWater = false
     var onLand = false
+
+    // Il passo: ogni stepTime cicli l'oggetto si sposta di stepSize punti nella sua direzione.
+    var direction = 0
+    var stepSize = 1
+    var stepTime = 1
+    var stepCountdown = 1
+    var didNotMove = false
+    var justPlaced = false
+
+    var motionKind = MotionKind.NORMAL
+    var motionEndFlag = 0
+    var targetX = 0
+    var targetY = 0
+    var stepSizeBeforeMove = 1
+    var followDistance = 0
+    var detourLeft = 0
+    var wanderLeft = 0
+
+    // L'animazione: ogni cycleTime cicli cambia il cel. keepCelOnce salta un cambio.
+    var cycleKind = CycleKind.FORWARD
+    var cycleTime = 1
+    var cycleCountdown = 1
+    var cycleEndFlag = 0
+    var keepCelOnce = false
 
     val loops: List<ViewLoop> get() = view?.loops.orEmpty()
     val cels: List<Cel> get() = loops.getOrNull(loopNumber)?.cels.orEmpty()
@@ -76,5 +106,22 @@ class AnimatedObject(val number: Int) {
         ignoresBlocks = false
         onWater = false
         onLand = false
+        direction = 0
+        motionKind = MotionKind.NORMAL
+        cycleKind = CycleKind.FORWARD
+        didNotMove = false
+        justPlaced = false
+        keepCelOnce = false
+    }
+
+    fun resetForRoom() {
+        animated = false
+        drawn = false
+        updating = true
+        stepSize = 1
+        stepTime = 1
+        stepCountdown = 1
+        cycleTime = 1
+        cycleCountdown = 1
     }
 }

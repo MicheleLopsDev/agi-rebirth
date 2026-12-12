@@ -13,23 +13,24 @@ class InterpreterTest {
         Interpreter(state, { LogicCode(0, ByteArray(logicZero.size) { logicZero[it].toByte() }, emptyMap()) })
 
     @Test
-    fun `new room imposta v0, v1 e il flag 5`() {
+    fun `new room imposta v0 e v1 e la logica 0 riparte nello stesso ciclo`() {
         val state = GameState()
         state.setVariable(GameState.EGO_EDGE, 3)
         interpreter(state).cycle()
         assertEquals(4, state.variable(GameState.ROOM))
         assertEquals(0, state.variable(GameState.PREVIOUS_ROOM))
         assertEquals(0, state.variable(GameState.EGO_EDGE))
-        assertTrue(state.flag(GameState.NEW_ROOM_FLAG))
+        assertEquals(1, state.variable(30))
     }
 
     @Test
     fun `dopo un ciclo normale il flag 5 si spegne`() {
         val state = GameState()
         val interpreter = interpreter(state)
+        assertTrue(state.flag(GameState.NEW_ROOM_FLAG))
         interpreter.cycle()
         interpreter.cycle()
-        assertEquals(1, state.variable(30))
+        assertEquals(2, state.variable(30))
         assertFalse(state.flag(GameState.NEW_ROOM_FLAG))
         assertEquals(2, interpreter.cycles)
     }

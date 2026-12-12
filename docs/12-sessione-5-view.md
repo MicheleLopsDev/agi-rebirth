@@ -141,3 +141,33 @@ Fatto:
 Controllo a occhio: la stanza 1 mostra il titolo con le scritte incollate da `add.to.pic`; la stanza 11 mostra Larry davanti alla porta di Lefty's.
 
 **Da aggiungere al 5c**: l'orologio del gioco (`v11` secondi, `v12` minuti, `v13` ore, `v14` giorni), che non era nella lista. Senza, l'animazione del titolo non parte.
+
+### Blocco 5c (fatto)
+
+Regole prese da `checks.cpp`, `motion.cpp`, `cycle.cpp`, `view.cpp` e `keyboard.cpp` di ScummVM. L'ordine di un ciclo:
+
+1. passa il tempo di un ciclo (`v10` ventesimi di secondo; con 0 un quarantesimo) e l'orologio avanza;
+2. si legge **un** tasto;
+3. si scelgono le direzioni: Larry da `v6`, gli altri dal loro modo di muoversi;
+4. gira la logica 0; se cambia stanza, riparte subito nello stesso ciclo;
+5. si cambiano loop e cel, poi ogni oggetto fa il suo passo;
+6. si ridisegna e si dimenticano tasto e comando del giocatore.
+
+Le cose meno ovvie:
+
+- **Arrivare vicino basta**: `move.obj` si ferma quando il punto è a meno di un passo, non esattamente sopra.
+- **Premere di nuovo la stessa freccia ferma Larry**, come nell'originale: non serve tenerla premuta.
+- **`end.of.loop` salta il primo cambio di cel**, così la posa di partenza si vede.
+- **Chi segue Larry e resta bloccato** va a caso per un po', poi riprova.
+
+Fatto:
+
+- `Animation`, `Motion`, `GameClock` e `Keyboard`, tutte in `engine/logic` e non in `view` come diceva la lista, perché leggono e scrivono variabili e flag.
+- `Interpreter`: il ciclo completo, `pressKey` e `cycleMilliseconds`, cioè ogni quanto la finestra deve chiamare `cycle()`. L'orologio avanza con i cicli e non con l'ora del PC: le prove danno sempre gli stessi tempi.
+- I comandi su movimento, animazione, `block`, controllo di Larry e `set.key`.
+- `--run … [--tasti <ciclo:tasto,…>]`, per esempio `--tasti 6:giu,12:destra`. Nomi: `su`, `destra`, `giu`, `sinistra`, `fermo`, `invio`, `esc`, `tab`, `spazio`, da `f1` a `f10`, oppure un carattere.
+- **163 test**, tutti verdi; l'app Android si compila.
+
+Controllo a occhio: il titolo si anima (passano la nuotatrice e Larry, poi i nomi degli autori); sulla strada Larry cammina e, uscendo di lato, arriva nel vicolo (stanza 9), dove può comparire il rapinatore. Premendo invio nel titolo si passa al quiz sull'età, che per ora chiude il gioco perché non si può ancora scrivere la risposta.
+
+**Da risolvere nel 5d**: alcune logiche aspettano un tasto girando su `have.key` (la schermata di aiuto di F1, la calcolatrice). Nell'interprete di adesso quel giro non finisce mai e la finestra resterebbe bloccata: `have.key` deve poter aspettare il tasto senza fermare la finestra.

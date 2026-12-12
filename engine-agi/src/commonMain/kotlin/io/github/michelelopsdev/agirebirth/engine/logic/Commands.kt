@@ -40,6 +40,8 @@ class Commands(private val state: GameState, private val random: Random = Random
 
             "set.string" -> state.strings[a(0)] = logic.messages[a(1)].orEmpty()
 
+            "set.key" -> state.keyControllers[AgiKey(a(0), a(1))] = a(2)
+
             "get" -> state.setInventoryRoom(a(0), GameState.CARRIED)
             "get.v" -> state.setInventoryRoom(v(0), GameState.CARRIED)
             "drop" -> state.setInventoryRoom(a(0), 0)

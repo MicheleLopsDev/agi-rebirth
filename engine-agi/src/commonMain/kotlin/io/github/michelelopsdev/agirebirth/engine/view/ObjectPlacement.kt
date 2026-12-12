@@ -38,6 +38,16 @@ class ObjectPlacement(private val screen: GameScreen, private val egoTouches: (G
         }
     }
 
+    // Un cel più grande può uscire dallo schermo: l'originale sposta l'oggetto quanto basta.
+    fun keepOnScreen(item: AnimatedObject) {
+        val oldX = item.x
+        val oldY = item.y
+        if (item.x + item.width > PicturePlanes.WIDTH) item.x = PicturePlanes.WIDTH - item.width
+        if (item.y - item.height + 1 < 0) item.y = item.height - 1
+        if (item.y <= screen.horizon && !item.ignoresHorizon) item.y = screen.horizon + 1
+        if (item.x != oldX || item.y != oldY) item.justPlaced = true
+    }
+
     fun canStay(item: AnimatedObject): Boolean = isOnScreen(item) && !touchesAnother(item) && isGroundFree(item)
 
     private fun isOnScreen(item: AnimatedObject): Boolean =
