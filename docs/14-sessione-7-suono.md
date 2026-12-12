@@ -132,4 +132,4 @@ Una piccola differenza da ScummVM: lì `restart.game` ferma la musica prima anco
 
 Il tema si sente **due volte**: nel titolo e la prima volta che si arriva sulla strada. Lo vuole il gioco (logica 11).
 
-**238 test**, tutti verdi; l'app Android si compila. Con la scheda audio vera un suono parte, finisce e si ferma a comando. **Come suona lo deve dire il maintainer.**
+**238 test**, tutti verdi; l'app Android si compila. Con la scheda audio vera un suono parte, finisce e si ferma a comando. **Provato dal maintainer il 12 dicembre 2026: si sente bene.** La sessione 7 è conclusa.
