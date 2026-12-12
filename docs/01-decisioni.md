@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Licenza di `font8x8` confermata: "License: Public Domain" nel README e nei file, dai caratteri VGA di Marcel Sondaar / IBM, anch'essi di pubblico dominio. Salvato come testo in `content-pack` (`font8x8.txt`), con la nota in `licenses/PD-font8x8.txt` | Verificato nel repository il 12 dicembre 2026; download approvato dal maintainer |
 | 2026-12-11 | Carattere 8x8 dei testi del gioco: **`font8x8` di Daniel Hepper**, se la licenza di pubblico dominio è confermata nel repository (vedi [Sessione 3](09-sessione-3-immagini.md#3-il-carattere-8x8-da-scegliere)) | Scelta del maintainer: libero da obblighi e già con le lettere accentate |
 | 2026-12-11 | Sessioni 2 e 3: le classi le scrive tutte l'assistente | Scelta del maintainer: "fai tutto tu" |
 | 2026-12-11 | **L'interprete si scrive da zero dalle specifiche AGI**, con ScummVM come riferimento per i casi dubbi (vedi [Architettura](06-architettura.md#1-come-si-scrive-linterprete)) | Scelta del maintainer: AGI è piccolo e documentato; codice nostro e leggibile, come in Z-Machine Rebirth |

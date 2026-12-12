@@ -142,3 +142,15 @@ Prova sulla copia del maintainer: le 43 immagini in `games/lsl1/pictures` sono c
 - La finestra del PC passa a 680x440, così l'immagine entra al doppio anche con la barra del titolo e la riga in alto.
 - `PictureWindowTest` (`:desktop`): con il test di Compose va alla stanza 11, preme `P` e salva le due schermate in `build/`. Senza `agi.game.dir` non fa nulla.
 - In tutto **84 test**.
+
+### Blocco 3d (fatto)
+
+- Licenza verificata: il README e i file di `font8x8` dicono "License: Public Domain"; i disegni vengono dai caratteri VGA di Marcel Sondaar / IBM, anch'essi di pubblico dominio. Con l'ok del maintainer ho scaricato `font8x8_basic.h` e `font8x8_ext_latin.h` e li ho convertiti senza cambiare i disegni.
+- `font8x8.txt` (`content-pack`, risorse): 191 caratteri, da U+0020 a U+007E e da U+00A0 a U+00FF, una riga per carattere (codice e 8 byte). La nota di licenza è in `shared-ui/.../licenses/PD-font8x8.txt` e in [Licenze e marchi](03-licenze-e-marchi.md).
+- `Font8x8` e `parseFont8x8` (`:engine-agi`, `screen`): le lettere che mancano si disegnano come "?".
+- `TextScreen` (in `TextDrawing.kt`): lo schermo 320x200 in colori EGA, `write` su una griglia di 40x25 con colore del testo e dello sfondo. Il testo oltre la riga si tronca.
+- `loadGameFont` (`content-pack`) legge il carattere dalle risorse.
+- La finestra delle stanze mostra sotto l'immagine la riga "Larry è qui: à è é ì ò ù, perché no?".
+- Test: 4 per il testo, 1 per il carattere del gioco. In tutto **89 test**.
+
+**Sessione 3 conclusa.** La schermata della finestra, dal test di Compose, è `build/screenshot-sessione-3d-colori.png`.

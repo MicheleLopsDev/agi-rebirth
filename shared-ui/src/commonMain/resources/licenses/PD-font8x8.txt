@@ -1,0 +1,12 @@
+font8x8
+=======
+
+Carattere 8x8 usato per i testi del gioco (content-pack/src/commonMain/resources/font8x8.txt).
+
+Autore: Daniel Hepper, https://github.com/dhepper/font8x8
+Basato sui caratteri VGA di Marcel Sondaar / International Business Machines.
+
+Licenza: pubblico dominio ("License: Public Domain", nel README e nei file
+font8x8_basic.h e font8x8_ext_latin.h del repository originale).
+
+Scaricato il 12 dicembre 2026 e convertito in testo, senza cambiare i disegni.

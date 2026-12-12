@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.michelelopsdev.agirebirth.content.GameInstaller
+import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
@@ -26,7 +27,7 @@ fun App(
     val installed = installer.installedGames().firstOrNull()
     if (state is ImportState.Installed && installed != null) {
         val resources = remember(installed) { AgiResources(installer.installedFiles(installed)) }
-        PictureViewer(resources)
+        PictureViewer(resources, remember { loadGameFont() })
         return
     }
     ImportScreen(

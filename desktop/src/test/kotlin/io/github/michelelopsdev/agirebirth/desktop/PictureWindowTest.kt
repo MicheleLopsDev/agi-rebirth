@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.ui.PictureViewer
@@ -22,8 +23,8 @@ class PictureWindowTest {
     fun `le frecce scorrono le stanze e P mostra le priorità`() {
         val gameFolder = System.getProperty("agi.game.dir") ?: return println("PictureWindowTest saltato: manca agi.game.dir")
         val buildFolder = File(System.getProperty("agi.build.dir") ?: "build")
-        runDesktopComposeUiTest(width = 640, height = 380) {
-            setContent { PictureViewer(AgiResources(readGameFolder(File(gameFolder)))) }
+        runDesktopComposeUiTest(width = 680, height = 410) {
+            setContent { PictureViewer(AgiResources(readGameFolder(File(gameFolder))), loadGameFont()) }
             waitForIdle()
             repeat(50) {
                 if (onAllNodesWithText("Immagine 11 ", substring = true).fetchSemanticsNodes().isNotEmpty()) return@repeat
@@ -31,11 +32,11 @@ class PictureWindowTest {
                 waitForIdle()
             }
             onAllNodesWithText("Immagine 11 ", substring = true).fetchSemanticsNodes().single()
-            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-sessione-3c-colori.png"))
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-sessione-3d-colori.png"))
             onRoot().performKeyInput { pressKey(Key.P) }
             waitForIdle()
             onAllNodesWithText("piano delle priorità", substring = true).fetchSemanticsNodes().single()
-            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-sessione-3c-priorita.png"))
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-sessione-3d-priorita.png"))
         }
     }
 }

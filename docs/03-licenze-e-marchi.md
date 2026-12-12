@@ -54,6 +54,7 @@ Copiati da Z-Machine Rebirth, per i menu e i testi dell'app (il gioco usa il suo
 | Literata | OFL 1.1 | Nessuno | https://github.com/googlefonts/literata |
 | Atkinson Hyperlegible Next | OFL 1.1 | Nessuno | https://github.com/googlefonts/atkinson-hyperlegible-next |
 | OpenDyslexic | OFL 1.1 | "OpenDyslexic" | https://github.com/antijingoist/opendyslexic |
+| font8x8 (testi del gioco) | Pubblico dominio | Nessuno | https://github.com/dhepper/font8x8 |
 
 I file non sono modificati. Il testo di ogni licenza sta in `shared-ui/src/commonMain/resources/licenses/` e sarà mostrato nella schermata **Informazioni**.
 
