@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 11 dicembre 2026
-**Fase attuale:** fase 2 conclusa (immagini PIC e carattere 8x8). Prossima: fase 3, l'interprete delle logiche. Il motore non è ancora iniziato.
+**Fase attuale:** fase 3, sessione 4 (interprete delle logiche); fasi 0-2 concluse. Il motore non è ancora iniziato.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Lista di classi e risorse della sessione 4 (interprete delle logiche), in tre blocchi | [Sessione 4](10-sessione-4-logiche.md) |
 | 2026-12-12 | Sessione 3, blocco 3d: carattere `font8x8` (pubblico dominio) e scrittura del testo sulla griglia 40x25; una riga con gli accenti sotto le stanze; 89 test. **Sessione 3 conclusa** | [Sessione 3](09-sessione-3-immagini.md#blocco-3d-fatto) |
 | 2026-12-12 | Sessione 3, blocco 3c: le stanze nella finestra del PC (`PixelImage`, `PictureViewer`), frecce e P; schermata dal test di Compose; 84 test | [Sessione 3](09-sessione-3-immagini.md#blocco-3c-fatto) |
 | 2026-12-11 | Sessione 3, blocco 3b: riempimento e pennello copiati dal disegno di ScummVM; corrette la linea e `F9` del 3a; le 43 stanze di Larry complete in PNG; 83 test | [Sessione 3](09-sessione-3-immagini.md#blocco-3b-fatto) |
@@ -42,7 +43,7 @@ Nulla. Sessione 3 conclusa; manca la prova della finestra da parte del maintaine
 ## Prossimi passi
 
 1. **Il maintainer prova la finestra** (`.run/desktop.run.xml` o `gradlew :desktop:run`): scorre le stanze e guarda la riga con gli accenti.
-2. **Lista di classi della sessione 4** (fase 3: l'interprete delle logiche).
+2. **Il maintainer sceglie** le classi della [Sessione 4](10-sessione-4-logiche.md#7-da-scegliere) e cosa fare dei comandi non ancora supportati.
 2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte
