@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Il [quiz iniziale](21-quiz-italiano.md) ha domande italiane al posto di **quelle troppo americane** (85 su 159), con le stesse lettere giuste. Supera "il quiz resta tradotto com'è" della sessione 8 | Scelta del maintainer: tradotte non fanno ridere |
 | 2026-12-12 | **Ogni file scaricato dall'app si controlla con SHA-256**, sempre; l'[icona](20-icona.md) è quella disegnata dal maintainer | Scelta del maintainer |
 | 2026-12-12 | Le traduzioni **si scaricano da GitHub**, come per Zork (vedi [Le traduzioni da scaricare](19-traduzioni-da-scaricare.md)). Supera "restano in locale" della sessione 8 | Scelta del maintainer, per rispettare chi ha i diritti: se non vuole la traduzione, la si toglie in un punto solo e non viene più distribuita. E chi gioca non copia file |
 | 2026-12-12 | Riprendendo una partita **Larry è fermo**, diversamente dall'originale | Sul telefono continuerebbe a camminare da solo, anche in mezzo alla strada |
