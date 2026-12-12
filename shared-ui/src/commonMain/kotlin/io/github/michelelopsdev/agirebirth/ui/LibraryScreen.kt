@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,7 +37,13 @@ enum class GameStatus(val label: String) {
 // Tutte le avventure AGI, prima quelle che si possono giocare. Le altre si toccano lo stesso: il messaggio
 // in alto dice che non sono ancora supportate.
 @Composable
-fun LibraryScreen(games: List<AgiGame>, statusOf: (AgiGame) -> GameStatus, message: String?, onChoose: (AgiGame) -> Unit) {
+fun LibraryScreen(
+    games: List<AgiGame>,
+    statusOf: (AgiGame) -> GameStatus,
+    message: String?,
+    onAbout: () -> Unit,
+    onChoose: (AgiGame) -> Unit,
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -47,7 +54,10 @@ fun LibraryScreen(games: List<AgiGame>, statusOf: (AgiGame) -> GameStatus, messa
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        BasicText("AGI Rebirth", style = TextStyle(color = Color.White, fontSize = 24.sp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            BasicText("AGI Rebirth", style = TextStyle(color = Color.White, fontSize = 24.sp))
+            BarButton("Informazioni", onAbout)
+        }
         BasicText(
             message ?: "Per giocare serve la tua copia originale del gioco.",
             style = TextStyle(color = if (message == null) Color(0xFFBBBBBB) else Color(0xFFFFFF55)),

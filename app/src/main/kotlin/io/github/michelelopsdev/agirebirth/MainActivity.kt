@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
                 soundOutput = sound,
                 touch = true,
                 visibility = visibility,
+                version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(),
             )
         }
     }

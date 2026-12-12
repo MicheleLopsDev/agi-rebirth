@@ -1,0 +1,79 @@
+[
+  {
+    "name": "font8x8, i testi del gioco",
+    "author": "Daniel Hepper",
+    "license": "Pubblico dominio",
+    "licenseFile": "licenses/PD-font8x8.txt",
+    "source": "https://github.com/dhepper/font8x8"
+  },
+  {
+    "name": "Robot Android, nell'icona",
+    "author": "Google",
+    "license": "Creative Commons Attribuzione 3.0",
+    "licenseFile": "licenses/CC-BY-android-robot.txt",
+    "source": "https://developer.android.com/distribute/marketing-tools/brand-guidelines"
+  },
+  {
+    "name": "Kotlin e kotlinx",
+    "author": "JetBrains",
+    "license": "Apache License 2.0",
+    "licenseFile": "licenses/APACHE-2.0.txt",
+    "source": "https://github.com/JetBrains/kotlin"
+  },
+  {
+    "name": "Compose Multiplatform e Skiko",
+    "author": "JetBrains",
+    "license": "Apache License 2.0",
+    "licenseFile": "licenses/APACHE-2.0.txt",
+    "source": "https://github.com/JetBrains/compose-multiplatform"
+  },
+  {
+    "name": "Jetpack Compose e AndroidX",
+    "author": "The Android Open Source Project",
+    "license": "Apache License 2.0",
+    "licenseFile": "licenses/APACHE-2.0.txt",
+    "source": "https://github.com/androidx/androidx"
+  },
+  {
+    "name": "Skia, il disegno su PC",
+    "author": "Google",
+    "license": "BSD a 3 clausole",
+    "licenseFile": "licenses/BSD-skia.txt",
+    "source": "https://skia.org"
+  },
+  {
+    "name": "JetBrains Mono",
+    "author": "JetBrains",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-jetbrains-mono.txt",
+    "source": "https://github.com/JetBrains/JetBrainsMono"
+  },
+  {
+    "name": "IBM Plex Mono",
+    "author": "IBM",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-ibm-plex-mono.txt",
+    "source": "https://github.com/IBM/plex"
+  },
+  {
+    "name": "Literata",
+    "author": "TypeTogether per Google",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-literata.txt",
+    "source": "https://github.com/googlefonts/literata"
+  },
+  {
+    "name": "Atkinson Hyperlegible Next",
+    "author": "Braille Institute of America",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-atkinson-hyperlegible-next.txt",
+    "source": "https://github.com/googlefonts/atkinson-hyperlegible-next"
+  },
+  {
+    "name": "OpenDyslexic",
+    "author": "Abbie Gonzalez",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "licenses/OFL-opendyslexic.txt",
+    "source": "https://github.com/antijingoist/opendyslexic"
+  }
+]

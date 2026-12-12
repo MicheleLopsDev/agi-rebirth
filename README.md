@@ -4,7 +4,7 @@ Interprete open source in Kotlin per le avventure grafiche Sierra in formato **A
 
 *An open source Kotlin interpreter for Sierra AGI adventure games, to play your own copy of the original games on PC and Android, with optional translations. No game files included.*
 
-> **Stato del progetto:** fase 0, avvio del repository. L'interprete non è ancora iniziato.
+> **Stato del progetto:** il primo gioco, Leisure Suit Larry 1, si gioca dall'inizio alla fine su Windows e Android, in inglese e in italiano. Le versioni sono ancora di prova.
 > A che punto siamo: [Stato del progetto](docs/00-stato.md). La documentazione completa è nella cartella [`docs/`](docs/README.md).
 
 ---
@@ -38,14 +38,27 @@ Per giocare devi procurarti il gioco originale e indicare all'app la cartella co
 
 Il modo consigliato è comprare la versione commerciale: le avventure AGI di Sierra si trovano su [GOG](https://www.gog.com/) e su [Steam](https://store.steampowered.com/), di solito in raccolte che includono anche le versioni originali per DOS.
 
-Le versioni supportate, con le loro impronte SHA-256, saranno elencate qui dopo l'analisi dei file.
+## Giochi supportati
+
+| Gioco | Versione | Lingue |
+| --- | --- | --- |
+| Leisure Suit Larry in the Land of the Lounge Lizards (1987) | interprete AGI 2.440 | Inglese, italiano |
+
+L'app controlla i file con le impronte SHA-256 di [`supported-games.json`](content-pack/src/commonMain/resources/supported-games.json). Gli altri giochi AGI sono nell'elenco, ma non ancora giocabili.
+
+## Come si installa
+
+Le versioni di prova stanno nella pagina [Releases](https://github.com/MicheleLopsDev/agi-rebirth/releases): un APK per Android e uno zip per Windows con Java incluso. Le istruzioni sono in [Versioni di prova](docs/22-versioni-di-prova.md).
+
+La traduzione italiana si scarica dall'app, con **Lingua**: è un lavoro amatoriale in un [repository separato](https://github.com/MicheleLopsDev/agi-rebirth-translations).
 
 ## Piattaforme
 
 | Piattaforma | Stato |
 | --- | --- |
-| PC (Windows, macOS, Linux) | Previsto, gratis su itch.io |
-| Android | Previsto, gratis |
+| Windows a 64 bit | Versione di prova |
+| Android 6.0 o successivo | Versione di prova |
+| macOS, Linux | Non provati; si può avviare dal sorgente |
 
 ## Tecnologie
 
@@ -55,7 +68,7 @@ Le versioni supportate, con le loro impronte SHA-256, saranno elencate qui dopo 
 - Progetto pensato per **Android Studio**: si apre, si compila e si esegue da lì
 - **Codice semplice e massima compatibilità**: versioni stabili e collaudate, poche dipendenze, meccanismi standard quando bastano
 
-## Struttura prevista
+## Struttura
 
 | Modulo | Ruolo |
 | --- | --- |
@@ -74,7 +87,7 @@ Dettagli in [Architettura](docs/06-architettura.md).
 2. In Android Studio scegli **File > Open** e seleziona la cartella del progetto.
 3. Attendi la sincronizzazione di Gradle (serve JDK 17 o superiore; quello incluso in Android Studio va bene).
 
-I moduli arriveranno con lo scheletro del progetto, dopo l'analisi.
+Per avviare la versione per PC: `.\gradlew.bat :desktop:run`.
 
 ## Documentazione
 
@@ -87,16 +100,17 @@ I moduli arriveranno con lo scheletro del progetto, dopo l'analisi.
 | [Regole generali e traduzioni](docs/04-regole-generali-e-traduzioni.md) | Il metodo ereditato da Z-Machine Rebirth |
 | [Analisi del formato e di Larry](docs/05-analisi-formato-e-larry.md) | File AGI, impronte, quanto testo c'è da tradurre |
 | [Architettura](docs/06-architettura.md) | Moduli, versioni, strumenti, verifica, piano a fasi |
+| [Versioni di prova](docs/22-versioni-di-prova.md) | Come si installano e come si preparano |
 
 ## Contribuire
 
 Il codice vuole essere **un esempio per chi inizia a programmare in Kotlin**: semplice da seguire, con poche astrazioni e pochi commenti, solo dove spiegano un perché o segnalano qualcosa che merita attenzione. Vedi [Stile del codice](docs/02-stile-del-codice.md).
 
-Il progetto è nella fase di analisi. Le proposte sono benvenute tramite *issue*. Prima di proporre codice, leggi [Decisioni](docs/01-decisioni.md).
+Le proposte sono benvenute tramite *issue*. Prima di proporre codice, leggi [Decisioni](docs/01-decisioni.md).
 
 Il progetto è portato avanti da una sola persona, a costo zero: ogni risorsa (icone, suoni, caratteri) deve essere gratuita e libera.
 
-Le traduzioni in nuove lingue saranno il modo più semplice per contribuire: con gli strumenti del progetto si estraggono i testi dal proprio gioco, si traducono in un foglio di calcolo e si crea un pacchetto, senza toccare il codice.
+Le traduzioni in nuove lingue sono il modo più semplice per contribuire: con gli strumenti del progetto si estraggono i testi dal proprio gioco, si traducono in un foglio di calcolo e si crea un pacchetto, senza toccare il codice.
 
 ## Licenza
 

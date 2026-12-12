@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 12 dicembre 2026
-**Fase attuale:** fase 5 in corso (sessione 6: testi, messaggi e parser, tutti i blocchi fatti, manca la prova del maintainer). Prima stesura della traduzione di Larry completa.
+**Fase attuale:** fase 9, l'ultima. Larry 1 si gioca per intero su PC e Android; la versione 0.1.0-test è pronta, da pubblicare.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Schermata Informazioni con licenze e crediti, APK e zip per Windows con Java incluso, versione 0.1.0-test; 326 test, provati sul razr e sul PC | [Versioni di prova](22-versioni-di-prova.md) |
+| 2026-12-12 | Il maintainer ha provato il gioco sul suo razr: funziona. Conclusa la fase 8 | [Sessione 9](17-sessione-9-telefono.md) |
 | 2026-12-12 | Quiz iniziale: 85 domande italiane su 159; pacchetto `lsl1-it-4` pubblicato, e il razr del maintainer si è aggiornato da solo dalla versione 3; 323 test | [Quiz](21-quiz-italiano.md) |
 | 2026-12-12 | Icona su Android e PC; proposta per il quiz in italiano | [Icona](20-icona.md), [Quiz](21-quiz-italiano.md) |
 | 2026-12-12 | L'app scarica la traduzione da GitHub, controllando l'impronta; repository [`agi-rebirth-translations`](https://github.com/MicheleLopsDev/agi-rebirth-translations) pubblicato con `lsl1-it-3`; 320 test. Provato sul razr del maintainer: scaricata da GitHub, il gioco è in italiano | [Le traduzioni da scaricare](19-traduzioni-da-scaricare.md) |
@@ -81,13 +83,14 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Le fasi da 0 a 7 sono concluse: si gioca sul PC, in inglese e in italiano, e il test finisce la partita con tutti i punti ([Partita completa](16-partita-completa.md)).
+Le fasi da 0 a 8 sono concluse: si gioca sul PC, in inglese e in italiano, e il test finisce la partita con tutti i punti ([Partita completa](16-partita-completa.md)).
 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Fase 8, Android**: provare i blocchi dal 9a al 9d sul telefono del maintainer ([Sessione 9](17-sessione-9-telefono.md#blocchi)).
-3. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
+2. **Pubblicare la 0.1.0-test** su GitHub, con l'ok del maintainer ([Versioni di prova](22-versioni-di-prova.md)).
+3. **Decidere sull'icona**: il personaggio ricorda Larry, e le [regole sugli asset](03-licenze-e-marchi.md#4-licenze-degli-asset) lo sconsigliano ([Icona](20-icona.md)).
+4. **Più avanti**: itch.io, altri giochi AGI.
 
 ## Decisioni aperte
 

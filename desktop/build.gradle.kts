@@ -2,12 +2,13 @@ import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Punto di ingresso per il PC: contiene solo la finestra, l'interfaccia sta in :shared-ui.
-// Il pacchetto portabile con jpackage si aggiunge alla fase delle release, come negli altri progetti.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
 }
+
+val appVersion = libs.versions.app.version.get()
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -42,5 +43,37 @@ tasks.test {
 compose.desktop {
     application {
         mainClass = "io.github.michelelopsdev.agirebirth.desktop.MainKt"
+        jvmArgs("-Dagi.version=$appVersion")
+        // jpackage non c'è nel Java di Android Studio: il pacchetto si fa con Temurin 21 (LTS),
+        // che Gradle trova sul PC o scarica da solo.
+        javaHome = javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+            vendor.set(JvmVendorSpec.ADOPTIUM)
+        }.get().metadata.installationPath.asFile.absolutePath
+
+        nativeDistributions {
+            packageName = "AGI Rebirth"
+            // jpackage vuole solo numeri.
+            packageVersion = appVersion.substringBefore('-')
+            description = "Interprete per le avventure Sierra AGI"
+            vendor = "MicheleLopsDev"
+            // Il Java incluso ha solo i moduli che servono; jdk.crypto.ec è per scaricare da GitHub.
+            modules("java.desktop", "java.instrument", "jdk.crypto.ec", "jdk.unsupported")
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+            }
+        }
     }
+}
+
+// Lo zip portabile: la cartella del programma con Java dentro, da scompattare e lanciare.
+tasks.register<Zip>("packageZip") {
+    dependsOn("createDistributable")
+    from(layout.buildDirectory.dir("compose/binaries/main/app"))
+    from(rootProject.file("LICENSE")) {
+        into("AGI Rebirth")
+        rename { "LICENSE.txt" }
+    }
+    archiveFileName.set("agi-rebirth-$appVersion-windows.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("dist"))
 }

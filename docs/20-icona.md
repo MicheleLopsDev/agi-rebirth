@@ -13,9 +13,10 @@ L'originale è `app/icon-source/sierra-agi.jpeg`, 1024×1024, con un margine gri
 | `app/src/main/res/mipmap-*/ic_launcher_foreground.png` | Il disegno dell'icona adattiva, 74 dp su 108 |
 | `app/src/main/res/drawable/ic_launcher_background.xml` | Lo sfondo: la sfumatura dei bordi, dal blu al rosa |
 | `desktop/src/main/resources/icon.png` | La finestra su PC |
+| `desktop/icons/icon.ico` | Il programma per Windows |
 
 ## Da sistemare prima della release
 
-- **Il robot di Android** (in alto a destra e sul floppy) è di Google, con licenza Creative Commons 3.0 Attribuzione: va citato in **Informazioni**. Sul PC inoltre c'entra poco. L'alternativa è una versione dell'immagine senza robot.
-- **Il personaggio** ricorda Larry. Non c'è il nome né un marchio, ma se chi ha i diritti chiede di cambiarlo va cambiata l'icona, e quella sta dentro l'app: serve una versione nuova, a differenza delle traduzioni.
+- **Il robot di Android** (in alto a destra e sul floppy) è di Google, con licenza Creative Commons 3.0 Attribuzione: è citato in **Informazioni**. Sul PC inoltre c'entra poco. L'alternativa è una versione dell'immagine senza robot.
+- **Il personaggio** ricorda Larry, mentre [Licenze e marchi](03-licenze-e-marchi.md#4-licenze-degli-asset) dice di non imitare i personaggi dei giochi: deve decidere il maintainer. Non c'è il nome né un marchio, ma se chi ha i diritti chiede di cambiarlo va cambiata l'icona, e quella sta dentro l'app: serve una versione nuova, a differenza delle traduzioni.
 - Se l'immagine è fatta con l'IA, va dichiarato dove la pagina lo chiede (per esempio su itch.io).

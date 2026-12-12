@@ -148,6 +148,20 @@ class LibraryScreenTest {
         }
     }
 
+    @Test
+    fun `Informazioni mostra la versione e il testo delle licenze`() = runDesktopComposeUiTest(width = 891, height = 411) {
+        setContent { App(dataFolder.path, pickGameFolder = null, version = "1.2.3", download = { null }) }
+        onNodeWithText("Informazioni").performClick()
+        onNodeWithText("AGI Rebirth 1.2.3").assertExists()
+        save("informazioni")
+        onNodeWithText("Leggi la GPL").performClick()
+        onNodeWithText("GNU GENERAL PUBLIC LICENSE", substring = true).assertExists()
+        onNodeWithText("Indietro").performClick()
+        onNodeWithText("Leggi la GPL").assertExists()
+        onNodeWithText("Indietro").performClick()
+        onNodeWithText("Informazioni").assertExists()
+    }
+
     private fun DesktopComposeUiTest.save(name: String) {
         val buildFolder = File(System.getProperty("agi.build.dir") ?: "build")
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-elenco-giochi-$name.png"))

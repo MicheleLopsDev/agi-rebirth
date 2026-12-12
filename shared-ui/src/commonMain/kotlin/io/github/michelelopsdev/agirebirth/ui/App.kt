@@ -49,6 +49,8 @@ fun App(
     touch: Boolean = false,
     // Dove l'app può finire in secondo piano, come sul telefono, la partita si salva anche da sola.
     visibility: AppVisibility? = null,
+    // Quella mostrata in Informazioni.
+    version: String = "",
     // Nei test non si usa la rete.
     download: (url: String) -> ByteArray? = ::downloadFile,
 ) {
@@ -57,6 +59,7 @@ fun App(
     val games = remember { loadAgiGames() }
     var playing: SupportedGame? by remember { mutableStateOf(null) }
     var showLibrary by remember { mutableStateOf(true) }
+    var showAbout by remember { mutableStateOf(false) }
     var message: String? by remember { mutableStateOf(null) }
 
     fun play(game: SupportedGame) {
@@ -111,7 +114,8 @@ fun App(
                 )
             }
         }
-        if (showLibrary) LibraryScreen(games, ::statusOf, message, ::choose)
+        if (showLibrary) LibraryScreen(games, ::statusOf, message, onAbout = { showAbout = true }, onChoose = ::choose)
+        if (showAbout) AboutScreen(version, onClose = { showAbout = false })
     }
 }
 

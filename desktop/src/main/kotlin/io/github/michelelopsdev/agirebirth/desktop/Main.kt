@@ -25,6 +25,7 @@ fun main() {
                 dataFolder = dataFolder(),
                 pickGameFolder = { onPicked -> pickFolder(window)?.let { onPicked(readGameFolder(it)) } },
                 soundOutput = sound,
+                version = System.getProperty("agi.version").orEmpty(),
                 pickTranslation = { onPicked -> pickTranslationFile(window)?.let { onPicked(it.readBytes()) } },
             )
         }

@@ -6,6 +6,10 @@
 # kotlinx-coroutines 1.11 come in Open Mutant Rebirth: il ciclo di gioco a 20 Hz in :shared-ui.
 # AGP 9.2 richiede Gradle 9.4.1 o superiore e JDK 17 o superiore.
 [versions]
+# La versione dell'app, per Android e PC. Il codice cresce a ogni APK pubblicato.
+app-version = "0.1.0-test"
+app-versionCode = "2"
+
 agp = "9.2.1"
 kotlin = "2.4.21"
 compose-multiplatform = "1.11.1"
