@@ -14,6 +14,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 8. [Sessione 2: risorse, testi e foglio di traduzione](08-sessione-2-testi.md): indici, volumi, messaggi, vocabolario, inventario, `--strings`, `--words` e il foglio CSV.
 9. [Sessione 3: immagini PIC e carattere 8x8](09-sessione-3-immagini.md): come è fatta una PIC, linee, riempimento, pennello, `--picture`, la finestra con le stanze e il carattere dei testi.
 10. [Sessione 4: l'interprete delle logiche](10-sessione-4-logiche.md): com'è fatto il codice di una logica, la tabella dei comandi, condizioni, `call`, cambio di stanza, `--logic` e `--run`.
+11. [Traduzione di Larry](11-traduzione-larry.md): tono, nomi, glossario, oggetti con il genere, regole tecniche e scelte fatte; la prima stesura è completa.
 
 ## Flusso di lavoro
 

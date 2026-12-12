@@ -1,7 +1,7 @@
 # Stato del progetto
 
-**Ultimo aggiornamento:** 11 dicembre 2026
-**Fase attuale:** fase 3 conclusa (interprete delle logiche). In parallelo: la traduzione di Larry. Prossima fase del motore: la 4, VIEW e oggetti animati. Il motore non è ancora iniziato.
+**Ultimo aggiornamento:** 12 dicembre 2026
+**Fase attuale:** fase 3 conclusa (interprete delle logiche). Prima stesura della traduzione di Larry completa. Prossima fase del motore: la 4, VIEW e oggetti animati. Il motore non è ancora iniziato.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | **Traduzione di Larry, prima stesura completa**: 1.866 testi su 1.903 (i restanti sono vuoti), glossario, oggetti con il genere, nessun codice `%` sbagliato; `strings_it.json` creato con `--import-csv` (fuori da git) | [Traduzione di Larry](11-traduzione-larry.md) |
 | 2026-12-12 | Sessione 4, blocco 4c: `GameHost`, ciclo del gioco, cambio di stanza, `--run`; la logica 0 di Larry entra nella stanza 1 e disegna l'immagine 1; 111 test. **Sessione 4 conclusa** | [Sessione 4](10-sessione-4-logiche.md#blocco-4c-fatto) |
 | 2026-12-12 | Sessione 4, blocco 4b: condizioni, comandi su variabili, flag, stringhe e inventario, `call` e `new.room`; i comandi non supportati si saltano e si contano; 108 test | [Sessione 4](10-sessione-4-logiche.md#blocco-4b-fatto) |
 | 2026-12-12 | Sessione 4, blocco 4a: stato del gioco, codice delle logiche, tabella dei comandi (da ScummVM), disassembler e `--logic`; le 46 logiche di Larry leggibili in `games/lsl1/logic`; 98 test | [Sessione 4](10-sessione-4-logiche.md#blocco-4a-fatto) |
@@ -42,14 +43,13 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-La traduzione di Larry, chiesta dal maintainer: glossario e prima stesura nel foglio. Manca ancora la prova della finestra delle stanze da parte del maintainer.
+Niente di aperto: la traduzione aspetta l'interprete completo per essere provata giocando. Manca ancora la prova della finestra delle stanze da parte del maintainer.
 
 ## Prossimi passi
 
 1. **Il maintainer prova la finestra** (`.run/desktop.run.xml` o `gradlew :desktop:run`): scorre le stanze e guarda la riga con gli accenti.
-2. **Traduzione**: glossario e foglio tradotto.
+2. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
 3. **Lista di classi della sessione 5** (fase 4: VIEW, oggetti animati, Larry che cammina).
-2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte
 
