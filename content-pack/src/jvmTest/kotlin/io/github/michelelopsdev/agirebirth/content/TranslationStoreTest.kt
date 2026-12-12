@@ -57,6 +57,17 @@ class TranslationStoreTest {
     }
 
     @Test
+    fun `un pacchetto scaricato si installa solo con l'impronta dell'indice`() {
+        val file = zip(PACK_INFO_FILE to packInfoToJson(info), "strings_it.json" to strings)
+        val pack = AvailablePack("prova", "2.440", "it", "Italiano", 4, "https://example.com/prova.zip", sha256Hex(file))
+        assertFalse(store.installPack(pack.copy(sha256 = "ab"), file))
+        assertNull(store.installed)
+        assertTrue(store.installPack(pack, file))
+        store.useTranslation(false)
+        assertEquals(4, store.installedVersion)
+    }
+
+    @Test
     fun `tornando all'inglese la traduzione resta per dopo`() {
         store.install(strings.encodeToByteArray())
         store.useTranslation(false)

@@ -11,8 +11,8 @@ per qualsiasi altra versione.
 
 Come si installa
 1. Importa nell'app la tua copia originale del gioco.
-2. Premi "Lingua", poi "Importa una traduzione", e scegli questo zip
-   senza estrarlo.
+2. Premi "Lingua" e scegli la lingua: l'app scarica il pacchetto da sola.
+   Oppure premi "Importa una traduzione" e scegli questo zip, senza estrarlo.
 3. Per tornare all'inglese, in "Lingua" scegli "Inglese".
 
 Richieste di rimozione

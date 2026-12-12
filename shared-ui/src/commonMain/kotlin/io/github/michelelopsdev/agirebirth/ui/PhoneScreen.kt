@@ -55,8 +55,17 @@ fun PhoneScreen(
         settings = newSettings
         newSettings.save(settingsPath)
     }
-    // La prima volta si comincia dall'aiuto.
-    var panel by remember { mutableStateOf(if (help.isNotEmpty() && !settings.helpSeen) Panel.HELP else Panel.NONE) }
+    // La prima volta si sceglie la lingua e poi si legge l'aiuto, già in quella lingua.
+    val firstTime = help.isNotEmpty() && !settings.helpSeen
+    var panel by remember {
+        mutableStateOf(
+            when {
+                firstTime && languages != null && languages.current == null -> Panel.LANGUAGES
+                firstTime -> Panel.HELP
+                else -> Panel.NONE
+            },
+        )
+    }
     LaunchedEffect(game) { game.run() }
     // Con un pannello aperto Larry non deve correre pericoli.
     LaunchedEffect(game, panel, covered) { game.paused = covered || panel != Panel.NONE }
@@ -147,7 +156,7 @@ fun PhoneScreen(
             RoomKeyRow(buttonsFor(roomKeys, game.room, game.writing), ::press, Modifier.align(BESIDE_THE_INPUT_LINE))
         }
         if (panel == Panel.LANGUAGES && languages != null) {
-            Row(Modifier.align(Alignment.TopCenter)) { LanguageRow(languages, onClose = ::resume) }
+            Row(Modifier.align(Alignment.TopCenter)) { LanguageRow(languages, onClose = { if (firstTime) panel = Panel.HELP else resume() }) }
         }
         if (panel == Panel.HELP) {
             HelpScreen(help.filter { it.device != "pc" }) {

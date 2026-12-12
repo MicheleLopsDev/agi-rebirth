@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Le traduzioni **si scaricano da GitHub**, come per Zork (vedi [Le traduzioni da scaricare](19-traduzioni-da-scaricare.md)). Supera "restano in locale" della sessione 8 | Scelta del maintainer, per rispettare chi ha i diritti: se non vuole la traduzione, la si toglie in un punto solo e non viene più distribuita. E chi gioca non copia file |
 | 2026-12-12 | Riprendendo una partita **Larry è fermo**, diversamente dall'originale | Sul telefono continuerebbe a camminare da solo, anche in mezzo alla strada |
 | 2026-12-12 | L'app si apre sull'**elenco di tutti i 14 giochi AGI**; quelli non ancora supportati si toccano e lo dicono (vedi [L'elenco dei giochi](18-elenco-dei-giochi.md)) | Richiesta del maintainer, per aggiungere gli altri giochi in futuro |
 | 2026-12-12 | I controlli sul telefono si **spostano** e si fanno **più o meno trasparenti**, come in Open Mutant Rebirth | Richiesta del maintainer |

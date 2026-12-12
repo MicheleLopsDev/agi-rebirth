@@ -25,13 +25,17 @@ private val packJson = Json {
 
 fun packInfoToJson(info: PackInfo): String = packJson.encodeToString(info)
 
+// null se nello zip non c'è.
+fun readPackInfo(zip: ByteArray): PackInfo? =
+    readZipEntry(zip, PACK_INFO_FILE)?.let { packJson.decodeFromString<PackInfo>(it.decodeToString()) }
+
 fun stringsFileName(language: String) = "strings_$language.json"
 
 // I testi di un pacchetto zip o di un file strings_<lingua>.json fatto da sé. null se il file non è
 // una traduzione o se pack.json dice un gioco, una versione o una lingua diversi da quelli dei testi.
 fun readTranslationFile(content: ByteArray): StringCatalog? = runCatching {
     if (!isZip(content)) return@runCatching parseCatalog(content.decodeToString())
-    val info = readZipEntry(content, PACK_INFO_FILE)?.let { packJson.decodeFromString<PackInfo>(it.decodeToString()) }
+    val info = readPackInfo(content)
     val catalog = info?.let { readZipEntry(content, stringsFileName(it.language)) }?.let { parseCatalog(it.decodeToString()) }
     catalog?.takeIf { it.game == info.game && it.interpreter == info.interpreter && it.language == info.language }
 }.getOrNull()

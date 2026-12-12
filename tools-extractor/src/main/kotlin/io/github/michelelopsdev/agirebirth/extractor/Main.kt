@@ -1,13 +1,16 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
 import io.github.michelelopsdev.agirebirth.content.GameVerifier
+import io.github.michelelopsdev.agirebirth.content.TranslationIndex
 import io.github.michelelopsdev.agirebirth.content.VerificationResult
 import io.github.michelelopsdev.agirebirth.content.buildCatalog
 import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
+import io.github.michelelopsdev.agirebirth.content.parseTranslationIndex
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.content.translationFor
+import io.github.michelelopsdev.agirebirth.content.translationIndexToJson
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.logic.DisassemblyNames
 import io.github.michelelopsdev.agirebirth.engine.logic.disassembleLogic
@@ -47,6 +50,8 @@ fun main(arguments: Array<String>) {
             importSheet(File(arguments[1]), File(arguments[2]), arguments[3], File(arguments[4]))
         command == "--pack" && arguments.size == 6 ->
             createPack(File(arguments[1]), arguments[2], arguments[3], contact = arguments[4], output = File(arguments[5]))
+        command == "--index" && arguments.size == 5 ->
+            updateIndex(File(arguments[1]), File(arguments[2]), url = arguments[3], languageName = arguments[4])
         else -> {
             println("AGI Rebirth, strumenti per il PC.")
             println("  --verify <cartella>   dice se la cartella contiene un gioco supportato")
@@ -61,9 +66,21 @@ fun main(arguments: Array<String>) {
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
             println("  --pack <strings_xx.json> <versione> <autori> <email> <zip>   crea il pacchetto di una traduzione; gli autori si separano con la virgola")
+            println("  --index <index.json> <zip> <indirizzo dello zip> <nome della lingua>   aggiunge il pacchetto all'indice da pubblicare")
             exitProcess(1)
         }
     }
+}
+
+private fun updateIndex(indexFile: File, pack: File, url: String, languageName: String) {
+    val old = if (indexFile.isFile) parseTranslationIndex(indexFile.readText(Charsets.UTF_8)) else TranslationIndex(emptyList())
+    val index = addToIndex(old, pack.readBytes(), url, languageName)
+    if (index == null) {
+        println("Non è un pacchetto di traduzione: ${pack.path}")
+        exitProcess(2)
+    }
+    indexFile.writeText(translationIndexToJson(index) + "\n", Charsets.UTF_8)
+    println("Indice aggiornato: ${indexFile.path}")
 }
 
 private fun verify(folder: File) {

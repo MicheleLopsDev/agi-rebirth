@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | L'app scarica la traduzione da GitHub, controllando l'impronta; repository `agi-rebirth-translations` pronto in locale, da pubblicare; 320 test. Il maintainer ha installato l'app sul suo razr e il gioco parte | [Le traduzioni da scaricare](19-traduzioni-da-scaricare.md) |
 | 2026-12-12 | Blocco 9d: suono sul telefono, partita che si salva da sola, Larry fermo quando si riprende; 314 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9d-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | Blocco 9c: si tocca un punto e Larry ci va, parole pronte con "+ Parole", pulsante per saltare il quiz; 311 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9c-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | Blocco 9b: sul telefono si scrivono i comandi, si risponde alle domande e al quiz, ci sono i tasti F, la traduzione e la schermata di aiuto; 302 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9b-fatto-da-provare-sul-telefono-vero) |

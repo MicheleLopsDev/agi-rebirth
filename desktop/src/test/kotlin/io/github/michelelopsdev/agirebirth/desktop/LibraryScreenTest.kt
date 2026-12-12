@@ -8,7 +8,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import io.github.michelelopsdev.agirebirth.content.AvailablePack
+import io.github.michelelopsdev.agirebirth.content.CatalogString
+import io.github.michelelopsdev.agirebirth.content.StringCatalog
+import io.github.michelelopsdev.agirebirth.content.TranslationIndex
+import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.content.sha256Hex
+import io.github.michelelopsdev.agirebirth.content.translationIndexToJson
+import io.github.michelelopsdev.agirebirth.content.translationIndexUrl
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.ui.App
 import io.github.michelelopsdev.agirebirth.ui.AppVisibility
@@ -17,6 +25,7 @@ import javax.imageio.ImageIO
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -75,7 +84,7 @@ class LibraryScreenTest {
         fun openApp(test: DesktopComposeUiTest.(AppVisibility, (String) -> Unit) -> Unit) = runDesktopComposeUiTest(width = 891, height = 411) {
             mainClock.autoAdvance = false
             val visibility = AppVisibility()
-            setContent { App(dataFolder.path, pickGameFolder = { it(picked) }, touch = true, visibility = visibility) }
+            setContent { App(dataFolder.path, pickGameFolder = { it(picked) }, touch = true, visibility = visibility, download = { null }) }
             test(visibility) { text ->
                 onNodeWithText(text).performClick()
                 mainClock.advanceTimeBy(1_500)
@@ -83,6 +92,8 @@ class LibraryScreenTest {
         }
         openApp { visibility, click ->
             click("1987 · Scegli la cartella del gioco")
+            // La prima volta: la lingua, poi l'aiuto.
+            click("Chiudi")
             click("Torna al gioco")
             visibility.change(hidden = true)
             assertFalse(automatic.exists(), "Il titolo non si salva")
@@ -98,6 +109,42 @@ class LibraryScreenTest {
             click("Scrivi")
             onNodeWithText("Che cosa fa Larry?").assertExists()
             save("ripresa")
+        }
+    }
+
+    @Test
+    fun `la prima volta si scarica la traduzione, e il gioco continua in italiano`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("LibraryScreenTest saltato: manca agi.game.dir")
+        val picked = readGameFolder(File(gameFolder))
+        val texts = StringCatalog("lsl1", "2.440", "it", listOf(CatalogString("6.8", "message", "Quanti anni hai? ")))
+        val file = catalogToJson(texts).encodeToByteArray()
+        val pack = AvailablePack("lsl1", "2.440", "it", "Italiano", 1, "https://example.com/it.zip", sha256Hex(file))
+        val downloaded = mutableListOf<String>()
+        fun download(url: String): ByteArray {
+            downloaded += url
+            return if (url == pack.url) file else translationIndexToJson(TranslationIndex(listOf(pack))).encodeToByteArray()
+        }
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            setContent { App(dataFolder.path, pickGameFolder = { it(picked) }, touch = true, download = ::download) }
+            // La rete finta gira su un thread vero: si aspetta che risponda.
+            fun click(text: String) {
+                onNodeWithText(text).performClick()
+                repeat(20) {
+                    mainClock.advanceTimeBy(100)
+                    Thread.sleep(10)
+                }
+            }
+            click("1987 · Scegli la cartella del gioco")
+            onNodeWithText("• Inglese").assertExists()
+            save("lingua")
+            click("Italiano")
+            onNodeWithText("• Italiano").assertExists()
+            click("Inglese")
+            click("Italiano")
+            assertEquals(listOf(translationIndexUrl(), pack.url), downloaded, "La traduzione già scaricata non si scarica di nuovo")
+            click("Chiudi")
+            onNodeWithText("Come si parla al gioco").assertExists()
         }
     }
 

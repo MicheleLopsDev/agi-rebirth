@@ -8,24 +8,33 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import io.github.michelelopsdev.agirebirth.content.AgiGame
+import io.github.michelelopsdev.agirebirth.content.AvailablePack
 import io.github.michelelopsdev.agirebirth.content.GameInstaller
 import io.github.michelelopsdev.agirebirth.content.SaveStore
 import io.github.michelelopsdev.agirebirth.content.SupportedGame
 import io.github.michelelopsdev.agirebirth.content.TranslationStore
 import io.github.michelelopsdev.agirebirth.content.VerificationResult
+import io.github.michelelopsdev.agirebirth.content.downloadFile
 import io.github.michelelopsdev.agirebirth.content.loadAgiGames
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadHelp
 import io.github.michelelopsdev.agirebirth.content.loadQuickCommands
 import io.github.michelelopsdev.agirebirth.content.loadRoomKeys
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
+import io.github.michelelopsdev.agirebirth.content.parseTranslationIndex
+import io.github.michelelopsdev.agirebirth.content.translationIndexUrl
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
 // il resto è uguale su PC e Android. Senza soundOutput il gioco è muto. pickGameFolder riceve la funzione da chiamare con i file letti.
@@ -40,6 +49,8 @@ fun App(
     touch: Boolean = false,
     // Dove l'app può finire in secondo piano, come sul telefono, la partita si salva anche da sola.
     visibility: AppVisibility? = null,
+    // Nei test non si usa la rete.
+    download: (url: String) -> ByteArray? = ::downloadFile,
 ) {
     val supportedGames = remember { loadSupportedGames() }
     val installer = remember { GameInstaller(dataFolder, supportedGames) }
@@ -85,7 +96,7 @@ fun App(
         playing?.let { game ->
             key(game.id) {
                 InstalledGame(
-                    gameId = game.id,
+                    supportedGame = game,
                     files = remember { installer.installedFiles(game) },
                     soundOutput = soundOutput,
                     translations = remember { TranslationStore(dataFolder, game) },
@@ -96,6 +107,7 @@ fun App(
                     covered = showLibrary,
                     onShowLibrary = { showLibrary = true },
                     visibility = visibility,
+                    download = download,
                 )
             }
         }
@@ -106,7 +118,7 @@ fun App(
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
 @Composable
 private fun InstalledGame(
-    gameId: String,
+    supportedGame: SupportedGame,
     files: GameFiles,
     soundOutput: SoundOutput?,
     translations: TranslationStore,
@@ -117,6 +129,7 @@ private fun InstalledGame(
     covered: Boolean,
     onShowLibrary: () -> Unit,
     visibility: AppVisibility?,
+    download: (url: String) -> ByteArray?,
 ) {
     val font = remember { loadGameFont() }
     fun newGame(room: Int? = null, resumeFrom: SavedGame? = null) =
@@ -159,20 +172,63 @@ private fun InstalledGame(
         changing = true
     }
 
+    // Le traduzioni pubblicate per questo gioco; null finché non si è riusciti a leggere l'indice.
+    var packs: List<AvailablePack>? by remember { mutableStateOf(null) }
+    var downloading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    // La rete sta su un altro thread, così il gioco non si blocca.
+    suspend fun downloadInBackground(url: String) = withContext(Dispatchers.IO) { download(url) }
+
+    fun lookForTranslations() {
+        if (packs != null || downloading) return
+        downloading = true
+        message = "Cerco le traduzioni…"
+        scope.launch {
+            val index = downloadInBackground(translationIndexUrl())
+            packs = index?.let { parseTranslationIndex(it.decodeToString()).packsFor(supportedGame) }
+            message = if (index == null) "Non riesco a leggere le traduzioni pubblicate: c'è la rete?" else null
+            downloading = false
+        }
+    }
+
+    fun chooseInstalled(language: String?) {
+        translations.useTranslation(language != null)
+        changeLanguage()
+    }
+
+    // Si scarica solo quello che non c'è già. Se non ci si riesce va bene anche la versione di prima.
+    fun chooseLanguage(wanted: String?) {
+        if (downloading) return
+        val pack = packs?.firstOrNull { it.language == wanted }
+        val isInstalled = wanted == translations.installed
+        if (pack == null || isInstalled && pack.version == translations.installedVersion) return chooseInstalled(wanted)
+        downloading = true
+        message = "Scarico: ${pack.languageName}…"
+        scope.launch {
+            val file = downloadInBackground(pack.url)
+            downloading = false
+            when {
+                file != null && translations.installPack(pack, file) -> changeLanguage()
+                isInstalled -> chooseInstalled(wanted)
+                else -> message = "Non riesco a scaricare la traduzione. Riprova più tardi."
+            }
+        }
+    }
+
     val running = game
     DisposableEffect(visibility, running) {
         visibility?.onChange = { hidden -> running?.hidden = hidden }
         onDispose { visibility?.onChange = null }
     }
-    val help = remember(language) { loadHelp(gameId, language) }
+    val help = remember(language) { loadHelp(supportedGame.id, language) }
     val languages = LanguageMenu(
         current = language,
-        installed = translations.installed,
+        languages = listOfNotNull(translations.installed).associateWith(::languageName) +
+            packs.orEmpty().associate { it.language to it.languageName },
         message = message,
-        onChoose = { chosen ->
-            translations.useTranslation(chosen != null)
-            changeLanguage()
-        },
+        onChoose = ::chooseLanguage,
+        onOpen = ::lookForTranslations,
         onImport = pickTranslation?.let { pick ->
             {
                 pick { content ->
@@ -191,7 +247,7 @@ private fun InstalledGame(
             onShowLibrary = onShowLibrary,
             languages = languages,
             help = help,
-            roomKeys = remember { loadRoomKeys(gameId) },
+            roomKeys = remember { loadRoomKeys(supportedGame.id) },
             quickCommands = remember(language) { loadQuickCommands(language) },
         )
     } else if (running != null) {

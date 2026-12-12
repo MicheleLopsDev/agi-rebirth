@@ -1,11 +1,16 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
+import io.github.michelelopsdev.agirebirth.content.AvailablePack
 import io.github.michelelopsdev.agirebirth.content.PACK_INFO_FILE
 import io.github.michelelopsdev.agirebirth.content.PackInfo
 import io.github.michelelopsdev.agirebirth.content.StringCatalog
+import io.github.michelelopsdev.agirebirth.content.TranslationIndex
 import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.packInfoToJson
+import io.github.michelelopsdev.agirebirth.content.readPackInfo
+import io.github.michelelopsdev.agirebirth.content.readTranslationFile
+import io.github.michelelopsdev.agirebirth.content.sha256Hex
 import io.github.michelelopsdev.agirebirth.content.stringsFileName
 import java.io.File
 import java.util.zip.ZipEntry
@@ -38,6 +43,15 @@ fun buildPack(catalog: StringCatalog, version: Int, authors: List<String>, conta
             zip.closeEntry()
         }
     }
+}
+
+// Il pacchetto prende il posto di quello di prima, con lo stesso gioco e la stessa lingua. null se lo zip non va bene.
+fun addToIndex(index: TranslationIndex, zip: ByteArray, url: String, languageName: String): TranslationIndex? {
+    val catalog = readTranslationFile(zip) ?: return null
+    val version = readPackInfo(zip)?.version ?: return null
+    val pack = AvailablePack(catalog.game, catalog.interpreter, catalog.language, languageName, version, url, sha256Hex(zip))
+    val others = index.packs.filterNot { it.game == pack.game && it.interpreter == pack.interpreter && it.language == pack.language }
+    return TranslationIndex(others + pack)
 }
 
 private fun packText(name: String): String =
