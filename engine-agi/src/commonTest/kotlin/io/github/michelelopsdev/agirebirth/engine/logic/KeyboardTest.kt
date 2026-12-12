@@ -45,4 +45,25 @@ class KeyboardTest {
         keyboard.readNext()
         assertEquals(13, state.variable(GameState.KEY_PRESSED))
     }
+
+    @Test
+    fun `alzando il dito dalla croce Larry si ferma, ma solo dopo un passo`() {
+        keyboard.press(AgiKey.RIGHT)
+        keyboard.press(AgiKey.RELEASED)
+        keyboard.readNext()
+        motion.syncEgoDirection()
+        assertEquals(3, screen.objects[0].direction)
+        keyboard.readNext()
+        motion.syncEgoDirection()
+        assertEquals(0, screen.objects[0].direction)
+    }
+
+    @Test
+    fun `il dito che si alza durante un messaggio ferma Larry e non chiude il messaggio`() {
+        press(AgiKey.RIGHT)
+        keyboard.press(AgiKey.RELEASED)
+        assertEquals(null, keyboard.take())
+        motion.syncEgoDirection()
+        assertEquals(0, screen.objects[0].direction)
+    }
 }

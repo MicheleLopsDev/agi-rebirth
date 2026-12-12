@@ -19,6 +19,7 @@ import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.text.Translation
+import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 
@@ -61,6 +62,9 @@ class RunningGame(
     fun snapshot(): SavedGame? = if (inCycle) null else interpreter.snapshot()
 
     fun press(key: AgiKey) = interpreter.pressKey(key)
+
+    // Dove sono i piedi di Larry, in punti del gioco.
+    val egoPlace: Pair<Int, Int> get() = interpreter.screen.objects[GameScreen.EGO].let { it.x to it.y }
 
     suspend fun run() {
         lastStop = TimeSource.Monotonic.markNow()

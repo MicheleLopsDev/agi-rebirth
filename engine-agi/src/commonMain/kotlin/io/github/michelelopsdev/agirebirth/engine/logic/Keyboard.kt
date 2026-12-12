@@ -20,6 +20,10 @@ data class AgiKey(val character: Int, val code: Int = 0) {
         val UP_LEFT = AgiKey(0, 71)
         val STOP = AgiKey(0, 76)
 
+        // Sul telefono: il dito si è alzato dalla croce e Larry si ferma. Non è un tasto vero:
+        // chi aspetta un tasto qualsiasi continua ad aspettare.
+        val RELEASED = AgiKey(0, -1)
+
         // Nei menu gli stessi tasti delle direzioni in diagonale hanno il loro nome.
         val PAGE_UP = UP_RIGHT
         val PAGE_DOWN = DOWN_RIGHT
@@ -58,7 +62,7 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
         if (state.variable(GameState.KEY_PRESSED) != 0) return true
         emptyChecks++
         if (emptyChecks == 1) return false
-        val key = waiting.removeFirstOrNull()
+        val key = take()
         if (key == null) {
             wait()
             return false
@@ -69,7 +73,13 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
     }
 
     // Il prossimo tasto, qualunque sia; null se non ce ne sono.
-    fun take(): AgiKey? = waiting.removeFirstOrNull()
+    fun take(): AgiKey? {
+        while (waiting.firstOrNull() == AgiKey.RELEASED) {
+            waiting.removeFirst()
+            turnEgo(0)
+        }
+        return waiting.removeFirstOrNull()
+    }
 
     // Ferma il gioco finché non arriva un tasto.
     suspend fun waitForKey(host: GameHost): AgiKey {
@@ -108,7 +118,7 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
 
     private companion object {
         val DIRECTIONS = mapOf(
-            AgiKey.STOP to 0, AgiKey.UP to 1, AgiKey.UP_RIGHT to 2, AgiKey.RIGHT to 3, AgiKey.DOWN_RIGHT to 4,
+            AgiKey.STOP to 0, AgiKey.RELEASED to 0, AgiKey.UP to 1, AgiKey.UP_RIGHT to 2, AgiKey.RIGHT to 3, AgiKey.DOWN_RIGHT to 4,
             AgiKey.DOWN to 5, AgiKey.DOWN_LEFT to 6, AgiKey.LEFT to 7, AgiKey.UP_LEFT to 8,
         )
     }

@@ -18,7 +18,7 @@ I testi sono caratteri di 8 pixel in righe da 40. Su uno schermo largo 1080 pixe
 
 ## Le scelte
 
-Le opzioni consigliate sono in grassetto. Sono quattro, e decide il maintainer.
+Scelte del maintainer del 12 dicembre 2026: il telefono si tiene **solo in orizzontale**, e si aggiunge una **schermata di aiuto**. Sul resto valgono le opzioni consigliate, in grassetto.
 
 ### 1. Come si tiene il telefono
 
@@ -28,24 +28,22 @@ Le opzioni consigliate sono in grassetto. Sono quattro, e decide il maintainer.
 | B. In orizzontale: gioco al centro, comandi ai lati | Immagine e lettere molto più grandi | La tastiera del telefono copre metà schermo, proprio dove Larry scrive sempre |
 | C. Tutti e due, ruotando il telefono | Ognuno sceglie | Due disposizioni da fare e da provare |
 
-**Consigliata: A** per la prima versione. Dopo la prova sul telefono vero si decide se aggiungere l'orizzontale: il gioco non cambia, solo la disposizione.
+L'assistente consigliava la A. **Scelta del maintainer: B, solo in orizzontale.**
 
 ```
-┌────────────────────┐
-│ Punti:80 di 222    │
-│                    │
-│   schermo di gioco │
-│                    │
-├────────────────────┤
-│ Menu  Oggetti  F…  │
-├────────────────────┤
-│ [+] scrivi qui… [⏎]│
-├────────────────────┤
-│      ↖  ↑  ↗       │
-│      ←  ■  →       │
-│      ↙  ↓  ↘       │
-└────────────────────┘
+┌──────────┬──────────────────────────┬──────────┐
+│          │ Punti:80 di 222          │   Aiuto  │
+│          │                          │   Menu   │
+│ ↖  ↑  ↗  │                          │  Oggetti │
+│ ←  ■  →  │     schermo di gioco     │   F…     │
+│ ↙  ↓  ↘  │                          │          │
+│          │                          │  Scrivi  │
+└──────────┴──────────────────────────┴──────────┘
 ```
+
+Su uno schermo alto 1080 pixel il gioco si ingrandisce 5 volte, e ai lati resta giusto il posto per la croce e i pulsanti.
+
+Il difetto è la tastiera, che copre metà schermo. Si rimedia così: con **Scrivi** il gioco si ferma, si rimpicciolisce nella parte libera sopra la tastiera, e il campo dei comandi sta in mezzo. Con Invio la tastiera si chiude e la risposta si legge a schermo intero.
 
 ### 2. Come si cammina
 
@@ -78,6 +76,16 @@ La croce funziona **tenendo premuto**: alzando il dito Larry si ferma. Nell'orig
 
 **Consigliata: A.** Gli altri giochi Sierra, quelli venuti dopo, fanno proprio così. Sul PC non cambia niente.
 
+### 5. La schermata di aiuto
+
+Chiesta dal maintainer. Il pulsante **Aiuto** la apre, e il gioco intanto si ferma. La prima volta si apre da sola. Ha tre parti:
+
+- **Come si gioca sul telefono**: la croce, il tocco, Scrivi, Menu, Oggetti, i tasti F.
+- **Come si parla al gioco**: frasi brevi, verbo e cosa, con gli esempi più utili (`guarda`, `guarda il tavolo`, `prendi …`, `parla con …`, `apri …`, `siediti`, `alzati`).
+- **Cose utili**: salvare spesso e in posti diversi, perché Larry muore facilmente; attraversare la strada è pericoloso; i soldi finiscono.
+
+Non svela la soluzione. I testi stanno in `help_it.json` e `help_en.json`, come in Z-Machine Rebirth. L'aiuto originale del gioco resta su F1.
+
 ## Il resto, senza scelte da fare
 
 - **Messaggi**: un tocco sullo schermo vale Invio. Larry non si muove con quel tocco.
@@ -98,11 +106,12 @@ La croce funziona **tenendo premuto**: alzando il dito Larry si ferma. Nell'orig
 | `:app` | `MainActivity` | Selettori di cartella e file, pausa e ripresa | Media |
 | `:app` | `GameFolderReader` | Legge i file della cartella scelta | Facile |
 | `:app` | `AndroidSound` | Le casse: `AudioTrack` | Media |
-| `:shared-ui` | `PhoneScreen` | La disposizione in verticale | Media |
+| `:shared-ui` | `PhoneScreen` | La disposizione in orizzontale | Media |
 | `:shared-ui` | `DirectionPad` | La croce: premi e cammina, alza e fermati | Facile |
 | `:shared-ui` | `TouchOnScreen` | Dal punto toccato al punto del gioco; messaggi e camminata | Media |
 | `:shared-ui` | `CommandField` | Il campo, la pausa mentre si scrive, le domande | Media |
 | `:shared-ui` | `QuickCommands` e `quick-commands-it.json`, `quick-commands-en.json` | Il pannello "+" | Facile |
+| `:shared-ui` | `HelpScreen`, con `help_it.json` e `help_en.json` in `:content-pack` | La schermata di aiuto | Facile |
 | `:shared-ui` | `KeyRow` | Menu, Oggetti, tasti F | Facile |
 | `:content-pack` | `AutoSave` | La partita salvata da sola | Facile |
 | `:engine-agi` | `Interpreter` | Larry va verso un punto, solo se lo guida il giocatore | Media |
@@ -115,8 +124,8 @@ Ogni blocco finisce con una prova sul telefono vero.
 
 | Blocco | Cosa | Si vede |
 | --- | --- | --- |
-| 9a | Cartella del gioco, schermo in verticale, croce, tocco per i messaggi | Larry cammina sul telefono |
-| 9b | Campo dei comandi, domande, pausa mentre si scrive, Menu, Oggetti e tasti F | Si gioca dall'inizio alla fine, in inglese |
+| 9a | Cartella del gioco, schermo in orizzontale, croce, tocco per i messaggi | Larry cammina sul telefono |
+| 9b | Campo dei comandi, domande, pausa mentre si scrive, Menu, Oggetti, tasti F e schermata di aiuto | Si gioca dall'inizio alla fine, in inglese |
 | 9c | Traduzione, pannello "+", tocco per camminare | Si gioca comodi, in italiano |
 | 9d | Suono e partita al sicuro | Il telefono vale il PC |
 
@@ -125,3 +134,17 @@ Ogni blocco finisce con una prova sul telefono vero.
 - Test automatici: dal tocco al punto del gioco, la croce, la pausa, i comandi rapidi (ognuno deve essere capito dal gioco), la partita salvata da sola.
 - Il test della partita completa resta la prova dell'interprete.
 - **Sul telefono del maintainer**, installando con adb: leggibilità, comodità e suono li può giudicare solo chi gioca.
+
+## Blocco 9a: fatto, da provare sul telefono vero
+
+- **`MainActivity`** apre il selettore delle cartelle, nasconde le barre di sistema e tiene acceso lo schermo. **`GameFolderReader`** legge i file scelti.
+- **`PhoneScreen`**: la croce a sinistra, il gioco al centro, i pulsanti a destra. I lati sono stretti apposta: su 2400x1080 il gioco ci sta ingrandito 5 volte.
+- **`DirectionPad`**: il dito può scorrere da una direzione all'altra senza staccarsi; al centro Larry si ferma.
+- **`AgiKey.RELEASED`**, nel motore: il dito che si alza. Ferma Larry anche se intanto si è aperto un messaggio, ma non chiude il messaggio.
+- **`GameKeyboard`**: i tasti del PC, spostati da `GameWindow`, così vanno anche con una tastiera collegata al telefono.
+- Un tocco sullo schermo chiude i messaggi. Durante una domanda non fa niente, per non mandare una risposta vuota.
+- I pulsanti **Dal titolo** e **Dalla strada** servono solo alle prove, finché non si può rispondere al quiz (9b).
+
+**287 test**, tutti verdi. Provato sull'emulatore con Android 16: cartella sbagliata e cartella giusta, camminata, messaggi, uscita e ritorno nell'app.
+
+Per provarlo: copiare la cartella del gioco sul telefono, per esempio in `Documenti/larry`. Android non permette di scegliere la cartella `Download` intera, ma una cartella dentro sì.

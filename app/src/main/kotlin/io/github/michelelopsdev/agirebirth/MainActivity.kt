@@ -1,14 +1,49 @@
 package io.github.michelelopsdev.agirebirth
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.ui.App
 
 class MainActivity : ComponentActivity() {
+    private var onFolderPicked: ((GameFiles) -> Unit)? = null
+
+    // Il selettore di sistema (Storage Access Framework): memoria interna o SD, senza chiedere permessi.
+    private val openFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder != null) onFolderPicked?.invoke(readGameFolder(contentResolver, folder))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // La scelta della cartella con lo Storage Access Framework arriva alla fase 8.
-        setContent { App(dataFolder = filesDir.path, pickGameFolder = null) }
+        enableEdgeToEdge()
+        // Si guarda un messaggio o una scena senza toccare niente: lo schermo non deve spegnersi.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        setContent {
+            App(
+                dataFolder = filesDir.path,
+                pickGameFolder = { onPicked ->
+                    onFolderPicked = onPicked
+                    openFolder.launch(null)
+                },
+                touch = true,
+            )
+        }
+    }
+
+    // Le barre di sistema ruberebbero spazio al gioco: tornano strisciando da un bordo.
+    // Si nascondono di nuovo anche quando si torna da un'altra app.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars.hide(WindowInsetsCompat.Type.systemBars())
     }
 }

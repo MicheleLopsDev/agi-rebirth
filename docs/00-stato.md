@@ -13,7 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
-| 2026-12-12 | Analisi della fase Android: come si gioca sul telefono, con quattro scelte da fare | [Sessione 9](17-sessione-9-telefono.md) |
+| 2026-12-12 | Blocco 9a: sul telefono si sceglie la cartella del gioco e Larry cammina con la croce; provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9a-fatto-da-provare-sul-telefono-vero) |
+| 2026-12-12 | Analisi della fase Android: come si gioca sul telefono: solo in orizzontale, con una schermata di aiuto | [Sessione 9](17-sessione-9-telefono.md) |
 | 2026-12-12 | **Partita completa finita: 222 punti su 222 in italiano**, dal bar al finale; pacchetto locale versione 3 | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 7: le pillole, 154 punti; chiuso il pezzo 6 con altre frasi dei comandi | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 6 giocato: matrimonio, suite, vino a domicilio e corda, 146 punti | [Partita completa](16-partita-completa.md) |
@@ -78,9 +79,9 @@ Le fasi da 0 a 7 sono concluse: si gioca sul PC, in inglese e in italiano, e il 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Fase 8, Android**: il maintainer sceglie tra le opzioni della [Sessione 9](17-sessione-9-telefono.md), poi il blocco 9a.
+2. **Fase 8, Android**: provare il blocco 9a sul telefono del maintainer, poi il 9b, comandi, domande e schermata di aiuto ([Sessione 9](17-sessione-9-telefono.md#blocchi)).
 3. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
 
 ## Decisioni aperte
 
-Vedi [Decisioni](01-decisioni.md#scelte-aperte): quale copia di Larry supportare, come si gioca sul telefono.
+Vedi [Decisioni](01-decisioni.md#scelte-aperte): quale copia di Larry supportare.

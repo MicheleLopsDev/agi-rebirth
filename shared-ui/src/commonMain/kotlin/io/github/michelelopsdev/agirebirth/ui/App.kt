@@ -27,6 +27,8 @@ fun App(
     soundOutput: SoundOutput? = null,
     // Fa scegliere il file di una traduzione e ne passa il contenuto; null dove non si può ancora.
     pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
+    // Si gioca con le dita, su uno schermo orizzontale.
+    touch: Boolean = false,
 ) {
     val installer = remember { GameInstaller(dataFolder, loadSupportedGames()) }
     var state by remember {
@@ -41,6 +43,7 @@ fun App(
             translations = remember(installed) { TranslationStore(dataFolder, installed) },
             pickTranslation = pickTranslation,
             saveSlots = remember(installed) { SaveStore(dataFolder, installed) },
+            touch = touch,
         )
         return
     }
@@ -60,6 +63,7 @@ private fun InstalledGame(
     translations: TranslationStore,
     pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)?,
     saveSlots: SaveSlots,
+    touch: Boolean,
 ) {
     val font = remember { loadGameFont() }
     fun newGame(room: Int? = null, resumeFrom: SavedGame? = null) =
@@ -99,7 +103,9 @@ private fun InstalledGame(
     }
 
     val running = game
-    if (running != null) {
+    if (running != null && touch) {
+        PhoneScreen(running, onStart = ::start)
+    } else if (running != null) {
         GameWindow(
             running,
             onStart = ::start,

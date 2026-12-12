@@ -28,7 +28,7 @@ sealed interface ImportState {
     data class Failed(val message: String) : ImportState
 }
 
-// onPickFolder è null dove la scelta della cartella non c'è ancora (Android, fino alla fase 8).
+// onPickFolder è null dove non si può scegliere una cartella, come nei test.
 @Composable
 fun ImportScreen(state: ImportState, onPickFolder: (() -> Unit)?) {
     val centered = TextStyle(color = Color.White, textAlign = TextAlign.Center)
@@ -48,7 +48,7 @@ fun ImportScreen(state: ImportState, onPickFolder: (() -> Unit)?) {
         )
         when {
             state is ImportState.Installed -> Unit
-            onPickFolder == null -> BasicText("Su Android la scelta della cartella arriva più avanti.", style = centered)
+            onPickFolder == null -> Unit
             else -> Box(
                 modifier = Modifier
                     .background(Color(0xFF2E7D32))

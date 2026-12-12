@@ -29,5 +29,6 @@ android {
 
 dependencies {
     implementation(project(":shared-ui"))
+    implementation(project(":engine-agi"))
     implementation(libs.androidx.activity.compose)
 }

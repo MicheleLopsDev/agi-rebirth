@@ -20,7 +20,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 14. [Sessione 7: il suono](14-sessione-7-suono.md): com'è fatto un suono, le tre voci più il rumore, il flag di fine, `--sound` e l'uscita audio del PC.
 15. [Sessione 8: l'italiano e i salvataggi](15-sessione-8-italiano-e-salvataggi.md): testi e comandi tradotti dentro l'interprete, salvataggi, quiz, pacchetti di traduzione.
 16. [La partita completa](16-partita-completa.md): i 222 punti divisi in otto pezzi, giocati uno alla volta dal test in italiano.
-17. [Sessione 9: si gioca sul telefono](17-sessione-9-telefono.md): come si tiene il telefono, come si cammina, come si scrivono i comandi; quattro scelte aperte, classi e blocchi.
+17. [Sessione 9: si gioca sul telefono](17-sessione-9-telefono.md): come si tiene il telefono, come si cammina, come si scrivono i comandi, la schermata di aiuto, classi e blocchi.
 
 ## Flusso di lavoro
 
