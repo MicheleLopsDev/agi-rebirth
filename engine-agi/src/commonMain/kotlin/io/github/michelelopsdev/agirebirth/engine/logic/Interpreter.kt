@@ -2,6 +2,7 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
@@ -16,12 +17,27 @@ class Interpreter(
     private val host: GameHost = object : GameHost {},
     loadPicture: (Int) -> ByteArray = { throw LogicException("Nessuna immagine da caricare") },
     loadView: (Int) -> ViewResource = { throw LogicException("Nessuna VIEW da caricare") },
+    loadSound: (Int) -> SoundResource = { throw LogicException("Nessun suono da caricare") },
     objectNames: List<String> = emptyList(),
     vocabulary: Vocabulary = Vocabulary(emptyList()),
     // Solo per le prove: si esce dal titolo con Invio e si arriva qui invece che dove vuole il gioco.
     private var startRoom: Int? = null,
 ) {
     val screen = GameScreen()
+    private val sounds = SoundCommands(state, host, loadSound)
+
+    // Anche mentre una logica aspetta il tempo passa, e la musica va avanti.
+    private val timedHost = object : GameHost by host {
+        override suspend fun waitingForKey() {
+            host.waitingForKey()
+            sounds.advance(GameHost.KEY_WAIT_MILLISECONDS)
+        }
+
+        override suspend fun pause(milliseconds: Int) {
+            host.pause(milliseconds)
+            sounds.advance(milliseconds)
+        }
+    }
     private val placement = ObjectPlacement(screen) { ground ->
         state.setFlag(GameState.EGO_ON_WATER_FLAG, ground.water)
         state.setFlag(GameState.EGO_ON_TRIGGER_FLAG, ground.trigger)
@@ -30,20 +46,20 @@ class Interpreter(
     private val animation = Animation(state, placement)
     private val keyboard = Keyboard(state, screen, motion)
     private val clock = GameClock(state)
-    val texts = TextCommands(state, keyboard, host, loadLogic, objectNames)
-    val inputs = InputCommands(state, keyboard, host, texts, vocabulary)
+    val texts = TextCommands(state, keyboard, timedHost, loadLogic, objectNames)
+    val inputs = InputCommands(state, keyboard, timedHost, texts, vocabulary)
     private val status = StatusLine(state, texts.screen)
-    private val menu = GameMenu(state, keyboard, host)
-    private val inventory = InventoryScreen(state, keyboard, host, texts, screen, objectNames, loadView)
-    private val shake = ScreenShake(host)
+    private val menu = GameMenu(state, keyboard, timedHost)
+    private val inventory = InventoryScreen(state, keyboard, timedHost, texts, screen, objectNames, loadView)
+    private val shake = ScreenShake(timedHost)
     private val objects =
         ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
     private val logics = LogicInterpreter(
         state,
         loadLogic,
-        conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
-        host = host,
-        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory, shake),
+        conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(timedHost::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
+        host = timedHost,
+        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory, shake, sounds),
         confirm = texts::showMessage,
     )
     var cycles = 0
@@ -91,6 +107,7 @@ class Interpreter(
         if (quit) return
         cycles++
         clock.advance(cycleMilliseconds)
+        sounds.advance(cycleMilliseconds)
         menu.openIfRequested()
         if (startRoom != null) keyboard.press(AgiKey.ENTER)
         readKeys()
@@ -125,6 +142,7 @@ class Interpreter(
             when (val result = logics.run(0)) {
                 RunResult.Finished -> return true
                 RunResult.Quit -> {
+                    sounds.stop()
                     quit = true
                     return false
                 }
@@ -141,6 +159,7 @@ class Interpreter(
     // Tutto torna come all'avvio, e il flag 6 dice alla logica 0 che la partita ricomincia: così salta
     // il titolo e il quiz. I menu restano quelli già preparati.
     private fun restart() {
+        sounds.stop()
         state.restart()
         prepareState()
         state.setFlag(GameState.RESTART_FLAG, true)
@@ -193,7 +212,9 @@ class Interpreter(
 
     // Come l'originale: la stanza di prima va in v1, quella nuova in v0, si azzerano i bordi toccati
     // e la parola sconosciuta, e il flag 5 dice alle logiche che la stanza è appena cominciata.
+    // Il suono si ferma, e il suo flag acceso lo trova la stanza nuova.
     private fun enterRoom(room: Int) {
+        sounds.stop()
         screen.resetForRoom()
         motion.resetForRoom()
         logics.forgetStartPositions()

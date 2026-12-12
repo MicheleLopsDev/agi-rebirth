@@ -18,9 +18,12 @@ import io.github.michelelopsdev.agirebirth.ui.RunningGame
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // Il gioco nella finestra, con le schermate salvate nella cartella build del progetto.
 // Il tempo del test è finto: advanceTimeBy fa passare i secondi di gioco in un attimo.
@@ -162,6 +165,48 @@ class GameWindowTest {
             save("oggetto", session = "6c")
             press(listOf(Key.Enter, Key.Escape, Key.DirectionRight))
             save("menu-special", session = "6c")
+        }
+    }
+
+    @Test
+    fun `il tema parte con il titolo, F2 lo spegne e una partita nuova lo fa ripartire`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        // Le casse finte ricordano solo il suono che si sentirebbe adesso.
+        var playing: Int? = null
+        val output = object : SoundOutput {
+            override fun play(sound: SoundResource) {
+                playing = sound.number
+            }
+
+            override fun stop() {
+                playing = null
+            }
+        }
+        runDesktopComposeUiTest(width = 680, height = 440) {
+            mainClock.autoAdvance = false
+            fun newGame(room: Int?) = RunningGame(files, loadGameFont(), room, output)
+            var game by mutableStateOf(newGame(null))
+            var open by mutableStateOf(true)
+            setContent { if (open) GameWindow(game, onStart = { room -> game = newGame(room) }, onShowPictures = { open = false }) }
+            mainClock.advanceTimeBy(2_000)
+            assertEquals(21, playing)
+            onNodeWithText("Dal titolo").performClick()
+            mainClock.advanceTimeBy(2_000)
+            assertEquals(21, playing)
+            onRoot().performKeyInput { pressKey(Key.F2) }
+            mainClock.advanceTimeBy(500)
+            assertEquals(null, playing)
+            onNodeWithText("Dal titolo").performClick()
+            mainClock.advanceTimeBy(2_000)
+            assertEquals(21, playing)
+            // La prima volta sulla strada il gioco suona di nuovo il tema.
+            onNodeWithText("Dalla strada").performClick()
+            mainClock.advanceTimeBy(1_000)
+            assertEquals(21, playing)
+            onNodeWithText("Stanze").performClick()
+            mainClock.advanceTimeBy(100)
+            assertEquals(null, playing)
         }
     }
 

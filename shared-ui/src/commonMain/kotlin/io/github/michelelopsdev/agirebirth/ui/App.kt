@@ -10,13 +10,15 @@ import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
 
 // La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
-// il resto è uguale su PC e Android. pickGameFolder riceve la funzione da chiamare con i file letti.
+// il resto è uguale su PC e Android. Senza soundOutput il gioco è muto. pickGameFolder riceve la funzione da chiamare con i file letti.
 @Composable
 fun App(
     dataFolder: String,
     pickGameFolder: ((onPicked: (GameFiles) -> Unit) -> Unit)?,
+    soundOutput: SoundOutput? = null,
 ) {
     val installer = remember { GameInstaller(dataFolder, loadSupportedGames()) }
     var state by remember {
@@ -25,7 +27,7 @@ fun App(
     }
     val installed = installer.installedGames().firstOrNull()
     if (state is ImportState.Installed && installed != null) {
-        InstalledGame(remember(installed) { installer.installedFiles(installed) })
+        InstalledGame(remember(installed) { installer.installedFiles(installed) }, soundOutput)
         return
     }
     ImportScreen(
@@ -38,17 +40,17 @@ fun App(
 
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
 @Composable
-private fun InstalledGame(files: GameFiles) {
+private fun InstalledGame(files: GameFiles, soundOutput: SoundOutput?) {
     val font = remember { loadGameFont() }
-    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, font, startRoom = null)) }
+    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, font, startRoom = null, soundOutput)) }
     val running = game
     if (running != null) {
-        GameWindow(running, onStart = { room -> game = RunningGame(files, font, room) }, onShowPictures = { game = null })
+        GameWindow(running, onStart = { room -> game = RunningGame(files, font, room, soundOutput) }, onShowPictures = { game = null })
     } else {
         PictureViewer(
             resources = remember { AgiResources(files) },
             font = font,
-            onEnterRoom = { room -> game = RunningGame(files, font, room) },
+            onEnterRoom = { room -> game = RunningGame(files, font, room, soundOutput) },
         )
     }
 }

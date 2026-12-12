@@ -11,6 +11,7 @@ import javax.swing.UIManager
 fun main() {
     // La finestra "Scegli cartella" con l'aspetto del sistema e non quello di Java.
     UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
+    val sound = DesktopSound()
     application {
         Window(
             onCloseRequest = ::exitApplication,
@@ -21,6 +22,7 @@ fun main() {
             App(
                 dataFolder = dataFolder(),
                 pickGameFolder = { onPicked -> pickFolder(window)?.let { onPicked(readGameFolder(it)) } },
+                soundOutput = sound,
             )
         }
     }

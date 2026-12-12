@@ -13,12 +13,20 @@ import io.github.michelelopsdev.agirebirth.engine.logic.newGame
 import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
 import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 
 // Una partita che gira nella finestra. Gioco e disegno stanno sullo stesso thread: un ciclo dura
 // pochissimo, e così i tasti non arrivano mai mentre una logica sta lavorando.
-class RunningGame(files: GameFiles, font: Font8x8, startRoom: Int?) : GameHost {
+// Senza soundOutput il gioco è muto.
+class RunningGame(
+    files: GameFiles,
+    font: Font8x8,
+    startRoom: Int?,
+    private val soundOutput: SoundOutput? = null,
+) : GameHost {
     private val interpreter = newGame(files, host = this, startRoom = startRoom)
 
     private val painter = ScreenPainter(font)
@@ -32,40 +40,69 @@ class RunningGame(files: GameFiles, font: Font8x8, startRoom: Int?) : GameHost {
     var ended: String? by mutableStateOf(null)
         private set
 
+    private var lastStop = TimeSource.Monotonic.markNow()
+    private var late = 0L
+
     // Il gioco aspetta la risposta a una domanda.
     val asking: Boolean get() = interpreter.inputs.asking
 
     fun press(key: AgiKey) = interpreter.pressKey(key)
 
     suspend fun run() {
-        while (ended == null) {
-            val start = TimeSource.Monotonic.markNow()
-            try {
-                interpreter.cycle()
-            } catch (error: LogicException) {
-                ended = "Il gioco si è fermato: ${error.message}"
+        lastStop = TimeSource.Monotonic.markNow()
+        try {
+            while (ended == null) {
+                try {
+                    interpreter.cycle()
+                } catch (error: LogicException) {
+                    ended = "Il gioco si è fermato: ${error.message}"
+                }
+                if (interpreter.quit) ended = "Il gioco è finito."
+                showScreen()
+                sleep(interpreter.cycleMilliseconds)
             }
-            if (interpreter.quit) ended = "Il gioco è finito."
-            showScreen()
-            val left = interpreter.cycleMilliseconds - start.elapsedNow().inWholeMilliseconds
-            // Almeno 1 millesimo: la finestra deve poter disegnare e leggere i tasti.
-            delay(maxOf(1, left))
+        } finally {
+            // Anche quando si passa a un'altra partita o alle stanze.
+            soundOutput?.stop()
         }
+    }
+
+    // Aspetta che siano passati questi millesimi dall'ultima volta. delay si sveglia sempre un po' tardi:
+    // il ritardo si toglie dall'attesa dopo, altrimenti la musica finirebbe prima di quanto crede il gioco.
+    private suspend fun sleep(milliseconds: Int) {
+        val wanted = milliseconds - late
+        // Almeno 1 millesimo: la finestra deve poter disegnare e leggere i tasti.
+        delay(maxOf(1, wanted - lastStop.elapsedNow().inWholeMilliseconds))
+        late = (lastStop.elapsedNow().inWholeMilliseconds - wanted).coerceIn(0, MOST_LATE)
+        lastStop = TimeSource.Monotonic.markNow()
     }
 
     override suspend fun waitingForKey() {
         showScreen()
-        delay(GameHost.KEY_WAIT_MILLISECONDS.toLong())
+        sleep(GameHost.KEY_WAIT_MILLISECONDS)
     }
 
     override suspend fun pause(milliseconds: Int) {
         showScreen()
-        delay(milliseconds.toLong())
+        sleep(milliseconds)
+    }
+
+    override fun playSound(sound: SoundResource) {
+        soundOutput?.play(sound)
+    }
+
+    override fun stopSound() {
+        soundOutput?.stop()
     }
 
     private fun showScreen() {
         room = interpreter.state.variable(GameState.ROOM)
         image = screenImage(interpreter.paint(painter))
+    }
+
+    private companion object {
+        // Se il PC si blocca più a lungo, il gioco non corre per recuperare.
+        const val MOST_LATE = 200L
     }
 }
 

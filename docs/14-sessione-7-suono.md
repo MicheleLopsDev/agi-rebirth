@@ -118,4 +118,18 @@ Fatto:
 - `--sound <cartella> <numero|tutti> <wav o cartella>`: i 28 suoni di Larry sono in `games/lsl1/sounds`, fuori da git.
 - **230 test**, tutti verdi; l'app Android si compila. Durate, altezza delle note e volume sono controllati dai test; **come suonano lo può dire solo chi li ascolta**.
 
-Per il blocco 7b, da ScummVM: un suono nuovo, `stop.sound`, `quit` e `restart.game` fermano quello che sta suonando **e accendono il suo flag**; `sound` spegne il proprio flag quando parte. Resta da controllare il cambio di stanza.
+Per il blocco 7b, da ScummVM: un suono nuovo, `stop.sound`, `quit` e `restart.game` fermano quello che sta suonando **e accendono il suo flag**; `sound` spegne il proprio flag quando parte. Lo stesso fa il cambio di stanza (`newRoom` in `cycle.cpp`); messaggi, menu e tasche invece non fermano nulla.
+
+### Blocco 7b (fatto)
+
+- **`SoundCommands`**: `sound` e `stop.sound`, il conto del tempo e il flag di fine. Spegnere il suono con F2 ferma subito quello che sta suonando. Il finto "finisce subito" della sessione 6 non c'è più.
+- **Il tempo passa anche mentre il gioco aspetta un tasto**: `Interpreter` avvolge il `GameHost` (`timedHost`) e conta le attese in un posto solo, così vale per messaggi, menu, tasche e scosse.
+- **`SoundOutput`** (nuova, in `:engine-agi`): le casse di una piattaforma, con `play` e `stop`. `App` e `RunningGame` la ricevono come parametro; senza, il gioco è muto. Android la farà alla fase 8.
+- **`DesktopSound`**: un thread per suono e un decimo di secondo di anticipo. Se non c'è una scheda audio il gioco va avanti muto.
+- **`RunningGame` recupera i ritardi**: ogni attesa si sveglia un po' tardi, e in un minuto di musica la differenza si sentirebbe. Misurato: il tema dura 58,4 secondi e il gioco lo fa ripartire dopo 58,6.
+
+Una piccola differenza da ScummVM: lì `restart.game` ferma la musica prima ancora di chiedere conferma, qui solo se si ricomincia davvero.
+
+Il tema si sente **due volte**: nel titolo e la prima volta che si arriva sulla strada. Lo vuole il gioco (logica 11).
+
+**238 test**, tutti verdi; l'app Android si compila. Con la scheda audio vera un suono parte, finisce e si ferma a comando. **Come suona lo deve dire il maintainer.**

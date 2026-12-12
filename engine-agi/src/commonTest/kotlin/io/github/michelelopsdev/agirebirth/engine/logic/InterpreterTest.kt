@@ -1,5 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundNote
+import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -90,5 +92,56 @@ class InterpreterTest {
         runBlocking { restartingGame(state, AgiKey.ESCAPE).cycle() }
         assertEquals(9, state.variable(30))
         assertEquals(GameState.CARRIED, state.inventoryRoom(1))
+    }
+
+    // Logica 0: if (isset(f5)) { sound(7, f40); } L: if (!have.key()) { goto(L); }
+    @Test
+    fun `la musica va avanti mentre si aspetta un tasto`() {
+        val sound = CommandTable.commands.single { it.name == "sound" }.code
+        val code = intArrayOf(0xFF, 0x07, 5, 0xFF, 3, 0, sound, 7, 40) + waitingLogic.dropLast(2)
+        val state = GameState()
+        var waits = 0
+        lateinit var interpreter: Interpreter
+        val host = object : GameHost {
+            override suspend fun waitingForKey() {
+                // Un secondo di suono sono 20 attese da 50 millesimi.
+                assertEquals(waits >= 20, state.flag(40), "attesa $waits")
+                if (waits++ == 20) interpreter.pressKey(AgiKey.ENTER)
+            }
+        }
+        val voices = listOf(listOf(SoundNote(60, 254, 0)), emptyList(), emptyList(), emptyList())
+        interpreter = Interpreter(
+            state,
+            { LogicCode(0, ByteArray(code.size) { code[it].toByte() }, emptyMap()) },
+            host,
+            loadSound = { SoundResource(it, voices) },
+        )
+        runBlocking { interpreter.cycle() }
+        assertEquals(21, waits)
+    }
+
+    // Logica 0: if (equaln(v0, 0)) { sound(7, f40); new.room(4); }
+    @Test
+    fun `cambiare stanza ferma il suono e accende il suo flag`() {
+        val sound = CommandTable.commands.single { it.name == "sound" }.code
+        val code = intArrayOf(0xFF, 0x01, 0, 0, 0xFF, 5, 0, sound, 7, 40, 0x12, 4, 0x00)
+        val state = GameState()
+        var stops = 0
+        val host = object : GameHost {
+            override fun stopSound() {
+                stops++
+            }
+        }
+        val voices = listOf(listOf(SoundNote(60, 254, 0)), emptyList(), emptyList(), emptyList())
+        val interpreter = Interpreter(
+            state,
+            { LogicCode(0, ByteArray(code.size) { code[it].toByte() }, emptyMap()) },
+            host,
+            loadSound = { SoundResource(it, voices) },
+        )
+        runBlocking { interpreter.cycle() }
+        assertEquals(4, state.variable(GameState.ROOM))
+        assertEquals(1, stops)
+        assertTrue(state.flag(40))
     }
 }

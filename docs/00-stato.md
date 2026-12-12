@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 7, blocco 7b: il suono dentro il gioco sul PC, F2 lo spegne, i flag di fine arrivano al momento giusto; 238 test | [Sessione 7](14-sessione-7-suono.md#blocco-7b-fatto) |
 | 2026-12-12 | Sessione 7, blocco 7a: lettura dei suoni, tre voci più il rumore, `--sound`; i 28 suoni di Larry in WAV, da ascoltare; 230 test | [Sessione 7](14-sessione-7-suono.md#blocco-7a-fatto) |
 | 2026-12-12 | Lista di classi e risorse della sessione 7 (suono), in due blocchi | [Sessione 7](14-sessione-7-suono.md) |
 | 2026-12-12 | Sessione 6, blocco 6d: partita giocata da un test, dalla strada di Lefty's alle scale del retro (20 punti); le 28 stanze dalla 11 alla 45 girano senza errori; lo schermo trema; 221 test. Manca la prova del maintainer | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6d-fatto) |
@@ -62,8 +63,8 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Il maintainer prova il gioco sul PC** (`:desktop:run`): se va bene la sessione 6 e la fase 5 sono concluse.
-3. **Il maintainer ascolta i WAV** in `games/lsl1/sounds`; poi il **blocco 7b**, il suono dentro il gioco ([Sessione 7](14-sessione-7-suono.md#7-blocchi)).
+2. **Il maintainer prova il gioco sul PC** (`:desktop:run`), con le casse accese: se va bene sono concluse le sessioni 6 e 7, cioè le fasi 5 e 6.
+3. **Sessione 8, fase 7**: salvataggi, traduzione dentro l'interprete e pacchetti. Prima la lista di classi e risorse.
 
 ## Decisioni aperte
 
