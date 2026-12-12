@@ -153,3 +153,21 @@ Fatto:
 - La stanza di partenza per le prove ora **passa dal titolo**: è lì che il gioco prepara la partita.
 - `--run` accetta `--scrivi "20:look;40:open door"`.
 - **201 test**, tutti verdi; l'app Android si compila. Un test risponde al quiz e arriva sulla strada; un altro scrive "look" davanti a Lefty's.
+
+### Blocco 6c (fatto)
+
+Regole prese da ScummVM. Le cose meno ovvie:
+
+- **Il menu si apre al ciclo dopo `menu.input`**, prima delle logiche: così la voce scelta, che accende il suo controller, vale per tutte.
+- **La riga dei punti si riscrive solo quando cambia qualcosa**: il gioco ci scrive sopra l'orologio.
+- **`restart.game` riporta tutto all'avvio, tranne i menu e i tasti di `set.key`**: con il flag 6 acceso la logica di Larry non li prepara di nuovo, e salta titolo e quiz.
+- **Anche le descrizioni degli oggetti hanno i codici `%`**: il portafoglio dice quanti soldi ci sono. Trovato guardando la schermata.
+
+Fatto:
+
+- `StatusLine`, `GameMenu` (con `MenuPicture`, disegnato da `ScreenPainter`) e `InventoryScreen`, con `status` e `show.obj`. `StatusLine` sta in `logic` e non in `screen`, perché è un gruppo di comandi come gli altri.
+- `pause`, `restart.game` e `quit` con la loro domanda. `version` dice la nostra versione e non quella di Sierra.
+- `Keyboard.waitForKey`: l'attesa di un tasto, usata da menu, inventario e domande.
+- **216 test**, tutti verdi; l'app Android si compila. Un test ricomincia la partita dal menu e poi scrive "look".
+
+Restano fuori: **Save** e **Restore** si scelgono ma non fanno nulla fino alla fase dei salvataggi; `shake.screen` (lo schermo che trema) si guarda nel 6d.

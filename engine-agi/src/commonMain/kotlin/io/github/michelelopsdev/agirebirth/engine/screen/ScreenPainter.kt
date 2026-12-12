@@ -2,14 +2,15 @@ package io.github.michelelopsdev.agirebirth.engine.screen
 
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 
-// Disegna lo schermo intero, 320x200 colori EGA: sotto la stanza, poi il testo, poi la finestra.
+// Disegna lo schermo intero, 320x200 colori EGA: sotto la stanza, poi il testo, la finestra e il menu.
 class ScreenPainter(private val font: Font8x8) {
 
-    fun paint(room: PicturePlanes, roomRow: Int, text: TextScreen, window: MessageWindow?): ByteArray {
+    fun paint(room: PicturePlanes, roomRow: Int, text: TextScreen, window: MessageWindow?, menu: MenuPicture? = null): ByteArray {
         val colors = ByteArray(WIDTH * HEIGHT)
         paintRoom(colors, room, roomRow * Font8x8.SIZE)
         paintText(colors, text)
         if (window != null) paintWindow(colors, window, roomRow)
+        if (menu != null) paintMenu(colors, menu)
         return colors
     }
 
@@ -45,11 +46,31 @@ class ScreenPainter(private val font: Font8x8) {
         }
     }
 
-    private fun paintCell(colors: ByteArray, cell: TextCell, column: Int, row: Int) {
+    // Riga in alto e riquadro bianchi; il riquadro ha una linea nera vicino al bordo.
+    private fun paintMenu(colors: ByteArray, menu: MenuPicture) {
+        fill(colors, 0, 0, WIDTH, Font8x8.SIZE, WHITE)
+        val left = menu.boxColumn * Font8x8.SIZE
+        val top = menu.boxRow * Font8x8.SIZE
+        val right = left + menu.boxWidth * Font8x8.SIZE
+        val bottom = top + menu.boxHeight * Font8x8.SIZE
+        fill(colors, left, top, right, bottom, WHITE)
+        fill(colors, left + 2, top + 2, right - 2, bottom - 2, BLACK)
+        fill(colors, left + 3, top + 3, right - 3, bottom - 3, WHITE)
+        for (label in menu.names + menu.items) {
+            val ink = if (label.selected) WHITE else BLACK
+            val paper = if (label.selected) BLACK else WHITE
+            for ((offset, letter) in label.text.withIndex()) {
+                paintCell(colors, TextCell(letter, ink, paper), label.column + offset, label.row, dotted = !label.enabled)
+            }
+        }
+    }
+
+    // dotted disegna solo un punto sì e uno no, come una scacchiera.
+    private fun paintCell(colors: ByteArray, cell: TextCell, column: Int, row: Int, dotted: Boolean = false) {
         if (column !in 0 until TextScreen.COLUMNS || row !in 0 until TextScreen.ROWS) return
         for (y in 0 until Font8x8.SIZE) {
             for (x in 0 until Font8x8.SIZE) {
-                val lit = cell.letter != ' ' && font.isLit(cell.letter, x, y)
+                val lit = cell.letter != ' ' && font.isLit(cell.letter, x, y) && (!dotted || (x + y) % 2 == 0)
                 val color = if (lit) cell.foreground else cell.background
                 colors[(row * Font8x8.SIZE + y) * WIDTH + column * Font8x8.SIZE + x] = color.toByte()
             }

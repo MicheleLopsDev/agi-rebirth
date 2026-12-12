@@ -6,7 +6,8 @@ import io.github.michelelopsdev.agirebirth.engine.picture.renderPicture
 // La stanza con gli oggetti sopra. L'originale cancella e ridisegna solo gli oggetti che si muovono;
 // qui si ricompone tutto ogni volta partendo dalla stanza vuota: è più semplice e si vede uguale.
 class GameScreen {
-    val objects = List(OBJECT_COUNT) { AnimatedObject(it) }
+    var objects = List(OBJECT_COUNT) { AnimatedObject(it) }
+        private set
     var horizon = DEFAULT_HORIZON
 
     // Quelli che si muovono e si animano in questo ciclo.
@@ -39,6 +40,12 @@ class GameScreen {
 
     fun refresh() {
         if (pictureShown) visible = compose()
+    }
+
+    // Un oggetto visto da vicino, in basso al centro, davanti a tutto. Con refresh sparisce.
+    fun showCloseUp(cel: Cel) {
+        visible = visible.copy()
+        drawCel(visible, cel, (PicturePlanes.WIDTH - cel.width) / 2, PicturePlanes.HEIGHT - 1, ALWAYS_IN_FRONT)
     }
 
     // Prima gli oggetti fermi (stop.update), poi gli altri; in ogni gruppo da quello più lontano.
@@ -97,6 +104,12 @@ class GameScreen {
     // Il cambio di stanza toglie gli oggetti di mezzo ma non dimentica VIEW e posizioni.
     fun resetForRoom() {
         objects.forEach { it.resetForRoom() }
+        horizon = DEFAULT_HORIZON
+    }
+
+    // Per ricominciare la partita: gli oggetti tornano come all'avvio.
+    fun restart() {
+        objects = List(OBJECT_COUNT) { AnimatedObject(it) }
         horizon = DEFAULT_HORIZON
     }
 

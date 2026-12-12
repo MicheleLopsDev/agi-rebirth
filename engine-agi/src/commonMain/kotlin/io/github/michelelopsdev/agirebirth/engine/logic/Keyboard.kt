@@ -20,6 +20,12 @@ data class AgiKey(val character: Int, val code: Int = 0) {
         val UP_LEFT = AgiKey(0, 71)
         val STOP = AgiKey(0, 76)
 
+        // Nei menu gli stessi tasti delle direzioni in diagonale hanno il loro nome.
+        val PAGE_UP = UP_RIGHT
+        val PAGE_DOWN = DOWN_RIGHT
+        val HOME = UP_LEFT
+        val END = DOWN_LEFT
+
         // F1 è il 59, F10 il 68.
         fun function(number: Int) = AgiKey(0, 58 + number)
 
@@ -64,6 +70,14 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
 
     // Il prossimo tasto, qualunque sia; null se non ce ne sono.
     fun take(): AgiKey? = waiting.removeFirstOrNull()
+
+    // Ferma il gioco finché non arriva un tasto.
+    suspend fun waitForKey(host: GameHost): AgiKey {
+        while (true) {
+            take()?.let { return it }
+            host.waitingForKey()
+        }
+    }
 
     fun startCycle() {
         emptyChecks = 0

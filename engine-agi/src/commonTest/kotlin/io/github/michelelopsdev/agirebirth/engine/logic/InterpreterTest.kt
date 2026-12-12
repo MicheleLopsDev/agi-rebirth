@@ -55,4 +55,40 @@ class InterpreterTest {
         assertEquals(1, state.variable(30))
         assertEquals(0, state.variable(GameState.KEY_PRESSED))
     }
+
+    // Logica 0: if (isset(f6)) { increment(v31); return(); } assignn(v30, 9); get(1); restart.game();
+    private fun restartingGame(state: GameState, answer: AgiKey): Interpreter {
+        val restart = CommandTable.commands.single { it.name == "restart.game" }.code
+        val get = CommandTable.commands.single { it.name == "get" }.code
+        val code = intArrayOf(0xFF, 0x07, 6, 0xFF, 3, 0, 0x01, 31, 0x00, 0x03, 30, 9, get, 1, restart)
+        lateinit var interpreter: Interpreter
+        val host = object : GameHost {
+            override suspend fun waitingForKey() = interpreter.pressKey(answer)
+        }
+        interpreter = Interpreter(state, { LogicCode(0, ByteArray(code.size) { code[it].toByte() }, emptyMap()) }, host)
+        return interpreter
+    }
+
+    @Test
+    fun `restart game rimette tutto a posto e accende il flag 6`() {
+        val state = GameState(listOf(0, 7))
+        state.keyControllers[AgiKey.TAB] = 11
+        val interpreter = restartingGame(state, AgiKey.ENTER)
+        runBlocking { interpreter.cycle() }
+        assertTrue(state.flag(GameState.RESTART_FLAG))
+        assertEquals(0, state.variable(30))
+        assertEquals(7, state.inventoryRoom(1))
+        assertEquals(11, state.keyControllers[AgiKey.TAB])
+        runBlocking { interpreter.cycle() }
+        assertEquals(1, state.variable(31))
+        assertFalse(state.flag(GameState.RESTART_FLAG))
+    }
+
+    @Test
+    fun `con Esc la partita continua`() {
+        val state = GameState(listOf(0, 7))
+        runBlocking { restartingGame(state, AgiKey.ESCAPE).cycle() }
+        assertEquals(9, state.variable(30))
+        assertEquals(GameState.CARRIED, state.inventoryRoom(1))
+    }
 }

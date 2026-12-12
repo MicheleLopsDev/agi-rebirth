@@ -7,10 +7,12 @@ sealed interface RunResult {
     data class NewRoom(val room: Int) : RunResult
 
     data object Quit : RunResult
+
+    data object Restart : RunResult
 }
 
-// Esegue una logica e quelle che chiama. Si ferma alla fine, a return, a new.room o a quit:
-// new.room e quit fermano anche tutte le logiche che stavano aspettando.
+// Esegue una logica e quelle che chiama. Si ferma alla fine, a return, a new.room, a quit o a
+// restart.game: gli ultimi tre fermano anche tutte le logiche che stavano aspettando.
 class LogicInterpreter(
     private val state: GameState,
     private val loadLogic: (Int) -> LogicCode,
@@ -18,6 +20,8 @@ class LogicInterpreter(
     private val conditions: ConditionEvaluator = ConditionEvaluator(state),
     private val host: GameHost = object : GameHost {},
     private val moreCommands: List<CommandGroup> = emptyList(),
+    // Fa una domanda a chi gioca e dice se ha risposto con Invio.
+    private val confirm: suspend (String) -> Boolean = { true },
 ) {
     // I comandi saltati perché non ancora supportati, con quante volte.
     val skipped = mutableMapOf<String, Int>()
@@ -64,7 +68,16 @@ class LogicInterpreter(
             "return" -> return RunResult.Finished
             "new.room" -> return RunResult.NewRoom(arguments[0])
             "new.room.v" -> return RunResult.NewRoom(state.variable(arguments[0]))
-            "quit" -> return RunResult.Quit
+            // quit(1) esce senza chiedere.
+            "quit" -> {
+                val sure = arguments[0] == 1 || confirm("Press ENTER to quit.\nPress ESC to keep playing.")
+                return if (sure) RunResult.Quit else null
+            }
+            "restart.game" -> {
+                val sure = state.flag(GameState.RESTART_WITHOUT_ASKING_FLAG) ||
+                    confirm("Press ENTER to restart\nthe game.\n\nPress ESC to continue\nthis game.")
+                return if (sure) RunResult.Restart else null
+            }
             "call", "call.v" -> {
                 val number = if (name == "call") arguments[0] else state.variable(arguments[0])
                 val result = run(number, depth + 1)

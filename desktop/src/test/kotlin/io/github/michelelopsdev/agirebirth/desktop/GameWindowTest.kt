@@ -138,6 +138,33 @@ class GameWindowTest {
         }
     }
 
+    @Test
+    fun `menu, tasche e un oggetto da vicino`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 680, height = 440) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11)
+            setContent { GameWindow(game, onStart = {}, onShowPictures = {}) }
+            fun press(keys: List<Key>) = keys.forEach {
+                onRoot().performKeyInput { pressKey(it) }
+                mainClock.advanceTimeBy(300)
+            }
+            mainClock.advanceTimeBy(1_000)
+            game.press(AgiKey.alt('x')!!)
+            mainClock.advanceTimeBy(300)
+            press(listOf(Key.Escape, Key.DirectionRight))
+            save("menu", session = "6c")
+            // Action, See Object.
+            press(listOf(Key.DirectionRight, Key.DirectionDown, Key.Enter))
+            save("tasche", session = "6c")
+            press(listOf(Key.Enter))
+            save("oggetto", session = "6c")
+            press(listOf(Key.Enter, Key.Escape, Key.DirectionRight))
+            save("menu-special", session = "6c")
+        }
+    }
+
     private fun DesktopComposeUiTest.save(name: String, session: String = "5d") {
         val buildFolder = File(System.getProperty("agi.build.dir") ?: "build")
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-sessione-$session-$name.png"))

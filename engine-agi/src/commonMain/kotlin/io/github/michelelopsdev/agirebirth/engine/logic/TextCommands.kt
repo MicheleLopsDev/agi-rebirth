@@ -41,7 +41,7 @@ class TextCommands(
             "print.v" -> print(logic, v(0))
             "print.at" -> print(logic, a(0), row = a(1), column = a(2), width = a(3))
             "print.at.v" -> print(logic, v(0), row = a(1), column = a(2), width = a(3))
-            "close.window" -> window = null
+            "close.window" -> closeWindow()
             "display" -> display(logic, row = a(0), column = a(1), message = a(2))
             "display.v" -> display(logic, row = v(0), column = v(1), message = v(2))
             "clear.lines" -> clear(a(0), 0, maxOf(a(0), a(1)), TextScreen.COLUMNS - 1, a(2))
@@ -63,14 +63,30 @@ class TextCommands(
                 roomRow = a(0)
                 inputRow = a(1)
             }
+            "pause" -> showMessage("      Game paused.\nPress Enter to continue.")
+            // Il gioco qui mostra la versione dell'interprete: la nostra si comporta come la 2.440.
+            "version" -> showMessage("AGI Rebirth\nCompatible with AGI 2.440")
             else -> return false
         }
         return true
     }
 
+    // Mostra un messaggio dell'interprete e aspetta. Dice se chi gioca ha risposto con Invio e non con Esc.
+    suspend fun showMessage(text: String): Boolean {
+        window = messageWindow(wrapText(text, MessageWindow.DEFAULT_WIDTH))
+        host.messageShown(text)
+        val accepted = host.skipsMessages || waitUntilRead()
+        window = null
+        return accepted
+    }
+
+    fun closeWindow() {
+        window = null
+    }
+
     // La stanza nuova copre tutto quello che era scritto al suo posto.
     fun pictureShown() {
-        window = null
+        closeWindow()
         state.setFlag(GameState.WINDOW_STAYS_OPEN_FLAG, false)
         screen.erase(roomRow, roomRow + PicturePlanes.HEIGHT / LETTER_HEIGHT - 1)
     }
@@ -85,23 +101,25 @@ class TextCommands(
             state.setFlag(GameState.WINDOW_STAYS_OPEN_FLAG, false)
             return
         }
-        if (!host.skipsMessages) waitUntilRead()
+        // v21 conta i mezzi secondi dopo i quali la finestra si chiude da sola; 0 vuol dire mai.
+        if (!host.skipsMessages) waitUntilRead(limit = state.variable(GameState.WINDOW_SECONDS) * 500)
         window = null
         state.setVariable(GameState.WINDOW_SECONDS, 0)
     }
 
-    // v21 conta i mezzi secondi dopo i quali la finestra si chiude da sola; 0 vuol dire mai.
-    private suspend fun waitUntilRead() {
-        val limit = state.variable(GameState.WINDOW_SECONDS) * 500
+    // limit è in millesimi di secondo. Restituisce true con Invio, false con Esc o a tempo scaduto.
+    private suspend fun waitUntilRead(limit: Int = 0): Boolean {
         var waited = 0
         while (limit == 0 || waited < limit) {
             val key = keyboard.take()
-            if (key == AgiKey.ENTER || key == AgiKey.ESCAPE) return
+            if (key == AgiKey.ENTER) return true
+            if (key == AgiKey.ESCAPE) return false
             if (key == null) {
                 host.waitingForKey()
                 waited += GameHost.KEY_WAIT_MILLISECONDS
             }
         }
+        return false
     }
 
     private fun display(logic: LogicCode, row: Int, column: Int, message: Int) {
@@ -122,7 +140,10 @@ class TextCommands(
         screen.fill(firstRow, firstColumn, lastRow, lastColumn, if (textOnly || color == BLACK) color else WHITE)
 
     fun complete(logic: LogicCode, message: Int): String? =
-        logic.messages[message]?.let { completeMessage(it, valuesFor(logic)) }
+        logic.messages[message]?.let { complete(logic, it) }
+
+    // Per i testi che non stanno tra i messaggi della logica, come le descrizioni degli oggetti.
+    fun complete(logic: LogicCode, text: String): String = completeMessage(text, valuesFor(logic))
 
     private fun valuesFor(logic: LogicCode) = object : MessageValues {
         override fun variable(number: Int) = state.variable(number)

@@ -75,6 +75,12 @@ class InputCommands(
         redraw()
     }
 
+    // Per ricominciare la partita.
+    fun restart() {
+        line.take()
+        lastCommand = ""
+    }
+
     fun redraw() {
         if (!enabled) return
         texts.clearRow(texts.inputRow)
@@ -100,9 +106,7 @@ class InputCommands(
         try {
             while (true) {
                 texts.write(question + (answer.text + cursor).padEnd(minOf(maxLength, room) + 1), row, column)
-                val key = keyboard.take()
-                when (key) {
-                    null -> host.waitingForKey()
+                when (val key = keyboard.waitForKey(host)) {
                     AgiKey.ENTER -> return answer.text
                     AgiKey.ESCAPE -> return ""
                     else -> answer.type(key, minOf(maxLength, room), digitsOnly)

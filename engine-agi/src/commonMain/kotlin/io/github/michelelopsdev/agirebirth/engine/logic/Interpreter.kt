@@ -32,6 +32,9 @@ class Interpreter(
     private val clock = GameClock(state)
     val texts = TextCommands(state, keyboard, host, loadLogic, objectNames)
     val inputs = InputCommands(state, keyboard, host, texts, vocabulary)
+    private val status = StatusLine(state, texts.screen)
+    private val menu = GameMenu(state, keyboard, host)
+    private val inventory = InventoryScreen(state, keyboard, host, texts, screen, objectNames, loadView)
     private val objects =
         ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
     private val logics = LogicInterpreter(
@@ -39,7 +42,8 @@ class Interpreter(
         loadLogic,
         conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
         host = host,
-        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs),
+        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory),
+        confirm = texts::showMessage,
     )
     var cycles = 0
         private set
@@ -52,7 +56,14 @@ class Interpreter(
     val skipped: Map<String, Int> get() = logics.skipped
 
     init {
-        texts.onGraphics = inputs::redraw
+        texts.onGraphics = {
+            status.redraw()
+            inputs.redraw()
+        }
+        prepareState()
+    }
+
+    private fun prepareState() {
         // I valori che l'interprete originale mette all'avvio: un PC con scheda EGA, il suono acceso,
         // 41 caratteri per la riga dei comandi. Si comincia come se si entrasse nella stanza 0.
         state.setVariable(GameState.COMPUTER, 0)
@@ -63,7 +74,14 @@ class Interpreter(
     }
 
     // Lo schermo intero com'è adesso, 320x200 colori EGA.
-    fun paint(painter: ScreenPainter): ByteArray = painter.paint(screen.visible, texts.roomRow, texts.screen, texts.window)
+    fun paint(painter: ScreenPainter): ByteArray =
+        painter.paint(
+            screen.visible,
+            texts.roomRow,
+            text = inventory.shown ?: texts.screen,
+            window = texts.window.takeIf { inventory.shown == null },
+            menu = menu.picture,
+        )
 
     fun pressKey(key: AgiKey) = keyboard.press(key)
 
@@ -71,17 +89,18 @@ class Interpreter(
         if (quit) return
         cycles++
         clock.advance(cycleMilliseconds)
+        menu.openIfRequested()
         if (startRoom != null) keyboard.press(AgiKey.ENTER)
         readKeys()
         motion.syncEgoDirection()
         motion.chooseDirections()
-        runLogics()
-        if (quit) return
+        if (!runLogics()) return
         state.controllers.fill(false)
         screen.objects[GameScreen.EGO].direction = state.variable(GameState.EGO_DIRECTION)
         state.setFlag(GameState.NEW_ROOM_FLAG, false)
         state.setFlag(GameState.RESTART_FLAG, false)
         state.setFlag(GameState.RESTORE_FLAG, false)
+        status.refresh()
         updateObjects()
         screen.refresh()
         forgetInput()
@@ -98,18 +117,38 @@ class Interpreter(
     }
 
     // Dopo un cambio di stanza la logica 0 riparte subito, nello stesso ciclo.
-    private suspend fun runLogics() {
+    // Restituisce false se il ciclo finisce qui, perché il gioco è finito o ricomincia.
+    private suspend fun runLogics(): Boolean {
         repeat(MAX_ROOM_CHANGES) {
             when (val result = logics.run(0)) {
-                RunResult.Finished -> return
+                RunResult.Finished -> return true
                 RunResult.Quit -> {
                     quit = true
-                    return
+                    return false
+                }
+                RunResult.Restart -> {
+                    restart()
+                    return false
                 }
                 is RunResult.NewRoom -> enterRoom(nextRoom(result.room))
             }
         }
         throw LogicException("Il gioco continua a cambiare stanza senza fermarsi (stanza ${state.variable(GameState.ROOM)})")
+    }
+
+    // Tutto torna come all'avvio, e il flag 6 dice alla logica 0 che la partita ricomincia: così salta
+    // il titolo e il quiz. I menu restano quelli già preparati.
+    private fun restart() {
+        state.restart()
+        prepareState()
+        state.setFlag(GameState.RESTART_FLAG, true)
+        state.setVariable(GameState.CYCLE_DELAY, NORMAL_SPEED)
+        screen.restart()
+        motion.resetForRoom()
+        logics.forgetStartPositions()
+        texts.closeWindow()
+        inputs.restart()
+        menu.enableAll()
     }
 
     // Nel primo ciclo il gioco entra nel titolo: si lascia fare, perché prepara lì la partita.
@@ -168,6 +207,7 @@ class Interpreter(
         state.setVariable(GameState.UNKNOWN_WORD, 0)
         state.setVariable(GameState.EGO_EDGE, 0)
         state.setFlag(GameState.NEW_ROOM_FLAG, true)
+        status.redraw()
         inputs.redraw()
         host.roomChanged(previous, room)
     }
@@ -175,6 +215,7 @@ class Interpreter(
     private companion object {
         const val MONITOR_EGA = 3
         const val FASTEST_CYCLE = 25
+        const val NORMAL_SPEED = 2
 
         // L'originale non ha un limite, ma due stanze che si rimandano per sempre sono un errore.
         const val MAX_ROOM_CHANGES = 20

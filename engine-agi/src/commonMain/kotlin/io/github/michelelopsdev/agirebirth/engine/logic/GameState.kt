@@ -18,6 +18,7 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
 
     // La stanza di ogni oggetto dell'inventario; CARRIED vuol dire che lo porta il giocatore.
     val inventoryRooms = inventoryRooms.toIntArray()
+    private val firstInventoryRooms = inventoryRooms.toIntArray()
 
     fun variable(number: Int): Int = variables[number]
 
@@ -36,6 +37,16 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
 
     fun setFlag(number: Int, value: Boolean) {
         flags[number] = value
+    }
+
+    // Come all'avvio, tranne i tasti di set.key: il gioco non li sceglie di nuovo quando ricomincia.
+    fun restart() {
+        variables.fill(0)
+        flags.fill(false)
+        strings.fill("")
+        controllers.fill(false)
+        playerWords = emptyList()
+        firstInventoryRooms.copyInto(inventoryRooms)
     }
 
     companion object {
@@ -63,6 +74,7 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val COMPUTER = 20
         const val WINDOW_SECONDS = 21
         const val MAX_INPUT = 24
+        const val CHOSEN_OBJECT = 25
         const val MONITOR = 26
 
         // I flag con un significato fisso.
@@ -74,6 +86,9 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val RESTART_FLAG = 6
         const val SOUND_ON_FLAG = 9
         const val RESTORE_FLAG = 12
+        const val CHOOSE_OBJECT_FLAG = 13
+        const val MENU_ALLOWED_FLAG = 14
         const val WINDOW_STAYS_OPEN_FLAG = 15
+        const val RESTART_WITHOUT_ASKING_FLAG = 16
     }
 }

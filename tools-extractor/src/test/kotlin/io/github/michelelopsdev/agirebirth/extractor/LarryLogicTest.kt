@@ -119,4 +119,16 @@ class LarryLogicTest {
         }
         assertEquals(11, game.state.variable(0))
     }
+
+    @Test
+    fun `si ricomincia dal menu e il gioco risponde ancora`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryLogicTest saltato: manca agi.game.dir")
+        // Esc apre il menu Sierra; a destra c'è File, e Restart è la quarta voce.
+        val keys = parseKeys("10:alt-x,12:esc,14:destra,14:giu,14:giu,14:giu,14:invio")!! + parseSentences("30:look")!!
+        val (lines, interpreter) = runInConsole(readGameFolder(File(path)), 40, startRoom = 11, keys = keys)
+        assertTrue(lines.any { "Press ENTER to restart" in it }, lines.joinToString("\n"))
+        assertEquals(11, interpreter.state.variable(0))
+        assertTrue(lines.any { it.startsWith("Ciclo 30: messaggio") && "Lefty's" in it }, lines.joinToString("\n"))
+        assertEquals(" Score:0 of 222               Sound:on", interpreter.texts.screen.rowText(0))
+    }
 }
