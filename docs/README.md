@@ -18,6 +18,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 12. [Sessione 5: VIEW, oggetti animati e Larry che cammina](12-sessione-5-view.md): com'è fatta una VIEW, priorità, linee di controllo, movimento, ciclo a 20 Hz e la finestra che fa girare il gioco.
 13. [Sessione 6: testi, messaggi, menu e parser](13-sessione-6-testi-e-parser.md): finestre dei messaggi, codici nei testi, riga dei comandi, `said`, menu e inventario.
 14. [Sessione 7: il suono](14-sessione-7-suono.md): com'è fatto un suono, le tre voci più il rumore, il flag di fine, `--sound` e l'uscita audio del PC.
+15. [Sessione 8: l'italiano e i salvataggi](15-sessione-8-italiano-e-salvataggi.md): testi e comandi tradotti dentro l'interprete, salvataggi, quiz, pacchetti di traduzione.
 
 ## Flusso di lavoro
 

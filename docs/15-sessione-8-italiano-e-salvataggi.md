@@ -1,0 +1,127 @@
+# Sessione 8: l'italiano e i salvataggi
+
+*Scritto il 12 dicembre 2026.* Ottava sessione di sviluppo, fase 7 dell'[Architettura](06-architettura.md#6-piano-a-fasi). Alla fine **Larry si gioca in italiano sul PC, e la partita si salva e si riprende**.
+
+Come sempre: qui sotto la lista di classi e risorse. Il maintainer indica i numeri delle classi che vuole scrivere, oppure dice "fai tutto tu". Il codice arriva dopo la scelta.
+
+## 1. Cosa usa Larry
+
+| Cosa | Quanto | Cosa vuol dire |
+| --- | --- | --- |
+| Testi già tradotti | 1.866 su 1.903; i 37 rimasti sono vuoti o di soli spazi | Basta leggerli: la prima stesura c'è ([Traduzione di Larry](11-traduzione-larry.md)) |
+| Lettere accentate | 541 testi ne hanno almeno una | Il carattere 8x8 che usiamo ha già à, è, é, ì, ò, ù e le maiuscole: niente da disegnare |
+| Test `said` | 2.274, con 308 voci diverse del vocabolario | Sono le parole da coprire in `input_it.json`, con i loro sinonimi italiani |
+| Nomi di oggetti dentro le frasi (`%o`) | Uno solo, in un messaggio del debugger | **Non serve accordare gli articoli**: `objects_it.json` e le desinenze tra graffe di Zork qui non si usano |
+| `save.game` e `restore.game` | 1 e 3 | F5 e F7, i comandi `save` e `restore`, e il "tasto del capo" che obbliga a ricaricare |
+| Flag 12 | 3 logiche | Dice che la partita è appena stata ripresa: la logica 0, le slot machine e il blackjack lo guardano |
+
+## 2. Come funziona
+
+### I testi
+
+Ogni messaggio ha il suo indirizzo, per esempio `15.3`: logica 15, messaggio 3. Quando si carica una logica, i suoi messaggi si sostituiscono con quelli italiani; quelli che mancano restano in inglese. Finestre, menu e inventario non cambiano: ricevono già il testo giusto.
+
+Tre attenzioni:
+
+- **I testi che il gioco confronta.** I numeri di telefono (`22.56`-`22.59`) si confrontano con quello che scrive il giocatore: nella traduzione sono uguali all'inglese, e un test lo controlla.
+- **Le frasi scritte dall'interprete** e non dal gioco, sei o sette ("You are carrying:", "Press ENTER to quit…"), vanno tradotte anche loro.
+- **Le finestre lunghe.** L'italiano è più lungo dell'inglese: un test controlla che ogni messaggio stia nello schermo. Da una prima stima, su righe di 30 caratteri, ne esce solo uno (`37.2`, la tabella delle slot machine): esce anche in inglese, e il gioco gli dà una finestra più larga.
+
+### I comandi
+
+Il comando italiano diventa inglese **prima** di arrivare al parser, come in Zork: "guarda la porta" → "look door". Minuscole, senza accenti, articoli tolti, chiavi più lunghe prima ("anello di diamanti" prima di "anello"). Le parole sconosciute passano così come sono, quindi **l'inglese continua a funzionare** e il gioco risponde "Cosa vuol dire xyzzy?" con la parola scritta dal giocatore.
+
+### I salvataggi
+
+Lo stato di AGI è piccolo: variabili, flag, stringhe, stanza degli oggetti dell'inventario, oggetti animati, riga dei comandi e menu. La stanza non si salva punto per punto: si salva **l'elenco dei comandi che l'hanno disegnata** (`draw.pic`, `add.to.pic`) e si rifanno, come nell'originale. Riprendere assomiglia a ricominciare: lo stato si sostituisce, la musica si ferma, il flag 12 si accende e la logica 0 riparte.
+
+I salvataggi originali (`lllllsg.1` e seguenti) non si leggono.
+
+## 3. Classi
+
+| # | Classe | Modulo | Cosa fa | Difficoltà |
+| --- | --- | --- | --- | --- |
+| 1 | `Translation` | `:engine-agi`, `text` | I testi per indirizzo e i comandi tradotti; chi non ha una voce resta in inglese | Facile |
+| 2 | `CommandTranslator` | `:engine-agi`, `text` | Dalla frase italiana a quella inglese: accenti, articoli, chiavi lunghe prima | Media |
+| 3 | `newGame`, `InputCommands` e i testi dell'interprete (aggiornati) | `:engine-agi` | Usano la traduzione dove si leggono i messaggi e i comandi | Facile |
+| 4 | `InputWords` e `loadTranslation` | `:content-pack` | Leggono `input_it.json` e `strings_it.json`, e controllano che siano per questo gioco (riuso da Zork) | Facile |
+| 5 | `SavedGame` | `:engine-agi`, `save` | Tutto quello che serve per riprendere, e come si prende dalla partita e ci si rimette | Media |
+| 6 | `PictureHistory` | `:engine-agi`, `view` | L'elenco dei comandi che hanno disegnato la stanza, per rifarla | Facile |
+| 7 | `SaveCommands` e la schermata dei posti | `:engine-agi`, `logic` | `save.game` e `restore.game`: scelta del posto, descrizione, conferma | Media |
+| 8 | `SaveStore` | `:content-pack` | Scrive e rilegge i salvataggi in JSON, nella cartella dei dati (riuso da Zork) | Facile |
+| 9 | `TranslationPackage` | `:content-pack` | Legge un pacchetto zip e lo accetta solo se è per questo gioco (riuso da Zork) | Facile |
+| 10 | `--pack` | `:tools-extractor` | Crea il pacchetto `lsl1-it-1.zip` (riuso da Zork) | Facile |
+| 11 | `App` e `GameWindow` (aggiornate) | `:shared-ui`, `:desktop` | "Lingua": inglese, italiano, importa una traduzione | Media |
+
+## 4. Scelte
+
+### Come si salva
+
+| Opzione | Pro | Contro |
+| --- | --- | --- |
+| **A. Dodici posti con una descrizione**, dentro lo schermo del gioco | Come nell'originale; in Larry si muore spesso, e servono più salvataggi | Una schermata in più da fare |
+| B. Un posto solo, come in Zork | Più rapido da scrivere | Un salvataggio fatto nel momento sbagliato rovina la partita |
+
+**Consigliata: A.**
+
+### Il quiz sull'età in italiano
+
+Le domande sono sull'America degli anni '80: difficili per chiunque oggi, tradotte o no.
+
+| Opzione | Pro | Contro |
+| --- | --- | --- |
+| **A. Tradotto com'è**, e chi vuole lo salta con Alt-X, il tasto già previsto dal gioco (provato: dalla prima domanda si arriva subito sulla strada; l'età si scrive comunque) | Resta l'originale; niente codice in più | Bisogna sapere che Alt-X esiste: lo si scrive nell'aiuto dell'app |
+| B. Riscritto con domande italiane degli anni '80 | Divertente da giocare | Non è più una traduzione; testi da inventare e risposte da far combaciare |
+
+**Consigliata: A.** La B si può fare dopo: è solo un'altra versione dei testi.
+
+### Fin dove arrivano i pacchetti adesso
+
+C'è una differenza importante da Zork. Il testo di Zork è stato pubblicato con licenza MIT; **quello di Larry è ancora commerciale**. Una traduzione deriva da quel testo, e pubblicarla senza il permesso di chi ne ha i diritti è un rischio, anche se è gratuita e con l'avviso di rimozione. Il documento sulle [licenze](03-licenze-e-marchi.md) prevede pacchetti amatoriali, ma la decisione di pubblicare davvero merita un momento suo.
+
+| Opzione | Pro | Contro |
+| --- | --- | --- |
+| **A. Pacchetto solo in locale**: si crea con `--pack` e si importa a mano. Se e dove pubblicarlo si decide prima della release (fase 9) | Si gioca subito in italiano; nessun testo del gioco diventa pubblico; sessione più corta | Per ora niente "scarica la traduzione" nell'app |
+| B. Anche repository delle traduzioni, indice e download dall'app, come per Zork | Tutto pronto per chi scaricherà l'app | La pubblicazione va decisa adesso; un blocco in più |
+
+**Consigliata: A.** Le classi per indice e download esistono già in Z-Machine Rebirth: aggiungerle dopo costa poco.
+
+## 5. Risorse
+
+| File | Dove | Contenuto |
+| --- | --- | --- |
+| `strings_it.json` | `games/lsl1/catalog`, fuori da git; poi nel pacchetto | Già fatto |
+| `input_it.json` | Nell'app, `content-pack` | **Da scrivere**: parole italiane per le 308 voci usate da `said`, con i sinonimi. Lo scrive l'assistente; il maintainer lo corregge giocando |
+| `lsl1-it-1.zip` | `games/lsl1`, fuori da git | Il pacchetto di prova |
+
+## 6. Test
+
+| Test | Modulo | File del gioco? |
+| --- | --- | --- |
+| Un testo tradotto si vede, uno che manca resta in inglese | `:engine-agi` | No |
+| "Guarda la porta", "prendi l'anello di diamanti", parole sconosciute, inglese che passa | `:engine-agi` | No |
+| Salvare e riprendere rimette tutto com'era: variabili, oggetti in movimento, stanza | `:engine-agi` | No |
+| Un salvataggio rovinato o di un altro gioco si rifiuta con un messaggio | `:content-pack` | No |
+| Un pacchetto per un altro gioco si rifiuta | `:content-pack` | No |
+| Larry: ogni voce usata da `said` si raggiunge con almeno una parola italiana | `:tools-extractor` | Sì |
+| Larry: i messaggi tradotti stanno nello schermo e i testi confrontati sono uguali all'inglese | `:tools-extractor` | Sì |
+| Larry: la partita di prova, da Lefty's alle scale del retro, **giocata in italiano** | `:tools-extractor` | Sì |
+| Larry: salvare al bar, riprendere e finire la partita di prova | `:tools-extractor` | Sì |
+
+## 7. Blocchi
+
+| Blocco | Obiettivo | Punto di controllo |
+| --- | --- | --- |
+| 8a | Classi 1, 3 e metà della 4: i testi italiani nel gioco | Il gioco parla italiano; i comandi sono ancora in inglese |
+| 8b | Classe 2, il resto della 4 e `input_it.json` | Scrivi "guarda" e "apri la porta", e Larry capisce |
+| 8c | Classi 5-8: i salvataggi | F5 salva, chiudi la finestra, F7 riprende |
+| 8d | Classi 9-11: il pacchetto e la scelta della lingua | Importi `lsl1-it-1.zip` e passi da inglese a italiano |
+
+Nei blocchi 8a-8c l'italiano si legge direttamente da `games/lsl1/catalog`, solo per le prove. Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
+
+## 8. Da scegliere
+
+1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **2 `CommandTranslator`**: solo testo che entra e testo che esce, e si prova subito con frasi vere.
+2. Come si salva: A o B.
+3. Il quiz: A o B.
+4. I pacchetti: A o B.

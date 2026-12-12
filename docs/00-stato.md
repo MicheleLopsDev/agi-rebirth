@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Lista di classi e risorse della sessione 8 (italiano e salvataggi), in quattro blocchi | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md) |
 | 2026-12-12 | Il maintainer ha provato il gioco sul PC con le casse accese: si sente bene. Concluse le sessioni 6 e 7 (fasi 5 e 6) | [Sessione 7](14-sessione-7-suono.md) |
 | 2026-12-12 | Sessione 7, blocco 7b: il suono dentro il gioco sul PC, F2 lo spegne, i flag di fine arrivano al momento giusto; 238 test | [Sessione 7](14-sessione-7-suono.md#blocco-7b-fatto) |
 | 2026-12-12 | Sessione 7, blocco 7a: lettura dei suoni, tre voci più il rumore, `--sound`; i 28 suoni di Larry in WAV, da ascoltare; 230 test | [Sessione 7](14-sessione-7-suono.md#blocco-7a-fatto) |
@@ -64,7 +65,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Sessione 8, fase 7**: salvataggi, traduzione dentro l'interprete e pacchetti. Prima la lista di classi e risorse.
+2. **Il maintainer sceglie** classi e opzioni della sessione 8, l'italiano e i salvataggi ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md#8-da-scegliere)); poi il blocco 8a.
 
 ## Decisioni aperte
 
