@@ -134,3 +134,11 @@ Riempimento e pennello sono copiati da `engines/agi/picture.cpp` di ScummVM (GPL
 - Test: 7 nuovi per riempimento e pennello. In tutto **83 test**.
 
 Prova sulla copia del maintainer: le 43 immagini in `games/lsl1/pictures` sono complete e a colori. Il titolo (1), la piramide della Sierra (3) e la facciata dell'hotel (11) sembrano giuste. Il controllo a occhio di tutte le stanze lo fa il maintainer.
+
+### Blocco 3c (fatto)
+
+- `PixelImage` (`:shared-ui`): `imageBitmapOf` con `expect`/`actual` per PC e Android e il disegno a scala intera senza filtri, ripresi da Open Mutant Rebirth.
+- `PictureViewer`: a gioco installato l'app mostra le stanze, ogni punto largo il doppio (320x168). Frecce sinistra e destra per cambiare immagine, `P` per il piano delle priorità; in alto il numero dell'immagine. È una schermata di prova: lascerà il posto all'interprete nella fase 3.
+- La finestra del PC passa a 680x440, così l'immagine entra al doppio anche con la barra del titolo e la riga in alto.
+- `PictureWindowTest` (`:desktop`): con il test di Compose va alla stanza 11, preme `P` e salva le due schermate in `build/`. Senza `agi.game.dir` non fa nulla.
+- In tutto **84 test**.

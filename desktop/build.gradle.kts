@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Punto di ingresso per il PC: contiene solo la finestra, l'interfaccia sta in :shared-ui.
@@ -21,6 +22,19 @@ dependencies {
     implementation(project(":shared-ui"))
     implementation(compose.desktop.currentOs)
     testImplementation(libs.kotlin.test)
+    // Le schermate della finestra si fanno con il test di Compose, come in Open Mutant Rebirth.
+    testImplementation(compose.desktop.uiTestJUnit4)
+}
+
+// Come in :tools-extractor, la cartella del gioco si legge da local.properties: senza, il test non fa nulla.
+tasks.test {
+    val localProperties = rootProject.file("local.properties")
+    if (localProperties.exists()) {
+        val properties = Properties()
+        localProperties.inputStream().use { properties.load(it) }
+        properties.getProperty("agi.game.dir")?.let { path -> systemProperty("agi.game.dir", rootProject.file(path).absolutePath) }
+    }
+    systemProperty("agi.build.dir", rootProject.layout.buildDirectory.get().asFile.absolutePath)
 }
 
 compose.desktop {

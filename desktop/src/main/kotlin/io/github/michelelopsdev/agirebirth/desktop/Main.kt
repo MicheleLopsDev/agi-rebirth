@@ -15,8 +15,8 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication,
             title = "AGI Rebirth",
-            // Il doppio dello schermo originale, 320 x 200.
-            state = rememberWindowState(width = 640.dp, height = 400.dp),
+            // Il doppio dello schermo originale (320 x 200), più la barra del titolo e la riga di stato.
+            state = rememberWindowState(width = 680.dp, height = 440.dp),
         ) {
             App(
                 dataFolder = dataFolder(),

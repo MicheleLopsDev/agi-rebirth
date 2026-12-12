@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import io.github.michelelopsdev.agirebirth.content.GameInstaller
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
+import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 
 // La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
 // il resto è uguale su PC e Android. pickGameFolder riceve la funzione da chiamare con i file letti.
@@ -21,7 +22,13 @@ fun App(
         val installed = installer.installedGames().firstOrNull()
         mutableStateOf(if (installed != null) ImportState.Installed(installed.title) else ImportState.NoGame)
     }
-    // Per ora, a gioco installato, la schermata resta questa: l'interprete arriva dalla fase 1.
+    // Per ora, a gioco installato, si vedono le stanze: l'interprete vero arriva dalla fase 3.
+    val installed = installer.installedGames().firstOrNull()
+    if (state is ImportState.Installed && installed != null) {
+        val resources = remember(installed) { AgiResources(installer.installedFiles(installed)) }
+        PictureViewer(resources)
+        return
+    }
     ImportScreen(
         state = state,
         onPickFolder = pickGameFolder?.let { pick ->
