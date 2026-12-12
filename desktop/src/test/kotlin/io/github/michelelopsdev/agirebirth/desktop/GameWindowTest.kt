@@ -189,6 +189,10 @@ class GameWindowTest {
             override fun stop() {
                 playing = null
             }
+
+            override fun pause() = Unit
+
+            override fun resume() = Unit
         }
         runDesktopComposeUiTest(width = 680, height = 440) {
             mainClock.autoAdvance = false

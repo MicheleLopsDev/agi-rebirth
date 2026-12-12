@@ -9,7 +9,8 @@
         "Con un messaggio o un menu aperto il tocco vale Invio.",
         "Scrivi: apre la tastiera. Il gioco si ferma mentre scrivi. + Parole: i comandi più usati, già pronti.",
         "Oggetti: che cosa hai in tasca. Menu: salvare, caricare e altro; ci si muove con la croce.",
-        "Tasti: da F1 a F10, la lingua, gli altri giochi, e i controlli da spostare o rendere trasparenti."
+        "Tasti: da F1 a F10, la lingua, gli altri giochi, e i controlli da spostare o rendere trasparenti.",
+        "Se esci dall'app la partita si salva da sola: la riprendi dall'elenco dei giochi."
       ]
     },
     {

@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Riprendendo una partita **Larry è fermo**, diversamente dall'originale | Sul telefono continuerebbe a camminare da solo, anche in mezzo alla strada |
 | 2026-12-12 | L'app si apre sull'**elenco di tutti i 14 giochi AGI**; quelli non ancora supportati si toccano e lo dicono (vedi [L'elenco dei giochi](18-elenco-dei-giochi.md)) | Richiesta del maintainer, per aggiungere gli altri giochi in futuro |
 | 2026-12-12 | I controlli sul telefono si **spostano** e si fanno **più o meno trasparenti**, come in Open Mutant Rebirth | Richiesta del maintainer |
 | 2026-12-12 | Sul telefono: **solo in orizzontale**, croce a 8 direzioni e tocco per camminare, tastiera con il pannello "+", gioco fermo mentre si scrive, **schermata di aiuto** con i comandi e le cose utili; le classi le scrive l'assistente (vedi [Sessione 9](17-sessione-9-telefono.md)) | Orizzontale e aiuto sono scelte del maintainer, il resto le opzioni consigliate |

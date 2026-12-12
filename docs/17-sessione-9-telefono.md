@@ -186,3 +186,15 @@ Da sapere: F7 carica solo dopo il quiz sull'età, come nell'originale. **Dalla s
 Non c'è più `TouchOnScreen`: bastano una funzione in `TouchLayout` e una in `Motion`.
 
 311 test. Provato sull'emulatore: salto del quiz, camminata al tocco, "apri …" con la tastiera, F7 che carica, F5 sopra un salvataggio che c'era già.
+
+## Blocco 9d: fatto, da provare sul telefono vero
+
+- **Suono**: `AndroidSound` manda alle casse gli stessi campioni del PC, con `AudioTrack`. Se il gioco va in pausa (un pannello, l'elenco dei giochi, un'altra app) il suono si ferma a metà e poi riprende. Ora è così anche sul PC.
+- **Partita al sicuro**: la partita si salva da sola ogni 5 secondi di gioco e quando l'app va in secondo piano. Sta in `saves/<gioco>/auto.json`, a parte dai dodici posti. Nell'elenco dei giochi compare **Riprendi la partita**.
+- Si salva solo quando il gioco aspetta un comando. Il titolo, il quiz e un messaggio aperto non si salvano: si riparte da qualche secondo prima.
+- Chi riprende una partita, anche con F7, trova **Larry fermo**. L'originale lo farebbe continuare a camminare, e sul telefono finirebbe in strada da solo.
+- Sul PC la partita non si salva da sola: lì non c'è niente che chiuda il programma senza chiederlo.
+
+Il salvataggio automatico è uno solo e riprende il punto esatto: se Larry sta per morire, muore anche dopo. Per tornare indietro servono i salvataggi con F5.
+
+314 test. Provato sull'emulatore: il suono parte, va in pausa e riprende (letto dallo stato dell'audio di Android, perché l'emulatore è muto); l'app chiusa da Android riprende la partita. **Come si sente** lo può dire solo il maintainer.

@@ -49,6 +49,16 @@ class SaveStoreTest {
     }
 
     @Test
+    fun `la partita salvata da sola non occupa nessuno dei dodici posti`() {
+        assertFalse(store.hasAutomatic)
+        assertNull(store.loadAutomatic())
+        store.saveAutomatic(saved)
+        assertTrue(store.hasAutomatic)
+        assertEquals(saved.variables, store.loadAutomatic()!!.variables)
+        assertEquals(List(12) { null }, store.descriptions())
+    }
+
+    @Test
     fun `un posto vuoto non si carica`() = assertNull(store.load(0))
 
     @Test

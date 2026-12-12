@@ -52,6 +52,11 @@ class GameSaver(
         screen.horizon = saved.settings.getValue(HORIZON)
         motion.resetForRoom()
         motion.playerControl = saved.settings[PLAYER_CONTROL] != 0
+        // Larry riparte da fermo: chi riprende una partita non deve trovarlo già in mezzo alla strada.
+        if (motion.playerControl) {
+            state.setVariable(GameState.EGO_DIRECTION, 0)
+            screen.objects[GameScreen.EGO].direction = 0
+        }
         motion.block = saved.block?.let { (left, top, right, bottom) -> Block(left, top, right, bottom) }
         logics.startPositions.clear()
         logics.startPositions.putAll(saved.startPositions)

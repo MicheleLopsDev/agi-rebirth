@@ -37,6 +37,8 @@ class RunningGame(
     saveSlots: SaveSlots = MemorySaveSlots(),
     // Una partita da continuare invece di cominciare dal titolo.
     private var resumeFrom: SavedGame? = null,
+    // Riceve la partita ogni pochi secondi e quando l'app va in secondo piano; null se non si salva da sola.
+    private val onAutoSave: ((SavedGame) -> Unit)? = null,
 ) : GameHost {
     private val interpreter = newGame(files, host = this, startRoom = startRoom, translation = translation, saveSlots = saveSlots)
 
@@ -54,8 +56,37 @@ class RunningGame(
     private var lastStop = TimeSource.Monotonic.markNow()
     private var late = 0L
 
-    // Il gioco resta fermo dov'è, finché non torna false.
+    // Il gioco resta fermo dov'è, suono compreso, finché non torna false.
     var paused = false
+        set(value) {
+            field = value
+            updateSound()
+        }
+
+    // L'app è in secondo piano: il gioco è fermo anche se nessun pannello lo copre.
+    var hidden = false
+        set(value) {
+            field = value
+            updateSound()
+            if (value) {
+                // Come alzare il dito dalla croce: al ritorno Larry è fermo.
+                press(AgiKey.RELEASED)
+                autoSave()
+            }
+        }
+
+    private val stopped get() = paused || hidden
+
+    private fun updateSound() = if (stopped) soundOutput?.pause() else soundOutput?.resume()
+
+    private var playedSinceSave = 0
+
+    // Solo quando il gioco aspetta un comando: il titolo, il quiz e le scene che vanno da sole non si salvano.
+    private fun autoSave() {
+        if (onAutoSave == null || interpreter.writing != Writing.COMMAND) return
+        snapshot()?.let(onAutoSave)
+        playedSinceSave = 0
+    }
 
     // La domanda a cui il gioco aspetta la risposta.
     var question: Question? by mutableStateOf(null)
@@ -74,13 +105,13 @@ class RunningGame(
 
     // In pausa i tasti non contano, ma il dito che si alza dalla croce sì: Larry non deve ripartire da solo.
     fun press(key: AgiKey) {
-        if (!paused || key == AgiKey.RELEASED) interpreter.pressKey(key)
+        if (!stopped || key == AgiKey.RELEASED) interpreter.pressKey(key)
     }
 
     // Un tocco sullo schermo, in punti del gioco; null fuori dall'immagine. Larry va lì. Se non può camminare
     // il tocco vale Invio: chiude i messaggi e sceglie dai menu.
     fun touch(place: Pair<Int, Int>?) {
-        if (paused) return
+        if (stopped) return
         if (!interpreter.canWalk) press(AgiKey.ENTER)
         else place?.let { (x, y) -> interpreter.walkTo(x, y) }
     }
@@ -96,10 +127,6 @@ class RunningGame(
         repeat(LONGEST_LINE) { press(AgiKey.BACKSPACE) }
         letters.forEach { press(AgiKey(it.code)) }
         press(AgiKey.ENTER)
-    }
-
-    fun silence() {
-        soundOutput?.stop()
     }
 
     // Dove sono i piedi di Larry, in punti del gioco.
@@ -120,6 +147,8 @@ class RunningGame(
                 }
                 if (interpreter.quit) ended = "Il gioco è finito."
                 showScreen()
+                playedSinceSave += interpreter.cycleMilliseconds
+                if (playedSinceSave >= AUTO_SAVE_EVERY) autoSave()
                 sleep(interpreter.cycleMilliseconds)
             }
         } finally {
@@ -134,7 +163,7 @@ class RunningGame(
         val wanted = milliseconds - late
         // Almeno 1 millesimo: la finestra deve poter disegnare e leggere i tasti.
         delay(maxOf(1, wanted - lastStop.elapsedNow().inWholeMilliseconds))
-        while (paused) delay(PAUSE_CHECK)
+        while (stopped) delay(PAUSE_CHECK)
         late = (lastStop.elapsedNow().inWholeMilliseconds - wanted).coerceIn(0, MOST_LATE)
         lastStop = TimeSource.Monotonic.markNow()
     }
@@ -168,6 +197,7 @@ class RunningGame(
         // Se il PC si blocca più a lungo, il gioco non corre per recuperare.
         const val MOST_LATE = 200L
         const val PAUSE_CHECK = 50L
+        const val AUTO_SAVE_EVERY = 5_000
         const val LONGEST_LINE = 40
 
         // Quelli che mettono le tastiere dei telefoni.

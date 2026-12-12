@@ -2,6 +2,7 @@ package io.github.michelelopsdev.agirebirth.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -22,7 +23,6 @@ import io.github.michelelopsdev.agirebirth.content.loadRoomKeys
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
-import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
 import kotlinx.coroutines.delay
@@ -38,6 +38,8 @@ fun App(
     pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
     // Si gioca con le dita, su uno schermo orizzontale.
     touch: Boolean = false,
+    // Dove l'app può finire in secondo piano, come sul telefono, la partita si salva anche da sola.
+    visibility: AppVisibility? = null,
 ) {
     val supportedGames = remember { loadSupportedGames() }
     val installer = remember { GameInstaller(dataFolder, supportedGames) }
@@ -58,6 +60,7 @@ fun App(
         val supported = supported(game) ?: return GameStatus.UNSUPPORTED
         return when {
             supported == playing -> GameStatus.PLAYING
+            visibility != null && installer.isInstalled(supported) && SaveStore(dataFolder, supported).hasAutomatic -> GameStatus.PLAYING
             installer.isInstalled(supported) -> GameStatus.INSTALLED
             else -> GameStatus.TO_INSTALL
         }
@@ -87,11 +90,12 @@ fun App(
                     soundOutput = soundOutput,
                     translations = remember { TranslationStore(dataFolder, game) },
                     pickTranslation = pickTranslation,
-                    saveSlots = remember { SaveStore(dataFolder, game) },
+                    saves = remember { SaveStore(dataFolder, game) },
                     touch = touch,
                     settingsPath = "$dataFolder/settings.properties",
                     covered = showLibrary,
                     onShowLibrary = { showLibrary = true },
+                    visibility = visibility,
                 )
             }
         }
@@ -107,16 +111,21 @@ private fun InstalledGame(
     soundOutput: SoundOutput?,
     translations: TranslationStore,
     pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)?,
-    saveSlots: SaveSlots,
+    saves: SaveStore,
     touch: Boolean,
     settingsPath: String,
     covered: Boolean,
     onShowLibrary: () -> Unit,
+    visibility: AppVisibility?,
 ) {
     val font = remember { loadGameFont() }
     fun newGame(room: Int? = null, resumeFrom: SavedGame? = null) =
-        RunningGame(files, font, room, soundOutput, translations.load(), saveSlots, resumeFrom)
-    var game: RunningGame? by remember { mutableStateOf(newGame()) }
+        RunningGame(
+            files, font, room, soundOutput, translations.load(), saves, resumeFrom,
+            onAutoSave = if (visibility != null) saves::saveAutomatic else null,
+        )
+    // Se la partita si era salvata da sola si riparte da lì.
+    var game: RunningGame? by remember { mutableStateOf(newGame(resumeFrom = if (visibility != null) saves.loadAutomatic() else null)) }
     var language by remember { mutableStateOf(translations.chosen) }
     var message: String? by remember { mutableStateOf(null) }
 
@@ -151,8 +160,10 @@ private fun InstalledGame(
     }
 
     val running = game
-    // Sotto l'elenco dei giochi la partita è in pausa, e la musica non deve continuare.
-    LaunchedEffect(covered) { if (covered) game?.silence() }
+    DisposableEffect(visibility, running) {
+        visibility?.onChange = { hidden -> running?.hidden = hidden }
+        onDispose { visibility?.onChange = null }
+    }
     val help = remember(language) { loadHelp(gameId, language) }
     val languages = LanguageMenu(
         current = language,

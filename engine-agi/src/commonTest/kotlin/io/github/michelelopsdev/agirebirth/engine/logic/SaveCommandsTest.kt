@@ -70,6 +70,15 @@ class SaveCommandsTest {
     }
 
     @Test
+    fun `chi riprende trova Larry fermo, anche se camminava`() {
+        state.setVariable(GameState.EGO_DIRECTION, 3)
+        val saved = game.snapshot()!!
+        assertEquals(3, saved.variables[GameState.EGO_DIRECTION])
+        game.resume(saved)
+        assertEquals(0, state.variable(GameState.EGO_DIRECTION))
+    }
+
+    @Test
     fun `con Esc non si salva`() {
         cycleWith(40, AgiKey.ESCAPE)
         cycleWith(40, AgiKey.ENTER, *letters("Bar"), AgiKey.ESCAPE)

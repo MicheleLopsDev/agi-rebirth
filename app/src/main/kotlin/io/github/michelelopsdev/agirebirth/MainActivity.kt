@@ -1,5 +1,6 @@
 package io.github.michelelopsdev.agirebirth
 
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -11,8 +12,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.ui.App
+import io.github.michelelopsdev.agirebirth.ui.AppVisibility
 
 class MainActivity : ComponentActivity() {
+    private val visibility = AppVisibility()
+    private val sound = AndroidSound()
     private var onFolderPicked: ((GameFiles) -> Unit)? = null
     private var onTranslationPicked: ((ByteArray) -> Unit)? = null
 
@@ -31,6 +35,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Si guarda un messaggio o una scena senza toccare niente: lo schermo non deve spegnersi.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // I tasti del volume regolano il gioco anche quando non sta suonando niente.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         setContent {
             App(
                 dataFolder = filesDir.path,
@@ -43,9 +49,27 @@ class MainActivity : ComponentActivity() {
                     // Gli zip non hanno lo stesso tipo su tutti i telefoni: si può scegliere qualunque file.
                     openTranslation.launch(arrayOf("*/*"))
                 },
+                soundOutput = sound,
                 touch = true,
+                visibility = visibility,
             )
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        visibility.change(hidden = false)
+    }
+
+    // Un'altra app, una telefonata o lo schermo spento: la partita si ferma e si salva.
+    override fun onStop() {
+        visibility.change(hidden = true)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        sound.stop()
+        super.onDestroy()
     }
 
     // Le barre di sistema ruberebbero spazio al gioco: tornano strisciando da un bordo.

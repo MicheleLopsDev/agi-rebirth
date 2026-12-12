@@ -9,7 +9,8 @@
         "With a message or a menu open, a tap is Enter.",
         "Scrivi (write): opens the keyboard. The game stops while you type. + Parole (words): the most used commands.",
         "Oggetti (items): what you are carrying. Menu: save, restore and more; move with the pad.",
-        "Tasti (keys): F1 to F10, the language, the other games, and controls you can move or make transparent."
+        "Tasti (keys): F1 to F10, the language, the other games, and controls you can move or make transparent.",
+        "If you leave the app the game saves itself: pick it up again from the list of games."
       ]
     },
     {

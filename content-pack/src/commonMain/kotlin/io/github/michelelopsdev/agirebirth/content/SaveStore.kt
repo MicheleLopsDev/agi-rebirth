@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 
 // I salvataggi di un gioco in <cartella dei dati>/saves/<gioco>/, un file JSON per posto: 1.json, 2.json…
 // Stanno fuori dalla cartella del gioco, così reimportarlo non li cancella.
+// La partita che si salva da sola è in auto.json, a parte dai dodici posti.
 class SaveStore(dataFolder: String, private val game: SupportedGame) : SaveSlots {
     private val folder = "$dataFolder/saves/${game.id}"
 
@@ -14,20 +15,34 @@ class SaveStore(dataFolder: String, private val game: SupportedGame) : SaveSlots
 
     override fun descriptions(): List<String?> = List(SaveSlots.COUNT) { slot ->
         // Un file che non si legge occupa comunque il suo posto: sopra ci si può salvare.
-        if (fileExists(path(slot))) read(slot)?.description ?: UNREADABLE else null
+        if (fileExists(path(slot))) read(path(slot))?.description ?: UNREADABLE else null
     }
 
-    override fun save(slot: Int, description: String, game: SavedGame): Boolean {
+    override fun save(slot: Int, description: String, game: SavedGame) = write(path(slot), description, game)
+
+    override fun load(slot: Int): SavedGame? = loadFrom(path(slot))
+
+    private val automaticPath = "$folder/auto.json"
+
+    val hasAutomatic: Boolean get() = fileExists(automaticPath)
+
+    fun saveAutomatic(game: SavedGame) {
+        write(automaticPath, description = "", game)
+    }
+
+    fun loadAutomatic(): SavedGame? = loadFrom(automaticPath)
+
+    private fun write(path: String, description: String, game: SavedGame): Boolean {
         val file = SaveFile(
             this.game.id, this.game.interpreter, description, today(),
             game.variables, game.flags, game.strings, game.inventoryRooms, game.pictures,
             game.objects, game.block, game.startPositions, game.settings,
         )
-        return runCatching { writeFile(path(slot), Json.encodeToString(file).encodeToByteArray()) }.isSuccess
+        return runCatching { writeFile(path, Json.encodeToString(file).encodeToByteArray()) }.isSuccess
     }
 
-    override fun load(slot: Int): SavedGame? = runCatching {
-        read(slot)?.let {
+    private fun loadFrom(path: String): SavedGame? = runCatching {
+        read(path)?.let {
             SavedGame(
                 it.variables, it.flags, it.strings, it.inventoryRooms, it.pictures,
                 it.objects, it.block, it.startPositions, it.settings,
@@ -36,8 +51,8 @@ class SaveStore(dataFolder: String, private val game: SupportedGame) : SaveSlots
     }.getOrNull()
 
     // null se il file è rovinato o è di un altro gioco o di un'altra versione.
-    private fun read(slot: Int): SaveFile? = runCatching {
-        readFile(path(slot))?.let { Json.decodeFromString<SaveFile>(it.decodeToString()) }
+    private fun read(path: String): SaveFile? = runCatching {
+        readFile(path)?.let { Json.decodeFromString<SaveFile>(it.decodeToString()) }
     }.getOrNull()?.takeIf { it.game == game.id && it.interpreter == game.interpreter }
 
     private companion object {

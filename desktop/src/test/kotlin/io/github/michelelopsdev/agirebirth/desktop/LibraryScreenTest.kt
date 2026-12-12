@@ -11,11 +11,14 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.ui.App
+import io.github.michelelopsdev.agirebirth.ui.AppVisibility
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 // L'elenco di tutte le avventure AGI, sul PC e sul telefono.
 @OptIn(ExperimentalTestApi::class)
@@ -59,6 +62,42 @@ class LibraryScreenTest {
             click("1987 · Riprendi la partita")
             onNodeWithText("AGI Rebirth").assertDoesNotExist()
             onNodeWithText("Stanza 11").assertExists()
+        }
+    }
+
+    @Test
+    fun `chiusa l'app sul telefono, la partita riprende da dov'era`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("LibraryScreenTest saltato: manca agi.game.dir")
+        val picked = readGameFolder(File(gameFolder))
+        val automatic = File(dataFolder, "saves/lsl1/auto.json")
+
+        // Una schermata nuova ogni volta: come se Android avesse chiuso l'app.
+        fun openApp(test: DesktopComposeUiTest.(AppVisibility, (String) -> Unit) -> Unit) = runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val visibility = AppVisibility()
+            setContent { App(dataFolder.path, pickGameFolder = { it(picked) }, touch = true, visibility = visibility) }
+            test(visibility) { text ->
+                onNodeWithText(text).performClick()
+                mainClock.advanceTimeBy(1_500)
+            }
+        }
+        openApp { visibility, click ->
+            click("1987 · Scegli la cartella del gioco")
+            click("Torna al gioco")
+            visibility.change(hidden = true)
+            assertFalse(automatic.exists(), "Il titolo non si salva")
+            visibility.change(hidden = false)
+            click("Tasti")
+            click("Dalla strada")
+            visibility.change(hidden = true)
+            assertTrue(automatic.exists())
+        }
+        openApp { _, click ->
+            click("1987 · Riprendi la partita")
+            // Davanti a Lefty's si può scrivere, sul titolo no.
+            click("Scrivi")
+            onNodeWithText("Che cosa fa Larry?").assertExists()
+            save("ripresa")
         }
     }
 

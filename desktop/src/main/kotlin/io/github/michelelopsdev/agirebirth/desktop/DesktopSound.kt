@@ -8,6 +8,7 @@ import java.nio.ByteOrder
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.LineUnavailableException
+import javax.sound.sampled.SourceDataLine
 import kotlin.concurrent.thread
 
 // Le casse del PC. Ogni suono ha il suo thread, così il gioco non aspetta mai l'audio.
@@ -26,11 +27,22 @@ class DesktopSound : SoundOutput {
         current = null
     }
 
+    override fun pause() {
+        current?.paused = true
+    }
+
+    override fun resume() {
+        current?.paused = false
+    }
+
     private class Playback(sound: SoundResource) {
         private val mixer = SoundMixer(sound)
 
         @Volatile
         var stopped = false
+
+        @Volatile
+        var paused = false
 
         fun run() {
             try {
@@ -40,6 +52,7 @@ class DesktopSound : SoundOutput {
                     val samples = ShortArray(CHUNK_SAMPLES)
                     val bytes = ByteBuffer.allocate(CHUNK_SAMPLES * 2).order(ByteOrder.LITTLE_ENDIAN)
                     while (!stopped) {
+                        if (paused) waitWhilePaused(line)
                         val count = mixer.read(samples)
                         if (count == 0) break
                         bytes.clear()
@@ -55,6 +68,12 @@ class DesktopSound : SoundOutput {
                 // Un PC senza scheda audio.
             }
         }
+
+        private fun waitWhilePaused(line: SourceDataLine) {
+            line.stop()
+            while (paused && !stopped) Thread.sleep(PAUSE_CHECK_MILLISECONDS)
+            line.start()
+        }
     }
 
     private companion object {
@@ -63,5 +82,6 @@ class DesktopSound : SoundOutput {
         // Un decimo di secondo pronto nelle casse, riempito a pezzi di un sessantesimo.
         const val CHUNK_SAMPLES = SoundMixer.SAMPLE_RATE / 60
         const val LINE_BYTES = SoundMixer.SAMPLE_RATE / 10 * 2
+        const val PAUSE_CHECK_MILLISECONDS = 20L
     }
 }
