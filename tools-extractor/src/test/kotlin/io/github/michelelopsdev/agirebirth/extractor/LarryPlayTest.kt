@@ -30,7 +30,22 @@ class LarryPlayTest {
         val larry = LarryPlayer(File(path), startRoom = 11, larryTranslation() ?: return)
         larry.fromStreetToBarInItalian()
         larry.fromBarToStairsInItalian()
-        assertEquals(20, larry.score)
+        assertEquals(21, larry.score)
+    }
+
+    @Test
+    fun `dalla camera al negozio, in italiano`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryPlayTest saltato: manca agi.game.dir")
+        val larry = LarryPlayer(File(path), startRoom = 11, larryTranslation() ?: return)
+        larry.fromStreetToBarInItalian()
+        larry.fromBarToStairsInItalian()
+        larry.fromStairsToStreetInItalian()
+        assertEquals(26, larry.score)
+        larry.fromStreetToStoreInItalian()
+        larry.atTheStoreInItalian()
+        larry.atThePhoneInItalian()
+        assertEquals(52, larry.score)
+        larry.saveMessages()
     }
 
     @Test
@@ -58,68 +73,10 @@ class LarryPlayTest {
             val different = saved.indices.count { saved[it] != second.picture()[it] }
             assertTrue(different < saved.size / 100, "Punti diversi: $different")
             second.fromBarToStairsInItalian()
-            assertEquals(20, second.score)
+            assertEquals(21, second.score)
         } finally {
             dataFolder.deleteRecursively()
         }
-    }
-
-    private fun LarryPlayer.fromStreetToBarInItalian() {
-        walkTo(52..68, 132..135)
-        type("apri la porta")
-        waitUntil("il bar") { room == 15 }
-
-        ask("guarda", "bar più squallido")
-        walkTo(86..97, 130..136)
-        type("siediti")
-        ask("compra un whisky", "whisky della casa")
-        waitUntil("il whisky") { messages.last().contains("Non bevi il whisky") }
-        waitUntil("la fine dell'ordine") { variable(65) == 0 }
-        type("alzati")
-    }
-
-    private fun LarryPlayer.fromBarToStairsInItalian() {
-        walkTo(30..48, 100..101)
-        press(AgiKey.UP_RIGHT)
-        waitUntil("il corridoio") { room == 14 }
-        ask("guarda", "corridoio poco illuminato")
-        walkTo(42..56, 115..133)
-        type("prendi la rosa")
-        walkTo(90..120, 126..149)
-        type("dai il whisky all'ubriaco")
-        waitUntil("il telecomando") { messages.last().contains("telecomando della TV") }
-        walkTo(96..103, 111..126)
-        type("aprire la porta")
-        waitUntil("il bagno") { room == 13 }
-
-        wait(40)
-        repeat(3) { type("guarda il muro") }
-        ask("leggi le scritte", "Ken sent me")
-        walkTo(90..109, 130..150)
-        ask("prendi l'anello di diamanti", "Preso!")
-        walkTo(51..59, 133..139)
-        type("apri la porta")
-        waitUntil("il corridoio") { room == 14 }
-        walkTo(0..150, 167..167)
-        press(AgiKey.DOWN)
-        waitUntil("il bar") { room == 15 }
-
-        walkTo(133..148, 138..153)
-        ask("bussa alla porta", "finta pelle")
-        waitUntil("la domanda") { messages.last().contains("parola d'ordine") }
-        type("mi manda Ken")
-        waitUntil("il retro") { room == 16 }
-        wait(40)
-        walkTo(80..100, 125..143)
-        ask("usa il telecomando", "tasto di accensione")
-        while (variable(82) != 21) {
-            waitUntil("la fine del canale") { variable(200) == 0 }
-            ask("cambia canale", "tasto dei canali")
-        }
-        waitUntil("il programma giusto") { messages.last().contains("livello culturale") }
-        walkTo(0..159, 40..41)
-        press(AgiKey.UP)
-        waitUntil("il piano di sopra") { room == 17 }
     }
 
     private fun LarryPlayer.fromStreetToStairs() {

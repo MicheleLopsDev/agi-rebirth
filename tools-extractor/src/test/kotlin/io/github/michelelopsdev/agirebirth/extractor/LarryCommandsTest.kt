@@ -135,6 +135,7 @@ class LarryCommandsTest {
             chiama un taxi
             sali sul taxi
             scendi dal taxi
+            scendi
             esci dal taxi
             paga il tassista
             compra i preservativi

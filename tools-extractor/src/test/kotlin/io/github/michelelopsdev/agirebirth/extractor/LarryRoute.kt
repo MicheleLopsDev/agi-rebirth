@@ -1,0 +1,163 @@
+package io.github.michelelopsdev.agirebirth.extractor
+
+import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
+import kotlin.test.assertTrue
+
+// La partita completa in italiano, un pezzo per funzione. I punti sono in docs/16-partita-completa.md.
+
+fun LarryPlayer.fromStreetToBarInItalian() {
+    walkTo(52..68, 132..135)
+    type("apri la porta")
+    waitUntil("il bar") { room == 15 }
+
+    ask("guarda", "bar più squallido")
+    walkTo(86..97, 130..136)
+    type("siediti")
+    ask("compra un whisky", "whisky della casa")
+    waitUntil("il whisky") { messages.last().contains("Non bevi il whisky") }
+    waitUntil("la fine dell'ordine") { variable(65) == 0 }
+    type("alzati")
+}
+
+fun LarryPlayer.fromBarToStairsInItalian() {
+    walkTo(30..48, 100..101)
+    press(AgiKey.UP_RIGHT)
+    waitUntil("il corridoio") { room == 14 }
+    ask("guarda", "corridoio poco illuminato")
+    walkTo(42..56, 115..133)
+    type("prendi la rosa")
+    walkTo(90..120, 126..149)
+    type("dai il whisky all'ubriaco")
+    waitUntil("il telecomando") { messages.last().contains("telecomando della TV") }
+    walkTo(96..103, 111..126)
+    type("aprire la porta")
+    waitUntil("il bagno") { room == 13 }
+
+    wait(40)
+    repeat(3) { type("guarda il muro") }
+    ask("leggi le scritte", "Ken sent me")
+    walkTo(90..109, 130..150)
+    ask("prendi l'anello di diamanti", "Preso!")
+    walkTo(60..80, 124..130)
+    ask("siediti sul water", "Journal")
+    waitUntil("il sollievo") { messages.last().contains("sollievo") }
+    type("alzati")
+    walkTo(51..59, 133..139)
+    type("apri la porta")
+    waitUntil("il corridoio") { room == 14 }
+    walkTo(0..150, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("il bar") { room == 15 }
+
+    walkTo(133..148, 138..153)
+    ask("bussa alla porta", "finta pelle")
+    waitUntil("la domanda") { messages.last().contains("parola d'ordine") }
+    type("mi manda Ken")
+    waitUntil("il retro") { room == 16 }
+    wait(40)
+    walkTo(80..100, 125..143)
+    ask("usa il telecomando", "tasto di accensione")
+    while (variable(82) != 21) {
+        waitUntil("la fine del canale") { variable(200) == 0 }
+        ask("cambia canale", "tasto dei canali")
+    }
+    waitUntil("il programma giusto") { messages.last().contains("livello culturale") }
+    walkTo(0..159, 40..41)
+    press(AgiKey.UP)
+    waitUntil("il piano di sopra") { room == 17 }
+}
+
+// Cioccolatini 2, martello 3.
+fun LarryPlayer.fromStairsToStreetInItalian() {
+    // Dalle scale si entra nella camera solo passando a sinistra della ringhiera.
+    walkTo(40..41, 114..116)
+    press(AgiKey.DOWN)
+    wait(6)
+    walkTo(60..70, 140..150)
+    walkTo(124..139, 138..155)
+    type("prendi i cioccolatini")
+    walkTo(116..137, 118..130)
+    type("apri la finestra")
+    wait(40)
+    type("esci dalla finestra")
+    waitUntil("la scala antincendio") { room == 12 }
+    walkTo(53..54, 60..64)
+    waitUntil("la caduta nel bidone") { variable(30) == 14 && variable(200) == 0 }
+    ask("guarda nel bidone", "martello")
+    type("prendi il martello")
+    type("esci dal bidone")
+    waitUntil("Larry in piedi") { variable(30) == 0 }
+    walkTo(0..3, 135..167)
+    press(AgiKey.LEFT)
+    waitUntil("la strada") { room == 11 }
+}
+
+// Primo viaggio in taxi 1.
+fun LarryPlayer.fromStreetToStoreInItalian() {
+    byTaxi("al negozio", 22)
+}
+
+fun LarryPlayer.byTaxi(place: String, destination: Int) {
+    walkTo(72..88, 156..163)
+    type("chiama un taxi")
+    waitUntil("il taxi") { variable(64) == 4 }
+    type("sali sul taxi")
+    waitUntil("il viaggio") { room == 10 }
+    wait(5)
+    type(place)
+    waitUntil("il conto") { variable(65) == 5 }
+    type("paga")
+    waitUntil("il resto") { variable(65) == 6 }
+    type("scendi")
+    waitUntil("la stanza $destination") { room == destination }
+    waitUntil("la partenza del taxi") { variable(64) == 0 }
+}
+
+// Vino 1, rivista 1, profilattico 4, rivista letta 1.
+fun LarryPlayer.atTheStoreInItalian() {
+    walkTo(30..45, 113..116)
+    press(AgiKey.UP)
+    waitUntil("il negozio") { room == 21 }
+    walkTo(55..85, 150..157)
+    type("prendi la rivista")
+    walkTo(50..81, 112..116)
+    ask("prendi il vino", "vino")
+    walkTo(15..40, 115..135)
+    ask("compra un profilattico", "Liscio")
+    for (answer in listOf("liscio", "colorato", "lubrificato", "a righe", "menta piperita")) type(answer)
+    waitUntil("la consegna") { variable(65) == 110 }
+    assertTrue(messages.last().contains("chiacchierone"), messages.last())
+    ask("leggi la rivista", "articoli")
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada del negozio") { room == 22 }
+    // Continuerebbe a camminare fino in mezzo al traffico.
+    press(AgiKey.STOP)
+}
+
+// Coltellino 5, numero sul telefono 1, sondaggio 2, risposta 5, Sierra 5.
+fun LarryPlayer.atThePhoneInItalian() {
+    waitUntil("il barbone") { variable(203) == 2 }
+    ask("dai il vino al barbone", "coltellino")
+    walkTo(52..69, 126..150)
+    ask("guarda il telefono", "555-6969")
+    answer("209 683-6858")
+    type("usa il telefono")
+    waitUntil("la Sierra") { messages.last().contains("Al Lowe") }
+    waitUntil("la fine della telefonata") { variable(65) == 0 }
+    answer("555-6969", "Eva", "sorriso", "ballare", "naso", "cappello")
+    type("usa il telefono")
+    waitUntil("la fine del sondaggio") { messages.last().contains("riattaccato") }
+
+    // Il telefono squilla solo quando si torna in questa strada.
+    walkTo(30..45, 113..116)
+    press(AgiKey.UP)
+    waitUntil("il negozio") { room == 21 }
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada del negozio") { room == 22 }
+    press(AgiKey.STOP)
+    walkTo(52..69, 126..150)
+    waitUntil("lo squillo") { messages.last().contains("Driin") }
+    ask("rispondi al telefono", "Eva")
+}

@@ -24,12 +24,17 @@ import kotlinx.coroutines.runBlocking
 // Se qualcosa non succede in tempo si ferma e racconta gli ultimi messaggi.
 class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = Translation(), saveSlots: SaveSlots = MemorySaveSlots()) {
     val messages = mutableListOf<String>()
+    private val answers = ArrayDeque<String>()
     private val host = object : GameHost {
         override val skipsMessages = true
         override fun messageShown(text: String) {
             messages.add("[stanza $room] " + text.replace("\n", " "))
         }
-        override suspend fun waitingForKey() = game.pressKey(AgiKey.ENTER)
+        // Alle domande risponde con quello che ha preparato answer, ai messaggi solo con Invio.
+        override suspend fun waitingForKey() {
+            if (game.asking) answers.removeFirstOrNull()?.forEach { game.pressKey(AgiKey(it.code)) }
+            game.pressKey(AgiKey.ENTER)
+        }
     }
     val game: Interpreter = newGame(readGameFolder(gameFolder), host, startRoom, translation, saveSlots)
     private val painter = ScreenPainter(loadGameFont())
@@ -65,6 +70,11 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
         val before = messages.size
         type(sentence)
         if (messages.drop(before).none { expected in it }) fail("a \"$sentence\" il gioco non risponde \"$expected\"")
+    }
+
+    // Prepara le risposte alle prossime domande, come il numero da comporre al telefono.
+    fun answer(vararg texts: String) {
+        answers.addAll(texts)
     }
 
     fun press(key: AgiKey) {
@@ -130,8 +140,16 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
         ImageIO.write(image, "png", File(folder, "$name.png"))
     }
 
-    private fun fail(problem: String): Nothing =
+    // Tutto quello che il gioco ha detto, per rileggere la traduzione nell'ordine in cui si vede.
+    fun saveMessages() {
+        File("build/partita").mkdirs()
+        File("build/partita/messaggi.txt").writeText(messages.joinToString("\n"))
+    }
+
+    private fun fail(problem: String): Nothing {
+        photo("bloccato")
         throw AssertionError("Stanza $room, Larry in (${ego.x}, ${ego.y}): $problem. Ultimi messaggi:\n" + messages.takeLast(6).joinToString("\n"))
+    }
 
     private companion object {
         const val LONGEST_WALK = 1_000

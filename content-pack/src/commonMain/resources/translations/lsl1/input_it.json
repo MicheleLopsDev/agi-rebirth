@@ -445,6 +445,7 @@
     "fuori": "out",
     "giu": "down",
     "i": "inventory",
+    "scendi": "exit",
     "si": "yes",
     "su": "up",
     "via": "away"
@@ -1197,7 +1198,7 @@
     "scatole": "box",
     "scavalca": "climb over",
     "scendi": "climb down",
-    "scendi da": "climb down",
+    "scendi da": "exit",
     "scendi da auto": "exit cab",
     "scendi da taxi": "exit cab",
     "scendi per scale": "go down stairs",

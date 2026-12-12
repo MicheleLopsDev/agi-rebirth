@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Partita completa, pezzi 1 e 2: il test arriva a 52 punti su 222, in italiano, fino al telefono del negozio; corretti "scendi" e cinque testi | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Il maintainer ha provato la sessione 8 sul PC: funziona. Concluse la sessione 8 e la fase 7 | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md) |
 | 2026-12-12 | Sessione 8, blocco 8d: pacchetto di traduzione (`--pack`), "Lingua" nella finestra, cambio di lingua senza perdere la partita; 279 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8d-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8c: i salvataggi in dodici posti, con descrizione; si riprende anche dopo aver chiuso la finestra; 270 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8c-fatto) |
@@ -65,12 +66,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Niente: le fasi da 0 a 7 sono concluse. Si gioca sul PC, in inglese e in italiano.
+La partita completa giocata dal test, a pezzi ([Partita completa](16-partita-completa.md)). Le fasi da 0 a 7 sono concluse: si gioca sul PC, in inglese e in italiano.
 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **La partita completa**: il test automatico arriva a 20 punti su 222, dalla strada alle scale del retro. Va portato fino al finale ([Architettura](06-architettura.md#5-come-si-verifica)).
+2. **Partita completa, pezzo 3**: di nuovo nella camera sopra Lefty's ([I pezzi](16-partita-completa.md#i-pezzi)).
 3. **Fase 8, Android**: prima un documento su come si gioca sul telefono ([Architettura](06-architettura.md#7-punti-da-decidere-più-avanti)).
 4. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
 
