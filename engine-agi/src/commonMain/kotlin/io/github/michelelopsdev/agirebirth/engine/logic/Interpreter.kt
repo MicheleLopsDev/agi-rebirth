@@ -1,13 +1,29 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
-// Il ciclo del gioco, per ora senza grafica né tastiera: a ogni ciclo esegue la logica 0, che chiama
-// le altre. Quando una logica cambia stanza, prepara la stanza nuova e il ciclo dopo riparte da capo.
+import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
+import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
+import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
+
+// Il ciclo del gioco, per ora senza movimento né tastiera: a ogni ciclo esegue la logica 0, che chiama
+// le altre, e ricompone lo schermo. Quando una logica cambia stanza, prepara la stanza nuova e il ciclo dopo riparte da capo.
 class Interpreter(
     val state: GameState,
     loadLogic: (Int) -> LogicCode,
     private val host: GameHost = object : GameHost {},
+    loadPicture: (Int) -> ByteArray = { throw LogicException("Nessuna immagine da caricare") },
+    loadView: (Int) -> ViewResource = { throw LogicException("Nessuna VIEW da caricare") },
+    // Solo per le prove: il primo cambio di stanza porta qui invece che dove vuole il gioco.
+    private var startRoom: Int? = null,
 ) {
-    private val logics = LogicInterpreter(state, loadLogic, host = host)
+    val screen = GameScreen()
+    private val objects = ObjectCommands(state, screen, loadPicture, loadView)
+    private val logics = LogicInterpreter(
+        state,
+        loadLogic,
+        conditions = ConditionEvaluator(state, objectTest = objects::test),
+        host = host,
+        objects = objects,
+    )
     var cycles = 0
         private set
     var quit = false
@@ -29,7 +45,10 @@ class Interpreter(
         if (quit) return
         cycles++
         when (val result = logics.run(0)) {
-            is RunResult.NewRoom -> enterRoom(result.room)
+            is RunResult.NewRoom -> {
+                enterRoom(startRoom ?: result.room)
+                startRoom = null
+            }
             RunResult.Quit -> quit = true
             RunResult.Finished -> {
                 // Questi valori valgono un ciclo solo: dopo la logica 0 si azzerano.
@@ -38,13 +57,28 @@ class Interpreter(
                 state.setFlag(GameState.SAID_ACCEPTED_FLAG, false)
                 state.setVariable(GameState.KEY_PRESSED, 0)
                 state.setVariable(GameState.UNKNOWN_WORD, 0)
+                screen.refresh()
             }
+        }
+    }
+
+    // Chi esce da un bordo entra da quello opposto: da destra si arriva a sinistra, dall'alto in basso.
+    private fun placeEgoAtOppositeEdge() {
+        val ego = screen.objects[GameScreen.EGO]
+        when (state.variable(GameState.EGO_EDGE)) {
+            EDGE_TOP -> ego.y = PicturePlanes.HEIGHT - 1
+            EDGE_RIGHT -> ego.x = 0
+            EDGE_BOTTOM -> ego.y = screen.horizon + 1
+            EDGE_LEFT -> ego.x = PicturePlanes.WIDTH - ego.width
         }
     }
 
     // Come l'originale: la stanza di prima va in v1, quella nuova in v0, si azzerano i bordi toccati
     // e la parola sconosciuta, e il flag 5 dice alle logiche che la stanza è appena cominciata.
     private fun enterRoom(room: Int) {
+        screen.resetForRoom()
+        placeEgoAtOppositeEdge()
+        state.setVariable(GameState.EGO_VIEW, screen.objects[GameScreen.EGO].view?.number ?: 0)
         val previous = state.variable(GameState.ROOM)
         state.setVariable(GameState.PREVIOUS_ROOM, previous)
         state.setVariable(GameState.ROOM, room)
@@ -58,5 +92,11 @@ class Interpreter(
 
     private companion object {
         const val MONITOR_EGA = 3
+
+        // I bordi dello schermo in v2.
+        const val EDGE_TOP = 1
+        const val EDGE_RIGHT = 2
+        const val EDGE_BOTTOM = 3
+        const val EDGE_LEFT = 4
     }
 }

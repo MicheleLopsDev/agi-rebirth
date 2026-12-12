@@ -53,7 +53,9 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val MONITOR = 26
 
         // I flag con un significato fisso.
+        const val EGO_ON_WATER_FLAG = 0
         const val PLAYER_COMMAND_FLAG = 2
+        const val EGO_ON_TRIGGER_FLAG = 3
         const val SAID_ACCEPTED_FLAG = 4
         const val NEW_ROOM_FLAG = 5
         const val RESTART_FLAG = 6

@@ -118,3 +118,26 @@ Fatto:
 - `--view <cartella> <numero|tutte> <png o cartella>`: un loop per riga, punti larghi il doppio, sfondo blu-grigio dove il cel è trasparente.
 - Test: 7 con VIEW fatte a mano (righe, trasparenza, specchio, descrizione, errori, bande) e `LarryViewsTest`: 151 VIEW, 274 loop, 1.121 cel. I cel con il bit dello specchio sono 254, ma ognuno compare dritto nel suo loop e girato nell'altro, quindi quelli girati sono 127.
 - **119 test**, tutti verdi. Le 151 VIEW di Larry sono in `games/lsl1/views/` (fuori da git): la VIEW 0 è Larry che cammina nelle quattro direzioni, con il loop verso sinistra specchiato da quello verso destra.
+
+### Blocco 5b (fatto)
+
+Prima del codice ho fatto leggere `op_cmd.cpp`, `op_test.cpp`, `sprite.cpp`, `checks.cpp`, `motion.cpp` e `cycle.cpp` di ScummVM. Servono anche al blocco 5c. Le cose meno ovvie:
+
+- **Un oggetto non può stare dappertutto**: `draw` e `reposition` lo spostano nel posto libero più vicino, girando a spirale (1 a sinistra, 1 in basso, 2 a destra, 2 in alto…). L'originale cerca per sempre; qui, se non c'è posto, l'oggetto resta dov'era.
+- **Sopra una linea di controllo** (priorità 0, 1, 2) non si sa chi sta davanti: si scende nella stessa colonna fino alla prima priorità vera.
+- **`add.to.pic`** incolla il cel nella stanza e, con un margine da 0 a 3, disegna intorno ai piedi un riquadro di quella linea di controllo: è il modo in cui un mobile diventa un muro.
+- **`animate.obj`** azzera le opzioni, compresa la priorità fissata, ma tiene VIEW e posizione.
+- **Chi esce da un bordo** entra nella stanza nuova da quello opposto; `v16` prende il numero della VIEW di Larry.
+
+Fatto:
+
+- `AnimatedObject`: VIEW, loop e cel, posizione, priorità e opzioni. I campi del movimento arrivano nel 5c.
+- `GameScreen`: la stanza vuota (`background`) e quello che si vede (`visible`). L'originale cancella e ridisegna solo ciò che si muove; qui si ricompone tutto a ogni ciclo, che è più semplice. La stanza nuova compare solo con `show.pic`.
+- `drawCel` e `ObjectPlacement`, due pezzi in più rispetto alla lista: il disegno di un cel e le regole su dove un oggetto può stare.
+- `ObjectCommands`: i comandi sulla stanza e sugli oggetti, e i test `posn`, `obj.in.box`, `center.posn`, `right.posn`.
+- `--run <cartella> <cicli> [<png>] [--stanza <numero>]`: salva lo schermo finale. **La stanza di partenza è anticipata dal 5c**: nel titolo gli oggetti entrano solo quando passa il tempo, e l'orologio del gioco (`v11`) non c'è ancora, quindi con la sola stanza 1 non si poteva controllare il disegno degli oggetti.
+- **138 test**, tutti verdi; l'app Android si compila.
+
+Controllo a occhio: la stanza 1 mostra il titolo con le scritte incollate da `add.to.pic`; la stanza 11 mostra Larry davanti alla porta di Lefty's.
+
+**Da aggiungere al 5c**: l'orologio del gioco (`v11` secondi, `v12` minuti, `v13` ore, `v14` giorni), che non era nella lista. Senza, l'animazione del titolo non parte.

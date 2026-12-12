@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 12 dicembre 2026
-**Fase attuale:** fase 4 in corso (sessione 5: VIEW e oggetti animati, blocco 5a fatto). Prima stesura della traduzione di Larry completa.
+**Fase attuale:** fase 4 in corso (sessione 5: VIEW e oggetti animati, blocchi 5a e 5b fatti). Prima stesura della traduzione di Larry completa.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 5, blocco 5b: oggetti animati, schermo con le priorità, comandi sugli oggetti, `--run` salva lo schermo e accetta `--stanza`; Larry si vede davanti a Lefty's; 138 test | [Sessione 5](12-sessione-5-view.md#blocco-5b-fatto) |
 | 2026-12-12 | Sessione 5, blocco 5a: lettura delle VIEW con lo specchio, bande di priorità, `--view`; le 151 VIEW di Larry in PNG; 119 test | [Sessione 5](12-sessione-5-view.md#blocco-5a-fatto) |
 | 2026-12-12 | Scelte della sessione 5: fai tutto tu, stanza di partenza per le prove | [Decisioni](01-decisioni.md) |
 | 2026-12-12 | Lista di classi e risorse della sessione 5 (VIEW, oggetti animati, Larry che cammina), in quattro blocchi | [Sessione 5](12-sessione-5-view.md) |
@@ -52,7 +53,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 
 1. **Il maintainer prova la finestra** (`.run/desktop.run.xml` o `gradlew :desktop:run`): scorre le stanze e guarda la riga con gli accenti.
 2. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-3. **Blocco 5b**: oggetti animati, schermo con le priorità, comandi sugli oggetti ([Sessione 5](12-sessione-5-view.md#7-blocchi)).
+3. **Blocco 5c**: animazione, movimento, orologio e ciclo completo del gioco ([Sessione 5](12-sessione-5-view.md#7-blocchi)).
 
 ## Decisioni aperte
 

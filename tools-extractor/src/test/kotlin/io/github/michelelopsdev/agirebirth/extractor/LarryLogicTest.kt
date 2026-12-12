@@ -35,4 +35,14 @@ class LarryLogicTest {
         assertEquals(1, interpreter.state.variable(0))
         assertTrue(lines.any { it.endsWith("immagine 1") })
     }
+
+    @Test
+    fun `nella stanza 11 Larry si vede sulla strada`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryLogicTest saltato: manca agi.game.dir")
+        val (_, interpreter) = runInConsole(readGameFolder(File(path)), 5, startRoom = 11)
+        assertEquals(11, interpreter.state.variable(0))
+        val ego = interpreter.screen.objects[0]
+        assertTrue(ego.drawn)
+        assertEquals(0, ego.view?.number)
+    }
 }

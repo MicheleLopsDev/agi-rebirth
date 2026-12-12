@@ -8,7 +8,7 @@ class ConditionEvaluator(
     private val state: GameState,
     // Il parser arriva nella fase 5: fino ad allora nessuna frase è stata detta.
     private val said: (words: List<Int>) -> Boolean = { false },
-    // I test sugli oggetti animati (posn, obj.in.box…) arrivano nella fase 4.
+    // I test sugli oggetti animati (posn, obj.in.box…) li fa ObjectCommands.
     private val objectTest: (name: String, arguments: IntArray) -> Boolean = { _, _ -> false },
 ) {
     fun evaluate(reader: CodeReader): Boolean {

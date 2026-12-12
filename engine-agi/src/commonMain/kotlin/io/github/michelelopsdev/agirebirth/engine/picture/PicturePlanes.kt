@@ -10,6 +10,13 @@ class PicturePlanes {
 
     fun priorityAt(x: Int, y: Int): Int = priorities[y * WIDTH + x].toInt()
 
+    fun copy(): PicturePlanes {
+        val copy = PicturePlanes()
+        colors.copyInto(copy.colors)
+        priorities.copyInto(copy.priorities)
+        return copy
+    }
+
     companion object {
         const val WIDTH = 160
         const val HEIGHT = 168

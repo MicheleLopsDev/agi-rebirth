@@ -32,7 +32,8 @@ fun main(arguments: Array<String>) {
         command == "--words" && folder != null -> printWords(folder)
         command == "--logic" && folder != null && arguments.size in 3..4 ->
             saveLogic(folder, arguments[2], arguments.getOrNull(3)?.let { File(it) })
-        command == "--run" && folder != null && arguments.size == 3 -> runGame(folder, arguments[2])
+        command == "--run" && folder != null && arguments.size >= 3 ->
+            runGame(folder, arguments[2], arguments.drop(3))
         command == "--picture" && folder != null && arguments.size == 4 -> savePicture(folder, arguments[2], File(arguments[3]))
         command == "--view" && folder != null && arguments.size == 4 -> saveView(folder, arguments[2], File(arguments[3]))
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
@@ -45,7 +46,7 @@ fun main(arguments: Array<String>) {
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
             println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
-            println("  --run <cartella> <cicli>   fa girare il gioco senza grafica e racconta cosa succede")
+            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --view <cartella> <numero|tutte> <png o cartella>   tutti i cel di una VIEW in PNG, un loop per riga")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
@@ -193,17 +194,29 @@ private fun saveLogic(folder: File, which: String, output: File?) {
     if (output == null) print(text(number)) else output.writeText(text(number))
 }
 
-private fun runGame(folder: File, cycles: String) {
+private fun runGame(folder: File, cycles: String, options: List<String>) {
+    val roomOption = options.indexOf("--stanza")
+    val startRoom = if (roomOption < 0) null else options.getOrNull(roomOption + 1)?.toIntOrNull()
+    if (roomOption >= 0 && (startRoom == null || startRoom !in 1..255)) {
+        println("Dopo --stanza ci vuole il numero della stanza, da 1 a 255")
+        exitProcess(2)
+    }
+    val output = options.firstOrNull()?.takeIf { it != "--stanza" }?.let { File(it) }
     val count = cycles.toIntOrNull()
     if (count == null || count <= 0) {
         println("Il numero di cicli deve essere un numero positivo, non $cycles")
         exitProcess(2)
     }
-    val (lines, interpreter) = runInConsole(readGameFolder(folder), count)
+    val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom)
     lines.forEach(::println)
     println("Dopo ${interpreter.cycles} cicli: stanza ${interpreter.state.variable(0)}" + if (interpreter.quit) ", gioco finito" else "")
     if (interpreter.skipped.isNotEmpty()) {
         println("Comandi saltati perché non ancora supportati:")
         interpreter.skipped.entries.sortedByDescending { it.value }.forEach { println("  ${it.key}: ${it.value}") }
+    }
+    if (output != null) {
+        output.absoluteFile.parentFile.mkdirs()
+        ImageIO.write(picturePlanesImage(interpreter.screen.visible), "png", output)
+        println("Salvato lo schermo in ${output.path}")
     }
 }
