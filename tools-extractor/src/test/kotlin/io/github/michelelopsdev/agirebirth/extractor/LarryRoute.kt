@@ -228,7 +228,8 @@ fun LarryPlayer.atTheCasinoInItalian() {
     type("basta")
     waitUntil("il casinò") { room == 31 }
 
-    winAtBlackjack(240)
+    // Il casinò non paga di più; con meno, dopo il matrimonio si resta quasi senza soldi.
+    winAtBlackjack(goal = 250, bet = 20)
 
     walkTo(0..159, 92..92)
     press(AgiKey.UP)
@@ -263,23 +264,25 @@ private fun LarryPlayer.intoCasino() {
     waitUntil("il casinò") { room == 31 }
 }
 
-// Punta 20 dollari finché non arriva alla somma che serve. Come una persona, salva prima di sedersi
+// Punta sempre la stessa somma finché non arriva alla somma che serve. Come una persona, salva prima di sedersi
 // e riprende da lì se resta senza soldi.
-private fun LarryPlayer.winAtBlackjack(goal: Int) {
+private fun LarryPlayer.winAtBlackjack(goal: Int, bet: Int) {
     walkTo(20..45, 138..150)
     press(AgiKey.STOP)
     type("salva")
+    var retries = 0
     while (variable(MONEY) < goal) {
         if (room == 31) {
             type("siediti")
             waitUntil("il tavolo") { room == 38 }
             wait(5)
-            answer("20")
+            answer("$bet")
             type("cambia puntata")
         }
-        if (variable(MONEY) < 20) {
+        if (variable(MONEY) < bet) {
             press(AgiKey.function(7))
             waitUntil("la partita ripresa") { room == 31 }
+            check(retries++ < MOST_RETRIES) { "Al blackjack non si vince: si riparte sempre con ${variable(MONEY)} dollari" }
             continue
         }
         playHand()
@@ -307,6 +310,7 @@ private fun LarryPlayer.playHand() {
 }
 
 private const val MONEY = 90
+private const val MOST_RETRIES = 200
 
 // Mela 3, uomo con l'impermeabile 1.
 fun LarryPlayer.outsideTheCasinoInItalian() {
@@ -371,4 +375,89 @@ fun LarryPlayer.atTheDiscoInItalian() {
     waitUntil("la proposta") { game.state.flag(97) }
     ask("dai cento dollari alla ragazza", "Cappella dei Matrimoni")
     waitUntil("la ragazza che esce") { messages.any { it.contains("In cosa ti sei cacciato") } }
+}
+
+// Matrimonio 12.
+fun LarryPlayer.atTheChapelInItalian() {
+    type("alzati")
+    walkTo(85..100, 140..150)
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada della discoteca") { room == 23 }
+    press(AgiKey.STOP)
+    byTaxi("alla cappella", 33)
+    walkTo(80..105, 115..120)
+    type("apri la porta")
+    waitUntil("la cappella") { room == 34 }
+    walkTo(76..84, 122..130)
+    type("sposa la ragazza")
+    waitUntil("la fine della cerimonia") { game.state.flag(82) }
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada della cappella") { room == 33 }
+    press(AgiKey.STOP)
+}
+
+// Pubblicità alla radio 1, vino a domicilio 5, corda tagliata 10, corda presa 3.
+fun LarryPlayer.atTheHoneymoonSuiteInItalian() {
+    walkTo(0..4, 135..150)
+    press(AgiKey.LEFT)
+    waitUntil("la strada del casinò") { room == 32 }
+    press(AgiKey.STOP)
+    intoCasino()
+    // Dopo la discoteca e il matrimonio non restano i soldi per i taxi.
+    winAtBlackjack(goal = 100, bet = 10)
+    fromCasinoToSuite()
+
+    walkTo(50..60, 117..125)
+    type("accendi la radio")
+    waitUntil("la pubblicità") { messages.any { "555-8039" in it } }
+    fromSuiteToStreet()
+
+    byTaxi("al negozio", 22)
+    walkTo(52..69, 126..150)
+    answer("555-8039", "vino", "alla suite nuziale")
+    type("usa il telefono")
+    waitUntil("la consegna") { game.state.flag(80) }
+    waitUntil("la fine della telefonata") { variable(65) == 0 }
+
+    byTaxi("al casinò", 32)
+    intoCasino()
+    fromCasinoToSuite()
+    walkTo(92..103, 117..126)
+    ask("versa il vino", "due bicchieri")
+    walkTo(54..98, 117..140)
+    type("vai a letto con fawn")
+    waitUntil("la luna di miele") { messages.any { "luna di miele" in it } }
+    ask("taglia la corda con il coltellino", "Giusto!")
+    walkTo(54..98, 117..140)
+    ask("prendi la corda", "pezzo di corda")
+    fromSuiteToStreet()
+}
+
+private fun LarryPlayer.fromCasinoToSuite() {
+    walkTo(0..159, 92..92)
+    press(AgiKey.UP)
+    waitUntil("l'atrio dell'hotel") { room == 35 }
+    walkTo(70..83, 112..119)
+    type("premi quattro")
+    waitUntil("il quarto piano") { room == 40 && variable(30) == 0 }
+    walkTo(6..15, 126..135)
+    type("bussa alla porta")
+    waitUntil("la suite") { room == 41 }
+}
+
+private fun LarryPlayer.fromSuiteToStreet() {
+    walkTo(116..125, 129..136)
+    type("apri la porta")
+    waitUntil("il corridoio") { room == 40 }
+    walkTo(73..83, 120..127)
+    type("uno")
+    waitUntil("l'atrio dell'hotel") { room == 35 && variable(30) == 0 }
+    for ((place, next) in listOf("il casinò" to 31, "la strada del casinò" to 32)) {
+        walkTo(0..159, 167..167)
+        press(AgiKey.DOWN)
+        waitUntil(place) { room == next }
+    }
+    press(AgiKey.STOP)
 }

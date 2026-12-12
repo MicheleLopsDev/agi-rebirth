@@ -24,7 +24,7 @@ I punti vengono dalle logiche: sommando tutti i comandi che aumentano il puntegg
 | 3 | Di nuovo in camera da Lefty's: 10, 11 e 1 | 22 | 74 | Fatto |
 | 4 | Casinò: tessera 1, cabaret 1, mela 3, uomo con l'impermeabile 1; vincere soldi al gioco | 6 | 80 | Fatto |
 | 5 | Discoteca: tessera 5, sguardo 1, sedersi 1, parlare 1, ballo 5, rosa 5, cioccolatini 5, anello 5, soldi 7 | 35 | 115 | Fatto |
-| 6 | Matrimonio 12; radio 1, vino a domicilio 5, corda tagliata 10, corda presa 3 | 31 | 146 | |
+| 6 | Matrimonio 12; radio 1, vino a domicilio 5, corda tagliata 10, corda presa 3 | 31 | 146 | Giocato; da provare altre frasi e rileggere i messaggi |
 | 7 | Le pillole dalla scala antincendio | 8 | 154 | |
 | 8 | Attico: pillole 5, ascensore 5, bambola 5, 5 e 8, mela 15, finale 25 | 68 | 222 | |
 
@@ -56,4 +56,6 @@ Le correzioni ai testi sono nel pacchetto locale `games/lsl1/lsl1-it-2.zip`.
 - **L'uomo delle mele** davanti al casinò arriva una volta su tre: basta entrare e uscire.
 - **La partita finisce all'alba**, alle 5 nel gioco; dopo il casinò sono circa le 22:15.
 - **In discoteca, finito il ballo, Larry deve spostarsi**: se resta davanti alla ragazza, lei non riesce a tornare al tavolo. È così nelle logiche del gioco.
+- **Dopo il matrimonio restano circa 27 dollari**: non bastano per i taxi della consegna del vino, e chi non paga il tassista perde la partita. Il test torna al blackjack prima di salire nella suite.
+- **Fawn porta via quasi tutto**: dopo la suite restano al massimo 10 dollari. Il coltellino va preso prima, altrimenti la partita finisce lì.
 - Il telefono squilla dopo il sondaggio, solo se si esce dalla strada e ci si torna.
