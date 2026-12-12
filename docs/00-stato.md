@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Lista di classi e risorse della sessione 6 (testi, messaggi, menu e parser), in quattro blocchi | [Sessione 6](13-sessione-6-testi-e-parser.md) |
 | 2026-12-12 | Sessione 5, blocco 5d: il gioco gira nella finestra del PC, Larry si muove con frecce e tastierino; attesa di un tasto con `suspend`; 166 test. Provato dal maintainer sul PC. **Sessione 5 conclusa** | [Sessione 5](12-sessione-5-view.md#blocco-5d-fatto-e-provato-dal-maintainer) |
 | 2026-12-12 | Sessione 5, blocco 5c: animazione, movimento, orologio, tasti e ciclo completo, `--tasti` in `--run`; il titolo si anima e Larry cammina dalla strada al vicolo; 163 test | [Sessione 5](12-sessione-5-view.md#blocco-5c-fatto) |
 | 2026-12-12 | Sessione 5, blocco 5b: oggetti animati, schermo con le priorità, comandi sugli oggetti, `--run` salva lo schermo e accetta `--stanza`; Larry si vede davanti a Lefty's; 138 test | [Sessione 5](12-sessione-5-view.md#blocco-5b-fatto) |
@@ -54,7 +55,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Sessione 6**: testi, messaggi e parser (fase 5 dell'[Architettura](06-architettura.md#6-piano-a-fasi)), con la lista delle classi da approvare prima del codice.
+2. **Il maintainer sceglie** le classi della sessione 6, l'aspetto dei messaggi e come trattare i suoni muti ([Sessione 6](13-sessione-6-testi-e-parser.md#8-da-scegliere)); poi il blocco 6a.
 
 ## Decisioni aperte
 

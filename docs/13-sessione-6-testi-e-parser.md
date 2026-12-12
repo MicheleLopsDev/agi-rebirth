@@ -1,0 +1,112 @@
+# Sessione 6: testi, messaggi, menu e parser
+
+*Scritto il 12 dicembre 2026.* Sesta sessione di sviluppo, fase 5 dell'[Architettura](06-architettura.md#6-piano-a-fasi). L'interprete impara a **parlare con chi gioca**: finestre dei messaggi, riga dei comandi, parser, domande, menu e inventario. Alla fine si supera il quiz sull'età e **si gioca sul PC, in inglese**.
+
+Come sempre: qui sotto la lista di classi e risorse. Il maintainer indica i numeri delle classi che vuole scrivere, oppure dice "fai tutto tu". Il codice arriva dopo la scelta.
+
+## 1. Cosa usa Larry
+
+Conteggi dalle 46 logiche, lette con `--logic`:
+
+| Cosa | Comandi | Quante volte |
+| --- | --- | --- |
+| Frasi del giocatore | `said` | 2.274 |
+| Messaggi in finestra | `print`, `print.v`, `print.at` | 1.463 |
+| Testo sulla griglia | `display`, `display.v`, `clear.lines`, `clear.text.rect`, `set.text.attribute`, `text.screen`, `graphics` | 140 |
+| Riga dei comandi | `accept.input`, `prevent.input`, `cancel.line`, `echo.line`, `set.cursor.char` | 94 |
+| Domande | `get.string`, `get.num` | 31 |
+| Menu | `set.menu`, `set.menu.item`, `submit.menu`, `menu.input`, `disable.item` | 37 |
+| Inventario | `status`, `show.obj`, `show.obj.v` | 24 |
+| Riga di stato | `status.line.on`, `status.line.off` | 13 |
+| Altro | `quit`, `restart.game`, `parse`, `shake.screen`, `pause`, `version` | 16 |
+
+Salvataggi (`save.game`, `restore.game`) e suoni (`sound`, 70 volte) restano alle loro fasi.
+
+## 2. Come funziona
+
+- **Lo schermo** è di 40 colonne per 25 righe. La riga 0 è lo stato (punti e suono), le righe da 1 a 21 la stanza, la 23 il comando che si sta scrivendo (lo decide `configure.screen(1, 23, 0)`).
+- **Una finestra di messaggio** è un riquadro bianco con il bordo rosso e il testo nero, al centro della stanza. Il testo va a capo da solo a 30 caratteri, o alla larghezza chiesta da `print.at`. Il gioco si ferma finché non si preme Invio o Esc; con il flag 15 la finestra resta aperta e il gioco continua, con `v21` si chiude da sola dopo un po'.
+- **I codici nei testi**: `%v12` è il valore di una variabile (`%v12|2` con due cifre), `%m5` un altro messaggio, `%s1` una stringa, `%w2` la seconda parola scritta dal giocatore, `%g3` un messaggio della logica 0, `%o4` il nome di un oggetto. Un messaggio richiamato può avere altri codici dentro.
+- **Il parser** pulisce la frase (minuscolo, niente punteggiatura), la divide nelle parole del vocabolario, scarta quelle del gruppo 0 e accende il flag 2. Il vocabolario contiene anche voci di più parole, come "look in": vince la più lunga. Se una parola non esiste, la sua posizione va in `v9` e il gioco risponde che non la capisce.
+- **`said`** confronta i gruppi uno per uno: 1 vale per qualsiasi parola, 9999 per tutto il resto della frase. La prima `said` che torna accende il flag 4, e da lì le altre non rispondono più.
+- **Il gioco non si ferma mentre si scrive** sulla riga dei comandi, come nell'originale. Si ferma solo con finestre, domande, menu e inventario: per questo nella sessione 5 `cycle()` è diventata `suspend`.
+
+I dettagli esatti (misure della finestra, a capo, ordine delle operazioni nel parser) si prendono da ScummVM (`text.cpp`, `words.cpp`, `menu.cpp`, `inv.cpp`), letti prima di scrivere il codice.
+
+## 3. Classi
+
+| # | Classe | Modulo | Cosa fa | Difficoltà |
+| --- | --- | --- | --- | --- |
+| 1 | `MessageText` | `:engine-agi`, `text` | Sostituisce i codici `%v`, `%m`, `%s`, `%w`, `%g`, `%o` | Media |
+| 2 | `wrapText` | `:engine-agi`, `text` | Manda a capo un testo a una certa larghezza: spazi, a capo già scritti, parole troppo lunghe | Facile |
+| 3 | `TextScreen` (aggiornata) | `:engine-agi`, `screen` | Celle scritte e celle vuote: dove è vuota si vede la stanza. Cancella righe e rettangoli; modo testo a schermo pieno | Media |
+| 4 | `MessageWindow` | `:engine-agi`, `screen` | Calcola posto e misure della finestra, disegna riquadro e testo, rimette com'era lo schermo quando si chiude | Media |
+| 5 | `TextCommands` | `:engine-agi`, `logic` | I comandi di testo della tabella sopra, con l'attesa di Invio, il flag 15 e `v21` | Media (tanti, ma brevi) |
+| 6 | `InputLine` | `:engine-agi`, `logic` | La riga dei comandi: scrivere, cancellare, ripetere l'ultimo comando; anche `get.string` e `get.num` | Media |
+| 7 | `Parser` | `:engine-agi`, `text` | Dalla frase ai gruppi di parole, con le voci di più parole e quelle sconosciute | Media |
+| 8 | `SaidTest` | `:engine-agi`, `logic` | Il confronto di `said` con i valori 1 e 9999, i flag 2 e 4 | Facile |
+| 9 | `StatusLine` | `:engine-agi`, `screen` | Punti, punteggio massimo e suono sulla riga 0 | Facile |
+| 10 | `GameMenu` | `:engine-agi`, `logic` | Le voci di `set.menu`, quelle spente, la scelta con le frecce; la voce scelta accende il suo controller | Media |
+| 11 | `InventoryScreen` | `:engine-agi`, `logic` | L'elenco delle cose che si hanno e l'immagine di un oggetto con la sua descrizione (`show.obj`) | Media |
+| 12 | `Interpreter` (aggiornato) | `:engine-agi`, `logic` | Collega tutto; `restart.game`, `pause` e la conferma di `quit` | Media |
+| 13 | `RunningGame` (aggiornata) | `:shared-ui` | Mostra lo schermo completo con i testi e manda i caratteri alla riga dei comandi | Facile |
+| 14 | `--run` (aggiornato) | `:tools-extractor` | `--scrivi <ciclo:frase;…>` per provare il parser senza finestra; i messaggi con i codici già sostituiti | Facile |
+
+## 4. Scelte
+
+### Che aspetto hanno i messaggi
+
+| Opzione | Pro | Contro |
+| --- | --- | --- |
+| **A. Come nell'originale**: dentro lo schermo 320x200, con il carattere 8x8 | È il gioco del 1987; le righe di testo e le tabelle (la slot machine) tornano; uguale su PC e telefono | Sul telefono il testo è piccolo |
+| B. Finestre dell'app, con un carattere moderno | Più leggibile sul telefono | Le tabelle e i testi messi in un punto preciso si rompono; due modi di disegnare da mantenere |
+
+**Consigliata: A.** Il testo più grande per il telefono si valuta alla fase 8, quando si prova davvero.
+
+### I suoni che il gioco aspetta
+
+`sound` accende un flag quando la musica finisce, e alcune scene vanno avanti solo allora. Il suono arriva alla fase 6.
+
+| Opzione | Pro | Contro |
+| --- | --- | --- |
+| **A. Un suono muto finisce subito** | Le scene non si bloccano e si può giocare tutto | Le scene legate alla musica corrono più del dovuto |
+| B. Si aspetta la durata vera, letta dalla risorsa | I tempi sono già giusti | Va letto adesso il formato dei suoni, che è lavoro della fase 6 |
+
+**Consigliata: A**, da sostituire alla fase 6.
+
+## 5. Risorse
+
+Nessuna nuova: il carattere 8x8 e il vocabolario si leggono già. Le schermate dei test vanno in `build/`.
+
+## 6. Test
+
+| Test | Modulo | File del gioco? |
+| --- | --- | --- |
+| Ogni codice `%` si sostituisce, anche dentro un altro messaggio; due messaggi che si richiamano non bloccano il gioco | `:engine-agi` | No |
+| L'a capo rispetta larghezza, righe vuote e parole lunghe | `:engine-agi` | No |
+| La finestra sta al centro e, chiusa, lo schermo torna com'era | `:engine-agi` | No |
+| `print` ferma il ciclo fino a Invio; con il flag 15 no | `:engine-agi` | No |
+| Il parser: articoli scartati, voci di più parole, parola sconosciuta in `v9` | `:engine-agi` | No |
+| `said` con 1 e 9999; la seconda `said` dopo una riuscita non risponde | `:engine-agi` | No |
+| Una voce di menu spenta non si può scegliere | `:engine-agi` | No |
+| Larry: tutti i 1.883 messaggi si preparano senza codici rimasti | `:tools-extractor` | Sì |
+| Larry: si risponde al quiz e si arriva nella stanza 11 | `:tools-extractor` | Sì |
+| Larry: davanti a Lefty's la frase "look" mostra un messaggio | `:tools-extractor` | Sì |
+| Schermate: messaggio, menu, inventario | `:desktop` | Sì |
+
+## 7. Blocchi
+
+| Blocco | Obiettivo | Punto di controllo |
+| --- | --- | --- |
+| 6a | Classi 1-5: testi e finestre dei messaggi | Nella finestra del PC si leggono i messaggi; Invio li chiude |
+| 6b | Classi 6-8 e 14: riga dei comandi, domande, parser | Superi il quiz sull'età, arrivi sulla strada e scrivi "look" |
+| 6c | Classi 9-12: stato, menu, inventario, pausa, ricominciare | Apri i menu con Esc e guardi le tasche di Larry |
+| 6d | Prova giocando: i primi luoghi del gioco, con le correzioni che servono | Entri da Lefty's e giochi un pezzo in inglese |
+
+La classe 13 cresce un po' in ogni blocco. Alla fine di ognuno mi fermo, mando un resoconto breve e aspetto il via.
+
+## 8. Da scegliere
+
+1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **2 `wrapText`** (una funzione e pochi test) o la **8 `SaidTest`** (un confronto tra due liste).
+2. L'aspetto dei messaggi: A o B.
+3. I suoni muti: A o B.
