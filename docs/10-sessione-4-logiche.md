@@ -98,3 +98,13 @@ Scelte del maintainer: **fai tutto tu**, comandi non ancora supportati **saltati
 - Test: 6 per il disassembler, 2 per stato e tabella, 1 su Larry. In tutto **98 test**.
 
 Prova sulla copia del maintainer: `--logic games/lsl1/gioco tutte games/lsl1/logic` scrive le 46 logiche senza byte sconosciuti, quindi la tabella torna. La logica 0 crea i menu ("Sierra", "File", "Action"…), controlla i comandi di sistema (`said("restore", "game")`…) e porta alle stanze con `new.room`. I file restano fuori da git perché contengono il testo del gioco.
+
+### Blocco 4b (fatto)
+
+Il maintainer ha chiesto di andare avanti il più possibile senza fermarsi a ogni blocco, per arrivare alla traduzione.
+
+- `CodeReader`: legge il codice byte per byte e ricorda la posizione.
+- `ConditionEvaluator`: i test numerici, i flag, `has`, `obj.in.room`, `controller`, `have.key`, `compare.strings` (senza maiuscole, spazi e punteggiatura, come l'originale). `said` per ora è sempre falso; i test sugli oggetti animati passano a una funzione che per ora risponde "no". Si leggono sempre tutti i test, così il lettore arriva alla fine della condizione.
+- `Commands`: conti a 8 bit (`increment` e `decrement` si fermano a 255 e a 0, come nell'originale), indirizzi indiretti, `random`, flag, `set.string`, inventario. I comandi che caricano o scaricano risorse non fanno nulla: è tutto in memoria. Dividere per zero lascia la variabile com'è.
+- `LogicInterpreter`: esegue una logica, `if`, salti, `return`, `call` e `call.v` con la loro profondità (al massimo 64), e si ferma a `new.room` e `quit` anche dentro una logica chiamata. I comandi non ancora supportati si saltano e si contano in `skipped`.
+- Test: 10 con logiche scritte a mano. In tutto **108 test**.

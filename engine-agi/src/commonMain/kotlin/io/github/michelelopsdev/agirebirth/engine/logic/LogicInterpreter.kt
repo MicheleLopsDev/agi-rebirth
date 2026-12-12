@@ -1,0 +1,73 @@
+package io.github.michelelopsdev.agirebirth.engine.logic
+
+// Come finisce l'esecuzione di una logica.
+sealed interface RunResult {
+    data object Finished : RunResult
+
+    data class NewRoom(val room: Int) : RunResult
+
+    data object Quit : RunResult
+}
+
+// Esegue una logica e quelle che chiama. Si ferma alla fine, a return, a new.room o a quit:
+// new.room e quit fermano anche tutte le logiche che stavano aspettando.
+class LogicInterpreter(
+    private val state: GameState,
+    private val loadLogic: (Int) -> LogicCode,
+    private val commands: Commands = Commands(state),
+    private val conditions: ConditionEvaluator = ConditionEvaluator(state),
+) {
+    // I comandi saltati perché non ancora supportati, con quante volte.
+    val skipped = mutableMapOf<String, Int>()
+
+    fun run(number: Int, depth: Int = 0): RunResult {
+        if (depth > MAX_DEPTH) throw LogicException("Troppe logiche una dentro l'altra (logica $number)")
+        val reader = CodeReader(loadLogic(number))
+        while (!reader.atEnd) {
+            val start = reader.position
+            when (val opcode = reader.nextByte()) {
+                0xFF -> {
+                    val condition = conditions.evaluate(reader)
+                    val skip = reader.nextWord()
+                    if (!condition) reader.position += skip
+                }
+                0xFE -> {
+                    val offset = reader.nextSignedWord()
+                    reader.position += offset
+                }
+                else -> {
+                    val command = CommandTable.command(opcode)
+                        ?: throw LogicException("Nella logica $number, posizione $start: comando sconosciuto 0x${opcode.toString(16).uppercase()}")
+                    val arguments = reader.nextBytes(command.arguments.length)
+                    val result = flow(command.name, arguments, reader.logic, depth)
+                    if (result != null) return result
+                }
+            }
+        }
+        return RunResult.Finished
+    }
+
+    // I comandi che cambiano il percorso dell'esecuzione. null vuol dire "si continua".
+    private fun flow(name: String, arguments: IntArray, logic: LogicCode, depth: Int): RunResult? {
+        when (name) {
+            "return" -> return RunResult.Finished
+            "new.room" -> return RunResult.NewRoom(arguments[0])
+            "new.room.v" -> return RunResult.NewRoom(state.variable(arguments[0]))
+            "quit" -> return RunResult.Quit
+            "call", "call.v" -> {
+                val number = if (name == "call") arguments[0] else state.variable(arguments[0])
+                val result = run(number, depth + 1)
+                return if (result == RunResult.Finished) null else result
+            }
+        }
+        if (!commands.execute(name, arguments, logic)) {
+            skipped[name] = (skipped[name] ?: 0) + 1
+        }
+        return null
+    }
+
+    private companion object {
+        // L'originale non ha un limite, ma una logica che chiama sé stessa per sempre è un errore.
+        const val MAX_DEPTH = 64
+    }
+}

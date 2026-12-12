@@ -19,6 +19,13 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
 
     fun flag(number: Int): Boolean = flags[number]
 
+    // Un oggetto che il gioco non ha è come se non fosse in nessuna stanza.
+    fun inventoryRoom(item: Int): Int = inventoryRooms.getOrElse(item) { 0 }
+
+    fun setInventoryRoom(item: Int, room: Int) {
+        if (item in inventoryRooms.indices) inventoryRooms[item] = room and 0xFF
+    }
+
     fun setFlag(number: Int, value: Boolean) {
         flags[number] = value
     }
