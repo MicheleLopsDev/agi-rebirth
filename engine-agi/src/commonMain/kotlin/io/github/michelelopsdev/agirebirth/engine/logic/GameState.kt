@@ -48,12 +48,16 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val CYCLE_DELAY = 10
         const val EGO_VIEW = 16
         const val KEY_PRESSED = 19
+        const val COMPUTER = 20
+        const val MAX_INPUT = 24
+        const val MONITOR = 26
 
         // I flag con un significato fisso.
         const val PLAYER_COMMAND_FLAG = 2
         const val SAID_ACCEPTED_FLAG = 4
         const val NEW_ROOM_FLAG = 5
         const val RESTART_FLAG = 6
+        const val SOUND_ON_FLAG = 9
         const val RESTORE_FLAG = 12
     }
 }

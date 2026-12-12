@@ -27,4 +27,12 @@ class LarryLogicTest {
         }
         assertTrue(roomChanges > 0)
     }
+
+    @Test
+    fun `la logica 0 porta il gioco nella prima stanza`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryLogicTest saltato: manca agi.game.dir")
+        val (lines, interpreter) = runInConsole(readGameFolder(File(path)), 20)
+        assertEquals(1, interpreter.state.variable(0))
+        assertTrue(lines.any { it.endsWith("immagine 1") })
+    }
 }

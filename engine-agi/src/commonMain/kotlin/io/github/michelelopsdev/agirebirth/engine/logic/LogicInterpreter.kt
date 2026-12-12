@@ -16,6 +16,7 @@ class LogicInterpreter(
     private val loadLogic: (Int) -> LogicCode,
     private val commands: Commands = Commands(state),
     private val conditions: ConditionEvaluator = ConditionEvaluator(state),
+    private val host: GameHost = object : GameHost {},
 ) {
     // I comandi saltati perché non ancora supportati, con quante volte.
     val skipped = mutableMapOf<String, Int>()
@@ -60,7 +61,7 @@ class LogicInterpreter(
                 return if (result == RunResult.Finished) null else result
             }
         }
-        if (!commands.execute(name, arguments, logic)) {
+        if (!commands.execute(name, arguments, logic) && !host.command(name, arguments, logic, state)) {
             skipped[name] = (skipped[name] ?: 0) + 1
         }
         return null

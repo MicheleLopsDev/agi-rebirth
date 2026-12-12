@@ -108,3 +108,26 @@ Il maintainer ha chiesto di andare avanti il più possibile senza fermarsi a ogn
 - `Commands`: conti a 8 bit (`increment` e `decrement` si fermano a 255 e a 0, come nell'originale), indirizzi indiretti, `random`, flag, `set.string`, inventario. I comandi che caricano o scaricano risorse non fanno nulla: è tutto in memoria. Dividere per zero lascia la variabile com'è.
 - `LogicInterpreter`: esegue una logica, `if`, salti, `return`, `call` e `call.v` con la loro profondità (al massimo 64), e si ferma a `new.room` e `quit` anche dentro una logica chiamata. I comandi non ancora supportati si saltano e si contano in `skipped`.
 - Test: 10 con logiche scritte a mano. In tutto **108 test**.
+
+### Blocco 4c (fatto)
+
+- `GameHost`: riceve i comandi che `Commands` non conosce (disegnare, scrivere, suonare) e il cambio di stanza. Quelli che nessuno fa si saltano e si contano.
+- `Interpreter`: all'avvio i valori dell'originale (PC, scheda EGA, suono acceso, 41 caratteri per i comandi, flag 5 acceso). A ogni ciclo esegue la logica 0; al cambio di stanza la stanza di prima va in `v1`, la nuova in `v0`, si azzerano i bordi e la parola sconosciuta e si accende il flag 5. Dopo un ciclo normale si spengono i flag 2, 4 e 5 e si azzerano il tasto e la parola sconosciuta.
+- `--run <cartella> <cicli>` (`ConsoleRun.kt`): racconta cambi di stanza, immagini disegnate e messaggi, poi elenca i comandi saltati.
+- Test: 2 per il ciclo, 1 su Larry. In tutto **111 test**.
+
+Prova sulla copia del maintainer, `--run games/lsl1/gioco 200`:
+
+```
+Ciclo 1: stanza 0 -> 1
+Ciclo 2: immagine 1
+Dopo 200 cicli: stanza 1
+Comandi saltati perché non ancora supportati:
+  get.posn: 399
+  stop.cycling: 200
+  ...
+```
+
+La logica 0 crea i menu e porta il gioco nella stanza 1, il titolo. Lì il gioco aspetta la fine delle animazioni e un tasto, che arrivano con le fasi 4 e 5. L'elenco dei comandi saltati è già la lista di lavoro della fase 4: `get.posn`, `stop.cycling`, `current.view`, `animate.obj`, `set.view`…
+
+**Sessione 4 conclusa.**

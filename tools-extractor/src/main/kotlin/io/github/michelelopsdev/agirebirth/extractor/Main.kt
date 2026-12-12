@@ -31,6 +31,7 @@ fun main(arguments: Array<String>) {
         command == "--words" && folder != null -> printWords(folder)
         command == "--logic" && folder != null && arguments.size in 3..4 ->
             saveLogic(folder, arguments[2], arguments.getOrNull(3)?.let { File(it) })
+        command == "--run" && folder != null && arguments.size == 3 -> runGame(folder, arguments[2])
         command == "--picture" && folder != null && arguments.size == 4 -> savePicture(folder, arguments[2], File(arguments[3]))
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
         command == "--import-csv" && arguments.size == 5 ->
@@ -42,6 +43,7 @@ fun main(arguments: Array<String>) {
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
             println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
+            println("  --run <cartella> <cicli>   fa girare il gioco senza grafica e racconta cosa succede")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
@@ -165,4 +167,19 @@ private fun saveLogic(folder: File, which: String, output: File?) {
         exitProcess(2)
     }
     if (output == null) print(text(number)) else output.writeText(text(number))
+}
+
+private fun runGame(folder: File, cycles: String) {
+    val count = cycles.toIntOrNull()
+    if (count == null || count <= 0) {
+        println("Il numero di cicli deve essere un numero positivo, non $cycles")
+        exitProcess(2)
+    }
+    val (lines, interpreter) = runInConsole(readGameFolder(folder), count)
+    lines.forEach(::println)
+    println("Dopo ${interpreter.cycles} cicli: stanza ${interpreter.state.variable(0)}" + if (interpreter.quit) ", gioco finito" else "")
+    if (interpreter.skipped.isNotEmpty()) {
+        println("Comandi saltati perché non ancora supportati:")
+        interpreter.skipped.entries.sortedByDescending { it.value }.forEach { println("  ${it.key}: ${it.value}") }
+    }
 }
