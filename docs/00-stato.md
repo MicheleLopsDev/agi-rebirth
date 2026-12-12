@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Lista di classi e risorse della sessione 7 (suono), in due blocchi | [Sessione 7](14-sessione-7-suono.md) |
 | 2026-12-12 | Sessione 6, blocco 6d: partita giocata da un test, dalla strada di Lefty's alle scale del retro (20 punti); le 28 stanze dalla 11 alla 45 girano senza errori; lo schermo trema; 221 test. Manca la prova del maintainer | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6d-fatto) |
 | 2026-12-12 | Sessione 6, blocco 6c: riga dei punti, menu, inventario, oggetti da vicino, pausa, ricominciare e conferma di uscita; 216 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6c-fatto) |
 | 2026-12-12 | Sessione 6, blocco 6b: riga dei comandi, domande, parser e `said`, `--scrivi` in `--run`; si supera il quiz sull'età e il gioco risponde ai comandi; 201 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6b-fatto) |
@@ -61,7 +62,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
 2. **Il maintainer prova il gioco sul PC** (`:desktop:run`): se va bene la sessione 6 e la fase 5 sono concluse.
-3. **Sessione 7, fase 6: il suono.** Prima la lista di classi e risorse ([Architettura](06-architettura.md#6-piano-a-fasi)).
+3. **Il maintainer sceglie** classi e opzioni della sessione 7, il suono ([Sessione 7](14-sessione-7-suono.md#8-da-scegliere)); poi il blocco 7a.
 
 ## Decisioni aperte
 
