@@ -172,7 +172,7 @@ Controllo a occhio: il titolo si anima (passano la nuotatrice e Larry, poi i nom
 
 **Da risolvere nel 5d**: alcune logiche aspettano un tasto girando su `have.key` (la schermata di aiuto di F1, la calcolatrice). Nell'interprete di adesso quel giro non finisce mai e la finestra resterebbe bloccata: `have.key` deve poter aspettare il tasto senza fermare la finestra.
 
-### Blocco 5d (fatto, da provare dal maintainer)
+### Blocco 5d (fatto e provato dal maintainer)
 
 **Come si aspetta un tasto.** Alcune logiche girano a vuoto finché non arriva un tasto, e più avanti anche i messaggi e le domande fermeranno una logica a metà.
 
