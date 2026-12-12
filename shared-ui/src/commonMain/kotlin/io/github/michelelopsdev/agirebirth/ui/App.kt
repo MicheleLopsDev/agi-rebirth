@@ -1,14 +1,20 @@
 package io.github.michelelopsdev.agirebirth.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.github.michelelopsdev.agirebirth.content.AgiGame
 import io.github.michelelopsdev.agirebirth.content.GameInstaller
 import io.github.michelelopsdev.agirebirth.content.SaveStore
+import io.github.michelelopsdev.agirebirth.content.SupportedGame
 import io.github.michelelopsdev.agirebirth.content.TranslationStore
+import io.github.michelelopsdev.agirebirth.content.VerificationResult
+import io.github.michelelopsdev.agirebirth.content.loadAgiGames
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
@@ -30,30 +36,63 @@ fun App(
     // Si gioca con le dita, su uno schermo orizzontale.
     touch: Boolean = false,
 ) {
-    val installer = remember { GameInstaller(dataFolder, loadSupportedGames()) }
-    var state by remember {
-        val installed = installer.installedGames().firstOrNull()
-        mutableStateOf(if (installed != null) ImportState.Installed(installed.title) else ImportState.NoGame)
+    val supportedGames = remember { loadSupportedGames() }
+    val installer = remember { GameInstaller(dataFolder, supportedGames) }
+    val games = remember { loadAgiGames() }
+    var playing: SupportedGame? by remember { mutableStateOf(null) }
+    var showLibrary by remember { mutableStateOf(true) }
+    var message: String? by remember { mutableStateOf(null) }
+
+    fun play(game: SupportedGame) {
+        playing = game
+        showLibrary = false
+        message = null
     }
-    val installed = installer.installedGames().firstOrNull()
-    if (state is ImportState.Installed && installed != null) {
-        InstalledGame(
-            files = remember(installed) { installer.installedFiles(installed) },
-            soundOutput = soundOutput,
-            translations = remember(installed) { TranslationStore(dataFolder, installed) },
-            pickTranslation = pickTranslation,
-            saveSlots = remember(installed) { SaveStore(dataFolder, installed) },
-            touch = touch,
-            settingsPath = "$dataFolder/settings.properties",
-        )
-        return
+
+    fun supported(game: AgiGame) = supportedGames.firstOrNull { it.id == game.id }
+
+    fun statusOf(game: AgiGame): GameStatus {
+        val supported = supported(game) ?: return GameStatus.UNSUPPORTED
+        return when {
+            supported == playing -> GameStatus.PLAYING
+            installer.isInstalled(supported) -> GameStatus.INSTALLED
+            else -> GameStatus.TO_INSTALL
+        }
     }
-    ImportScreen(
-        state = state,
-        onPickFolder = pickGameFolder?.let { pick ->
-            { pick { files -> state = importStateFor(installer.install(files)) } }
-        },
-    )
+
+    fun choose(game: AgiGame) {
+        val supported = supported(game)
+        when {
+            supported == null -> message = "${game.title}: gioco ancora non supportato."
+            installer.isInstalled(supported) -> play(supported)
+            else -> pickGameFolder?.invoke { files ->
+                val result = installer.install(files)
+                message = importProblem(result)
+                // Se la cartella è di un altro gioco supportato, si apre quello.
+                if (result is VerificationResult.Recognized) play(result.game)
+            }
+        }
+    }
+
+    Box {
+        // La partita resta viva sotto l'elenco, in pausa: tornando si riprende dallo stesso punto.
+        playing?.let { game ->
+            key(game.id) {
+                InstalledGame(
+                    files = remember { installer.installedFiles(game) },
+                    soundOutput = soundOutput,
+                    translations = remember { TranslationStore(dataFolder, game) },
+                    pickTranslation = pickTranslation,
+                    saveSlots = remember { SaveStore(dataFolder, game) },
+                    touch = touch,
+                    settingsPath = "$dataFolder/settings.properties",
+                    covered = showLibrary,
+                    onShowLibrary = { showLibrary = true },
+                )
+            }
+        }
+        if (showLibrary) LibraryScreen(games, ::statusOf, message, ::choose)
+    }
 }
 
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
@@ -66,6 +105,8 @@ private fun InstalledGame(
     saveSlots: SaveSlots,
     touch: Boolean,
     settingsPath: String,
+    covered: Boolean,
+    onShowLibrary: () -> Unit,
 ) {
     val font = remember { loadGameFont() }
     fun newGame(room: Int? = null, resumeFrom: SavedGame? = null) =
@@ -106,12 +147,14 @@ private fun InstalledGame(
 
     val running = game
     if (running != null && touch) {
-        PhoneScreen(running, settingsPath, onStart = ::start)
+        PhoneScreen(running, settingsPath, onStart = ::start, covered = covered, onShowLibrary = onShowLibrary)
     } else if (running != null) {
         GameWindow(
             running,
             onStart = ::start,
             onShowPictures = { game = null },
+            covered = covered,
+            onShowLibrary = onShowLibrary,
             languages = LanguageMenu(
                 current = language,
                 installed = translations.installed,

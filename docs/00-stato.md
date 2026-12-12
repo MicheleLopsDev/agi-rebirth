@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | L'app si apre sull'elenco dei 14 giochi AGI; si gioca solo Larry, gli altri dicono "gioco ancora non supportato" | [L'elenco dei giochi](18-elenco-dei-giochi.md) |
 | 2026-12-12 | Blocco 9a: sul telefono si sceglie la cartella del gioco e Larry cammina con la croce; i controlli si spostano e si fanno trasparenti; provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9a-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | Analisi della fase Android: come si gioca sul telefono: solo in orizzontale, con una schermata di aiuto | [Sessione 9](17-sessione-9-telefono.md) |
 | 2026-12-12 | **Partita completa finita: 222 punti su 222 in italiano**, dal bar al finale; pacchetto locale versione 3 | [Partita completa](16-partita-completa.md) |

@@ -21,6 +21,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 15. [Sessione 8: l'italiano e i salvataggi](15-sessione-8-italiano-e-salvataggi.md): testi e comandi tradotti dentro l'interprete, salvataggi, quiz, pacchetti di traduzione.
 16. [La partita completa](16-partita-completa.md): i 222 punti divisi in otto pezzi, giocati uno alla volta dal test in italiano.
 17. [Sessione 9: si gioca sul telefono](17-sessione-9-telefono.md): come si tiene il telefono, come si cammina, come si scrivono i comandi, la schermata di aiuto, classi e blocchi.
+18. [L'elenco dei giochi](18-elenco-dei-giochi.md): tutte le avventure AGI, quali si giocano e come se ne aggiunge una.
 
 ## Flusso di lavoro
 

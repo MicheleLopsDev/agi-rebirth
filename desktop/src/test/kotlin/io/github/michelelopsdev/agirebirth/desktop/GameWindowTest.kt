@@ -308,6 +308,8 @@ class GameWindowTest {
             mainClock.autoAdvance = false
             setContent { App(dataFolder.path, pickGameFolder = null, pickTranslation = { onPicked -> onPicked(picked) }) }
             mainClock.advanceTimeBy(1_000)
+            onNodeWithText("1987 · Gioca").performClick()
+            mainClock.advanceTimeBy(1_000)
             play()
         }
         fun DesktopComposeUiTest.click(text: String) {

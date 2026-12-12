@@ -1,0 +1,18 @@
+{
+  "games": [
+    {"id": "kq1", "title": "King's Quest: Quest for the Crown", "year": 1984},
+    {"id": "kq2", "title": "King's Quest II: Romancing the Throne", "year": 1985},
+    {"id": "bc", "title": "The Black Cauldron", "year": 1986},
+    {"id": "ddp", "title": "Donald Duck's Playground", "year": 1986},
+    {"id": "kq3", "title": "King's Quest III: To Heir Is Human", "year": 1986},
+    {"id": "sq1", "title": "Space Quest: The Sarien Encounter", "year": 1986},
+    {"id": "lsl1", "title": "Leisure Suit Larry in the Land of the Lounge Lizards", "year": 1987},
+    {"id": "mumg", "title": "Mixed-Up Mother Goose", "year": 1987},
+    {"id": "pq1", "title": "Police Quest: In Pursuit of the Death Angel", "year": 1987},
+    {"id": "sq2", "title": "Space Quest II: Vohaul's Revenge", "year": 1987},
+    {"id": "goldrush", "title": "Gold Rush!", "year": 1988},
+    {"id": "kq4", "title": "King's Quest IV: The Perils of Rosella", "year": 1988},
+    {"id": "mh1", "title": "Manhunter: New York", "year": 1988},
+    {"id": "mh2", "title": "Manhunter 2: San Francisco", "year": 1989}
+  ]
+}

@@ -25,12 +25,25 @@ import androidx.compose.ui.unit.dp
 // Il gioco che gira: in alto i comandi per le prove, sotto lo schermo. Le frecce e il tastierino
 // muovono Larry; la stessa freccia premuta di nuovo lo ferma, come nell'originale.
 @Composable
-fun GameWindow(game: RunningGame, onStart: (room: Int?) -> Unit, onShowPictures: () -> Unit, languages: LanguageMenu? = null) {
+fun GameWindow(
+    game: RunningGame,
+    onStart: (room: Int?) -> Unit,
+    onShowPictures: () -> Unit,
+    languages: LanguageMenu? = null,
+    // L'elenco dei giochi copre la finestra: il gioco aspetta.
+    covered: Boolean = false,
+    onShowLibrary: (() -> Unit)? = null,
+) {
     var showLanguages by remember { mutableStateOf(false) }
     LaunchedEffect(game) { game.run() }
+    LaunchedEffect(game, covered) {
+        game.paused = covered
+        if (covered) game.silence()
+    }
 
     Column(Modifier.fillMaxSize().background(Color.Black).keyboardFor(game)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (onShowLibrary != null) TopCommand("Giochi", onShowLibrary)
             TopCommand("Dal titolo") { onStart(null) }
             TopCommand("Dalla strada") { onStart(STREET) }
             TopCommand("Stanze", onShowPictures)

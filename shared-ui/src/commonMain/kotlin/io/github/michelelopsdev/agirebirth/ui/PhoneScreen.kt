@@ -25,16 +25,31 @@ import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 
 // Il gioco sul telefono, in orizzontale, con i controlli sopra. Le scelte sui controlli stanno in settingsPath.
 @Composable
-fun PhoneScreen(game: RunningGame, settingsPath: String, onStart: (room: Int?) -> Unit) {
+fun PhoneScreen(
+    game: RunningGame,
+    settingsPath: String,
+    onStart: (room: Int?) -> Unit,
+    // L'elenco dei giochi copre lo schermo: il gioco aspetta.
+    covered: Boolean = false,
+    onShowLibrary: () -> Unit = {},
+) {
     var settings by remember { mutableStateOf(TouchSettings.load(settingsPath)) }
     var controlsOpen by remember { mutableStateOf(false) }
     LaunchedEffect(game) { game.run() }
     // Mentre si sistemano i controlli Larry non deve correre pericoli.
-    LaunchedEffect(game, controlsOpen) { game.paused = controlsOpen }
+    LaunchedEffect(game, controlsOpen, covered) {
+        game.paused = controlsOpen || covered
+        if (covered) game.silence()
+    }
 
     fun start(room: Int?) {
         controlsOpen = false
         onStart(room)
+    }
+
+    fun showLibrary() {
+        controlsOpen = false
+        onShowLibrary()
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black).keyboardFor(game).safeDrawingPadding()) {
@@ -45,7 +60,7 @@ fun PhoneScreen(game: RunningGame, settingsPath: String, onStart: (room: Int?) -
                 .fillMaxSize()
                 .semantics { contentDescription = "Schermo di gioco" }
                 // Un tocco chiude i messaggi. Mentre il gioco fa una domanda manderebbe una risposta vuota.
-                .pointerInput(game) { detectTapGestures { if (!game.asking && !game.paused) game.press(AgiKey.ENTER) } },
+                .pointerInput(game) { detectTapGestures { if (!game.asking) game.press(AgiKey.ENTER) } },
         )
         game.ended?.let {
             BasicText(it, style = TextStyle(color = Color.White), modifier = Modifier.align(Alignment.TopCenter).background(Color.Black).padding(8.dp))
@@ -59,8 +74,8 @@ fun PhoneScreen(game: RunningGame, settingsPath: String, onStart: (room: Int?) -
             open = controlsOpen,
             onOpen = { controlsOpen = it },
             onPress = game::press,
-            // Per le prove, finché non si possono scrivere le risposte al quiz.
-            moreCommands = listOf("Dal titolo" to { start(null) }, "Dalla strada" to { start(STREET) }),
+            // Gli ultimi due sono per le prove, finché non si possono scrivere le risposte al quiz.
+            moreCommands = listOf("Giochi" to ::showLibrary, "Dal titolo" to { start(null) }, "Dalla strada" to { start(STREET) }),
         )
     }
 }

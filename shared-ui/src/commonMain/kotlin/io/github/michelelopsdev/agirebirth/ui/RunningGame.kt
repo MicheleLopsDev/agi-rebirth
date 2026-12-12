@@ -64,7 +64,14 @@ class RunningGame(
     // La partita com'è adesso, o null se prima bisogna rispondere al gioco.
     fun snapshot(): SavedGame? = if (inCycle) null else interpreter.snapshot()
 
-    fun press(key: AgiKey) = interpreter.pressKey(key)
+    // In pausa i tasti non contano, ma il dito che si alza dalla croce sì: Larry non deve ripartire da solo.
+    fun press(key: AgiKey) {
+        if (!paused || key == AgiKey.RELEASED) interpreter.pressKey(key)
+    }
+
+    fun silence() {
+        soundOutput?.stop()
+    }
 
     // Dove sono i piedi di Larry, in punti del gioco.
     val egoPlace: Pair<Int, Int> get() = interpreter.screen.objects[GameScreen.EGO].let { it.x to it.y }
