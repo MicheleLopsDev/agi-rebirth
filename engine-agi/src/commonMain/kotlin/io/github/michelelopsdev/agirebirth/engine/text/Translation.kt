@@ -1,11 +1,12 @@
 package io.github.michelelopsdev.agirebirth.engine.text
 
-// I testi del gioco in un'altra lingua, cercati per indirizzo come in strings_<lingua>.json.
+// Il gioco in un'altra lingua: i comandi del giocatore e i testi, cercati per indirizzo come in strings_<lingua>.json.
 // Quello che manca resta in inglese: il gioco non si blocca mai.
 class Translation(
     private val texts: Map<String, String> = emptyMap(),
     // Le poche frasi scritte dall'interprete e non dal gioco, cercate per testo inglese.
     private val interpreterTexts: Map<String, String> = emptyMap(),
+    val commands: CommandTranslator = CommandTranslator(),
 ) {
     fun message(logic: Int, number: Int, english: String): String = texts[messageAddress(logic, number)] ?: english
 

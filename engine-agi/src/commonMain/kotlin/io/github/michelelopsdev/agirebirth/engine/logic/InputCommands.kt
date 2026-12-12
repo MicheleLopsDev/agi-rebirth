@@ -1,6 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
+import io.github.michelelopsdev.agirebirth.engine.text.CommandTranslator
 import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.text.parseSentence
 
@@ -12,6 +13,7 @@ class InputCommands(
     private val host: GameHost,
     private val texts: TextCommands,
     private val vocabulary: Vocabulary,
+    private val translator: CommandTranslator = CommandTranslator(),
 ) : CommandGroup {
     // Il giocatore può scrivere comandi: il gioco lo decide con accept.input e prevent.input.
     var enabled = false
@@ -91,8 +93,9 @@ class InputCommands(
     private val prompt get() = state.strings[0]
 
     private fun submit(sentence: String) {
-        val parsed = parseSentence(sentence, vocabulary)
-        state.playerWords = parsed.words
+        val command = translator.toEnglish(sentence)
+        val parsed = parseSentence(command.english, vocabulary)
+        state.playerWords = parsed.words.map { it.copy(text = command.written[it.text] ?: it.text) }
         parsed.unknownWord?.let { state.setVariable(GameState.UNKNOWN_WORD, it) }
         state.setFlag(GameState.PLAYER_COMMAND_FLAG, parsed.words.isNotEmpty())
         state.setFlag(GameState.SAID_ACCEPTED_FLAG, false)

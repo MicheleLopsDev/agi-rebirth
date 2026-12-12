@@ -3,6 +3,7 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
+import io.github.michelelopsdev.agirebirth.engine.text.CommandTranslator
 import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
@@ -24,6 +25,7 @@ class Interpreter(
     private var startRoom: Int? = null,
     // Le frasi che scrive l'interprete, da tradurre.
     private val interpreterText: (String) -> String = { it },
+    commandTranslator: CommandTranslator = CommandTranslator(),
 ) {
     val screen = GameScreen()
     private val sounds = SoundCommands(state, host, loadSound)
@@ -49,7 +51,7 @@ class Interpreter(
     private val keyboard = Keyboard(state, screen, motion)
     private val clock = GameClock(state)
     val texts = TextCommands(state, keyboard, timedHost, loadLogic, objectNames, interpreterText)
-    val inputs = InputCommands(state, keyboard, timedHost, texts, vocabulary)
+    val inputs = InputCommands(state, keyboard, timedHost, texts, vocabulary, commandTranslator)
     private val status = StatusLine(state, texts.screen, interpreterText)
     private val menu = GameMenu(state, keyboard, timedHost)
     private val inventory = InventoryScreen(state, keyboard, timedHost, texts, screen, objectNames, loadView, interpreterText)

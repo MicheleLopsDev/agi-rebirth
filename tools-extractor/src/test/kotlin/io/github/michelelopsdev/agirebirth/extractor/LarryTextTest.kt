@@ -1,9 +1,7 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
-import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
-import io.github.michelelopsdev.agirebirth.content.translationFor
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
@@ -94,12 +92,6 @@ class LarryTextTest {
             val number = english.single { it.address == "22.$message" }.text
             assertEquals(number, translation.message(22, message, "manca"))
         }
-    }
-
-    private fun larryTranslation(): Translation? {
-        val path = System.getProperty("agi.translation")
-        if (path == null) println("LarryTextTest saltato: manca agi.translation in local.properties")
-        return path?.let { translationFor(loadSupportedGames().single { it.id == "lsl1" }, parseCatalog(File(it).readText())) }
     }
 
     private fun checkMessages(files: GameFiles, translation: Translation) {

@@ -38,6 +38,7 @@ fun newGame(
         vocabulary = files.read("WORDS.TOK")?.let { readVocabulary(it) } ?: Vocabulary(emptyList()),
         startRoom = startRoom,
         interpreterText = translation::interpreterText,
+        commandTranslator = translation.commands,
     )
 }
 

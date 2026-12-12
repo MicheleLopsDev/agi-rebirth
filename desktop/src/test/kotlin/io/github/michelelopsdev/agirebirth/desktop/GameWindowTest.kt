@@ -228,7 +228,7 @@ class GameWindowTest {
                 mainClock.advanceTimeBy(300)
             }
             mainClock.advanceTimeBy(1_000)
-            press(listOf(Key.L, Key.O, Key.O, Key.K, Key.Enter))
+            press(listOf(Key.G, Key.U, Key.A, Key.R, Key.D, Key.A, Key.Enter))
             save("messaggio", session = "8a")
             press(listOf(Key.Enter, Key.Enter))
             game.press(AgiKey.alt('x')!!)

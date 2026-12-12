@@ -143,3 +143,16 @@ Scelte del maintainer: **fai tutto tu**; **dodici posti** per i salvataggi (A); 
 Corretti guardando lo schermo: il fondo dell'aiuto usciva di tre lettere, "Velocità" perdeva l'ultima nella barra dei menu ("Speciale" è diventato "Opzioni"), "Arriva il capo" era attaccato al suo tasto (ora "Tasto capo").
 
 Il foglio ha **1.886 testi tradotti su 1.923**; i 37 rimasti sono vuoti o di soli spazi. **246 test**, tutti verdi; l'app Android si compila.
+
+### Blocco 8b (fatto)
+
+- **`CommandTranslator`** (`:engine-agi`): traduce la frase in inglese prima del parser. "Prendi l'anello di diamanti" diventa "take ring". Toglie maiuscole, accenti e articoli, riporta le forme del verbo all'imperativo ("aprire" e "apro" valgono "apri") e cerca prima le voci più lunghe. Quello che non conosce passa com'è.
+- **`translations/lsl1/input_it.json`** (`:content-pack`): 982 voci e 355 forme. Il file è per gioco e non solo per lingua, perché ogni gioco AGI ha il suo vocabolario. Contiene parole sciolte, non frasi del gioco, quindi sta nell'app.
+- **Le parole ripetute dal gioco** restano quelle scritte dal giocatore, quando la voce inglese è la stessa del vocabolario.
+- **L'inglese funziona sempre**: un test prova tutte le voci di `words.tok` e controlla che non cambino gruppo. Per questo "water" da sola resta l'acqua e "disco" la discoteca; "usa il water" e "siediti sul water" hanno una voce propria.
+- **Ogni parola usata da `said`** si raggiunge con almeno una parola italiana, e un centinaio di frasi naturali trova una risposta prevista.
+- **La partita di prova in italiano** va dalla strada alle scale del retro e dà gli stessi 20 punti.
+
+Limiti: la parola d'ordine resta "Ken sent me", come la scrive il muro del bagno (va bene anche "mi manda Ken"). Coprire le parole non vuol dire coprire ogni frase: quelle strane si scoprono giocando e si aggiungono al file.
+
+**255 test**, tutti verdi; l'app Android si compila.
