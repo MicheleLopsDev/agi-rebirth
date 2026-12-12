@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Analisi della fase Android: come si gioca sul telefono, con quattro scelte da fare | [Sessione 9](17-sessione-9-telefono.md) |
 | 2026-12-12 | **Partita completa finita: 222 punti su 222 in italiano**, dal bar al finale; pacchetto locale versione 3 | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 7: le pillole, 154 punti; chiuso il pezzo 6 con altre frasi dei comandi | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 6 giocato: matrimonio, suite, vino a domicilio e corda, 146 punti | [Partita completa](16-partita-completa.md) |
@@ -77,7 +78,7 @@ Le fasi da 0 a 7 sono concluse: si gioca sul PC, in inglese e in italiano, e il 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Fase 8, Android**: prima un documento su come si gioca sul telefono ([Architettura](06-architettura.md#7-punti-da-decidere-più-avanti)).
+2. **Fase 8, Android**: il maintainer sceglie tra le opzioni della [Sessione 9](17-sessione-9-telefono.md), poi il blocco 9a.
 3. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
 
 ## Decisioni aperte
