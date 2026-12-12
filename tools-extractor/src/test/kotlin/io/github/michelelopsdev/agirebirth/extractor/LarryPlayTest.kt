@@ -47,6 +47,12 @@ class LarryPlayTest {
         assertEquals(52, larry.score)
         larry.backToTheBedroomInItalian()
         assertEquals(74, larry.score)
+        // Serve per riprendere una partita: il quiz qui non c'è stato.
+        larry.press(AgiKey.alt('x')!!)
+        larry.atTheCasinoInItalian()
+        assertEquals(76, larry.score)
+        larry.outsideTheCasinoInItalian()
+        assertEquals(80, larry.score)
         larry.saveMessages()
     }
 

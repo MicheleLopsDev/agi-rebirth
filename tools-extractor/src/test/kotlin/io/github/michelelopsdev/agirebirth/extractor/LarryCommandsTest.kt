@@ -138,6 +138,11 @@ class LarryCommandsTest {
             sali sul taxi
             scendi dal taxi
             scendi
+            guarda nel portacenere
+            alzati dal tavolo
+            lascia il tavolo
+            basta
+            smetti di giocare
             esci dal taxi
             paga il tassista
             compra i preservativi

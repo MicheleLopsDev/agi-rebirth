@@ -208,3 +208,122 @@ fun LarryPlayer.backToTheBedroomInItalian() {
     waitUntil("la strada") { room == 11 }
     press(AgiKey.STOP)
 }
+
+// Tessera della discoteca 1, cabaret 1. I soldi si vincono al blackjack.
+fun LarryPlayer.atTheCasinoInItalian() {
+    byTaxi("al casinò", 32)
+    intoCasino()
+
+    walkTo(91..96, 129..132)
+    type("usa la slot machine")
+    waitUntil("la slot machine") { room == 37 }
+    wait(5)
+    repeat(3) {
+        waitUntil("la macchina pronta") { game.state.flag(201) }
+        press(AgiKey.function(8))
+        waitUntil("i rulli") { !game.state.flag(201) }
+    }
+    waitUntil("la macchina pronta") { game.state.flag(201) }
+    type("basta")
+    waitUntil("il casinò") { room == 31 }
+
+    winAtBlackjack(240)
+
+    walkTo(0..159, 92..92)
+    press(AgiKey.UP)
+    waitUntil("l'atrio dell'hotel") { room == 35 }
+    walkTo(62..87, 155..163)
+    ask("guarda nel portacenere", "tessera")
+    type("prendi la tessera")
+    walkTo(131..132, 101..106)
+    waitUntil("il cabaret") { room == 36 }
+    walkTo(100..114, 145..163)
+    type("siediti")
+    waitUntil("il cuscino") { messages.any { it.contains("puzza") } }
+    wait(200)
+    type("alzati")
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("l'atrio dell'hotel") { room == 35 }
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("il casinò") { room == 31 }
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada del casinò") { room == 32 }
+    press(AgiKey.STOP)
+}
+
+private fun LarryPlayer.intoCasino() {
+    // Le porte si aprono da sole quando Larry è vicino.
+    walkTo(74..76, 110..113)
+    wait(15)
+    press(AgiKey.UP)
+    waitUntil("il casinò") { room == 31 }
+}
+
+// Punta 20 dollari finché non arriva alla somma che serve. Come una persona, salva prima di sedersi
+// e riprende da lì se resta senza soldi.
+private fun LarryPlayer.winAtBlackjack(goal: Int) {
+    walkTo(20..45, 138..150)
+    press(AgiKey.STOP)
+    type("salva")
+    while (variable(MONEY) < goal) {
+        if (room == 31) {
+            type("siediti")
+            waitUntil("il tavolo") { room == 38 }
+            wait(5)
+            answer("20")
+            type("cambia puntata")
+        }
+        if (variable(MONEY) < 20) {
+            press(AgiKey.function(7))
+            waitUntil("la partita ripresa") { room == 31 }
+            continue
+        }
+        playHand()
+    }
+    if (room == 38) type("alzati dal tavolo")
+    waitUntil("il casinò") { room == 31 }
+}
+
+private fun LarryPlayer.playHand() {
+    press(AgiKey.function(4))
+    waitUntil("le carte") { variable(236) == 1 }
+    while (variable(236) != 0 && room == 38) {
+        // 253: tocca al giocatore. 252: ha un asso, che può valere 11.
+        if (game.state.flag(253) && variable(236) == 1) {
+            val points = variable(223)
+            val total = if (game.state.flag(252) && points < 12) points + 10 else points
+            press(AgiKey.function(if (total < 17) 6 else 8))
+        } else if (variable(65) == 6 && !game.inputs.enabled) {
+            // L'assicurazione, quando il banco mostra un asso.
+            press(AgiKey('n'.code))
+        } else {
+            wait(1)
+        }
+    }
+}
+
+private const val MONEY = 90
+
+// Mela 3, uomo con l'impermeabile 1.
+fun LarryPlayer.outsideTheCasinoInItalian() {
+    // L'uomo con le mele arriva una volta su tre.
+    while (true) {
+        wait(160)
+        if (game.state.flag(205)) break
+        intoCasino()
+        walkTo(0..159, 167..167)
+        press(AgiKey.DOWN)
+        waitUntil("la strada del casinò") { room == 32 }
+        press(AgiKey.STOP)
+    }
+    waitUntil("l'uomo delle mele") { variable(200) == 3 }
+    ask("compra una mela", "Grazie mille, signore")
+    walkTo(150..159, 130..160)
+    press(AgiKey.RIGHT)
+    waitUntil("la cappella") { room == 33 }
+    walkTo(120..142, 129..144)
+    ask("parla con l'uomo", "Tappo")
+}
