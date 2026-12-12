@@ -446,11 +446,15 @@ fun LarryPlayer.atTheHoneymoonSuiteInItalian() {
     fromSuiteToStreet()
 }
 
-private fun LarryPlayer.fromCasinoToSuite() {
+private fun LarryPlayer.fromCasinoToLift() {
     walkTo(0..159, 92..92)
     press(AgiKey.UP)
     waitUntil("l'atrio dell'hotel") { room == 35 }
     walkTo(70..83, 112..119)
+}
+
+private fun LarryPlayer.fromCasinoToSuite() {
+    fromCasinoToLift()
     type("premi quattro")
     waitUntil("il quarto piano") { room == 40 && variable(30) == 0 }
     walkTo(6..15, 126..135)
@@ -500,4 +504,59 @@ fun LarryPlayer.atTheFireEscapeInItalian() {
     type("entra nella finestra")
     waitUntil("la camera") { room == 17 }
     fromBedroomToStreet()
+}
+
+// Pillole alla guardia 5, ascensore privato 5, bambola 5, gonfiata 5, usata 8.
+fun LarryPlayer.atThePenthouseInItalian() {
+    byTaxi("al casinò", 32)
+    intoCasino()
+    fromCasinoToLift()
+    type("premi otto")
+    waitUntil("l'ultimo piano") { room == 42 && variable(30) == 0 }
+    walkTo(118..130, 140..156)
+    type("guarda la ragazza")
+    wait(5)
+    ask("parla con la ragazza", "Credo di amarti")
+    ask("dai le pillole alla ragazza", "adoro questa roba")
+    waitUntil("la scrivania libera") { messages.any { "fedele al suo nome" in it } }
+    ask("premi il pulsante", "si aprono")
+    wait(20)
+    walkTo(130..145, 121..126)
+    wait(2)
+    walkTo(146..148, 112..119)
+    waitUntil("l'attico") { room == 44 }
+
+    waitUntil("Larry fuori dall'ascensore") { variable(65) == 2 }
+    wait(2)
+    walkTo(100..115, 119..135)
+    walkTo(113..114, 93..106)
+    waitUntil("la camera da letto") { room == 45 }
+    walkTo(105..111, 124..136)
+    type("apri l'armadio")
+    wait(30)
+    walkTo(110..114, 125..130)
+    press(AgiKey.RIGHT)
+    waitUntil("Larry nell'armadio") { game.state.flag(203) && variable(38) >= 122 }
+    press(AgiKey.STOP)
+    ask("prendi la bambola", "Presa!")
+    ask("gonfia la bambola", "Soffi e risoffi")
+    ask("usa la bambola", "Dobbiamo proprio")
+    ask("usa la bambola", "l'hai voluto due volte")
+}
+
+// Mela 15, finale 25: in tutto 222.
+fun LarryPlayer.withEveInItalian() {
+    waitUntil("la terrazza") { room == 43 }
+    waitUntil("la bambola che vola via") { !game.state.flag(209) }
+    type("entra nella vasca")
+    waitUntil("Larry in acqua") { game.state.flag(200) && variable(65) == 0 }
+    type("guarda la ragazza")
+    wait(5)
+    ask("guarda la ragazza", "Wow")
+    type("dai la mela alla ragazza")
+    waitUntil("la camera da letto") { room == 45 }
+    waitUntil("il finale") { messages.any { "Ken Williams!" in it } }
+    wait(60)
+    photo("finale")
+    waitUntil("la fine") { messages.any { "Ti voglio bene, piccola" in it } }
 }

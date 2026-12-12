@@ -11,7 +11,7 @@ Un test gioca a Larry in italiano, dal primo schermo al finale, e controlla il p
 - **`LarryPlayer`** scrive i comandi, cammina e risponde alle domande. Se si blocca, lascia la schermata in `tools-extractor/build/partita/bloccato.png`.
 - **`LarryRoute.kt`** è il percorso, un pezzo per funzione.
 - **`LarryPlayTest`** gioca i pezzi uno dopo l'altro. I messaggi usciti restano in `tools-extractor/build/partita/messaggi.txt`, fuori da git.
-- **I numeri a caso sono fissi**: con lo stesso seme la partita va sempre allo stesso modo. Con la variabile d'ambiente `LARRY_SEED` si provano altre partite; i pezzi 1-7 passano con i semi da 1 a 7.
+- **I numeri a caso sono fissi**: con lo stesso seme la partita va sempre allo stesso modo. Con la variabile d'ambiente `LARRY_SEED` si provano altre partite; tutta la partita passa con i semi da 1 a 7.
 
 I punti vengono dalle logiche: sommando tutti i comandi che aumentano il punteggio si arriva **esattamente a 222**.
 
@@ -26,7 +26,7 @@ I punti vengono dalle logiche: sommando tutti i comandi che aumentano il puntegg
 | 5 | Discoteca: tessera 5, sguardo 1, sedersi 1, parlare 1, ballo 5, rosa 5, cioccolatini 5, anello 5, soldi 7 | 35 | 115 | Fatto |
 | 6 | Matrimonio 12; radio 1, vino a domicilio 5, corda tagliata 10, corda presa 3 | 31 | 146 | Fatto |
 | 7 | Le pillole dalla scala antincendio | 8 | 154 | Fatto |
-| 8 | Attico: pillole 5, ascensore 5, bambola 5, 5 e 8, mela 15, finale 25 | 68 | 222 | |
+| 8 | Attico: pillole 5, ascensore 5, bambola 5, 5 e 8, mela 15, finale 25 | 68 | 222 | Fatto |
 
 L'ordine dei pezzi 3-8 può cambiare un po' giocando. Nel pezzo 4 bisogna vincere: servono 100 dollari in discoteca, 100 per il matrimonio e quelli dei taxi.
 
@@ -49,8 +49,10 @@ L'ordine dei pezzi 3-8 può cambiare un po' giocando. Nel pezzo 4 bisogna vincer
 | 6 | Non si capivano "taglia le corde", "versale il vino", "stappa il vino", "sposati con la ragazza" | Aggiunti |
 | 7 | "Torna sulla scala antincendio" e "rientra": senza, Larry restava appeso alla finestra | Valgono `go back` |
 | 7 | "Sciogli la corda", che è proprio la parola usata dal gioco, e "legati la corda" | Aggiunti |
+| 8 | La guardia scappa "prima che questa roba faccia effetto": in inglese è il contrario | "prima che passi l'effetto" |
+| 8 | "Soffia nella bambola" e "dalle le pillole" non si capivano | Aggiunti |
 
-Le correzioni ai testi sono nel pacchetto locale `games/lsl1/lsl1-it-2.zip`.
+Le correzioni ai testi sono nel pacchetto locale `games/lsl1/lsl1-it-3.zip`.
 
 ## Da sapere
 

@@ -193,6 +193,34 @@ class LarryCommandsTest {
             slega la corda
             entra dalla finestra
             guarda le pillole
+            premi otto
+            premi 8
+            8
+            guarda la guardia
+            parla con la guardia
+            dai le pillole alla guardia
+            dalle le pillole
+            dalle la mela
+            dalle una mela
+            offri la mela alla ragazza
+            dai la mela a eve
+            premi il pulsante
+            premi il bottone sulla scrivania
+            apri l'ascensore
+            apri l'armadio
+            guarda nell'armadio
+            prendi la bambola gonfiabile
+            gonfia la bambola
+            soffia nella bambola
+            usa la bambola gonfiabile
+            fai l'amore con la bambola
+            entra nella vasca
+            entra nella vasca idromassaggio
+            entra in acqua
+            tuffati nella vasca
+            salta nella vasca
+            esci dalla vasca
+            accendi le bolle
             esci dal taxi
             paga il tassista
             compra i preservativi
