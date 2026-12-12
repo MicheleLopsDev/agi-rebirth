@@ -17,6 +17,7 @@ class ObjectCommands(
     private val animation: Animation,
     private val loadPicture: (Int) -> ByteArray,
     private val loadView: (Int) -> ViewResource,
+    private val onPictureShown: () -> Unit = {},
 ) {
     // Come Commands: dice se conosce il comando.
     fun execute(name: String, arguments: IntArray): Boolean {
@@ -27,7 +28,10 @@ class ObjectCommands(
         when (name) {
             "draw.pic" -> screen.drawPicture(loadPicture(v(0)))
             "overlay.pic" -> screen.overlayPicture(loadPicture(v(0)))
-            "show.pic" -> screen.showPicture()
+            "show.pic" -> {
+                onPictureShown()
+                screen.showPicture()
+            }
             "add.to.pic" -> addToPicture(arguments)
             "add.to.pic.v" -> addToPicture(IntArray(arguments.size) { v(it) })
 

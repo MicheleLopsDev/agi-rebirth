@@ -21,6 +21,7 @@ fun newGame(files: GameFiles, host: GameHost = object : GameHost {}, startRoom: 
             resources.picture(number)
         },
         loadView = { number -> views.getOrPut(number) { readView(number, resources.view(number)) } },
+        objectNames = inventory.map { it.name },
         startRoom = startRoom,
     )
 }

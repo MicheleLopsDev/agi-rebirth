@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 12 dicembre 2026
-**Fase attuale:** fase 4 conclusa (sessione 5: VIEW, oggetti animati, Larry che cammina nella finestra del PC). Prima stesura della traduzione di Larry completa.
+**Fase attuale:** fase 5 in corso (sessione 6: testi, messaggi e parser, blocco 6a fatto). Prima stesura della traduzione di Larry completa.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 6, blocco 6a: testi e finestre dei messaggi come nell'originale, codici `%`, aiuto a schermo intero; 184 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6a-fatto) |
+| 2026-12-12 | Scelte della sessione 6: fai tutto tu, messaggi come nell'originale, suoni muti che finiscono subito | [Decisioni](01-decisioni.md) |
 | 2026-12-12 | Lista di classi e risorse della sessione 6 (testi, messaggi, menu e parser), in quattro blocchi | [Sessione 6](13-sessione-6-testi-e-parser.md) |
 | 2026-12-12 | Sessione 5, blocco 5d: il gioco gira nella finestra del PC, Larry si muove con frecce e tastierino; attesa di un tasto con `suspend`; 166 test. Provato dal maintainer sul PC. **Sessione 5 conclusa** | [Sessione 5](12-sessione-5-view.md#blocco-5d-fatto-e-provato-dal-maintainer) |
 | 2026-12-12 | Sessione 5, blocco 5c: animazione, movimento, orologio, tasti e ciclo completo, `--tasti` in `--run`; il titolo si anima e Larry cammina dalla strada al vicolo; 163 test | [Sessione 5](12-sessione-5-view.md#blocco-5c-fatto) |
@@ -55,7 +57,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Il maintainer sceglie** le classi della sessione 6, l'aspetto dei messaggi e come trattare i suoni muti ([Sessione 6](13-sessione-6-testi-e-parser.md#8-da-scegliere)); poi il blocco 6a.
+2. **Blocco 6b**: riga dei comandi, domande e parser ([Sessione 6](13-sessione-6-testi-e-parser.md#7-blocchi)).
 
 ## Decisioni aperte
 

@@ -61,6 +61,9 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
         return true
     }
 
+    // Il prossimo tasto, qualunque sia; null se non ce ne sono.
+    fun take(): AgiKey? = waiting.removeFirstOrNull()
+
     fun readNext() {
         emptyChecks = 0
         val key = waiting.removeFirstOrNull() ?: return

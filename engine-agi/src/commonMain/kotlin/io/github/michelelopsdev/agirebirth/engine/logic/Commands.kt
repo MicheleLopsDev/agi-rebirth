@@ -40,6 +40,10 @@ class Commands(private val state: GameState, private val random: Random = Random
 
             "set.string" -> state.strings[a(0)] = logic.messages[a(1)].orEmpty()
 
+            // Il suono arriva alla fase 6: per ora finisce subito, così chi lo aspetta va avanti.
+            "sound" -> state.setFlag(a(1), true)
+            "stop.sound" -> Unit
+
             "set.key" -> state.keyControllers[AgiKey(a(0), a(1))] = a(2)
 
             "get" -> state.setInventoryRoom(a(0), GameState.CARRIED)

@@ -1,6 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
+import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
@@ -14,6 +15,7 @@ class Interpreter(
     private val host: GameHost = object : GameHost {},
     loadPicture: (Int) -> ByteArray = { throw LogicException("Nessuna immagine da caricare") },
     loadView: (Int) -> ViewResource = { throw LogicException("Nessuna VIEW da caricare") },
+    objectNames: List<String> = emptyList(),
     // Solo per le prove: il primo cambio di stanza porta qui invece che dove vuole il gioco.
     private var startRoom: Int? = null,
 ) {
@@ -26,13 +28,16 @@ class Interpreter(
     private val animation = Animation(state, placement)
     private val keyboard = Keyboard(state, screen, motion)
     private val clock = GameClock(state)
-    private val objects = ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView)
+    val texts = TextCommands(state, keyboard, host, loadLogic, objectNames)
+    private val objects =
+        ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
     private val logics = LogicInterpreter(
         state,
         loadLogic,
         conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, objectTest = objects::test),
         host = host,
         objects = objects,
+        texts = texts,
     )
     var cycles = 0
         private set
@@ -53,6 +58,9 @@ class Interpreter(
         state.setFlag(GameState.SOUND_ON_FLAG, true)
         state.setFlag(GameState.NEW_ROOM_FLAG, true)
     }
+
+    // Lo schermo intero com'è adesso, 320x200 colori EGA.
+    fun paint(painter: ScreenPainter): ByteArray = painter.paint(screen.visible, texts.roomRow, texts.screen, texts.window)
 
     fun pressKey(key: AgiKey) = keyboard.press(key)
 

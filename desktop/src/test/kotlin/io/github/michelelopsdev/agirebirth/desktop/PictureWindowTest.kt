@@ -23,7 +23,7 @@ class PictureWindowTest {
     fun `le frecce scorrono le stanze e P mostra le priorità`() {
         val gameFolder = System.getProperty("agi.game.dir") ?: return println("PictureWindowTest saltato: manca agi.game.dir")
         val buildFolder = File(System.getProperty("agi.build.dir") ?: "build")
-        runDesktopComposeUiTest(width = 680, height = 410) {
+        runDesktopComposeUiTest(width = 680, height = 440) {
             setContent { PictureViewer(AgiResources(readGameFolder(File(gameFolder))), loadGameFont()) }
             waitForIdle()
             repeat(50) {

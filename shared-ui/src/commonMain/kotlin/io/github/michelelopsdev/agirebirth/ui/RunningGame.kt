@@ -10,17 +10,20 @@ import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
 import io.github.michelelopsdev.agirebirth.engine.logic.GameState
 import io.github.michelelopsdev.agirebirth.engine.logic.LogicException
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
-import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
+import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
+import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 
 // Una partita che gira nella finestra. Gioco e disegno stanno sullo stesso thread: un ciclo dura
 // pochissimo, e così i tasti non arrivano mai mentre una logica sta lavorando.
-class RunningGame(files: GameFiles, startRoom: Int?) : GameHost {
+class RunningGame(files: GameFiles, font: Font8x8, startRoom: Int?) : GameHost {
     private val interpreter = newGame(files, host = this, startRoom = startRoom)
 
-    var image: ImageBitmap by mutableStateOf(screenImage(interpreter.screen.visible))
+    private val painter = ScreenPainter(font)
+
+    var image: ImageBitmap by mutableStateOf(screenImage(interpreter.paint(painter)))
         private set
     var room by mutableStateOf(0)
         private set
@@ -49,31 +52,17 @@ class RunningGame(files: GameFiles, startRoom: Int?) : GameHost {
 
     override suspend fun waitingForKey() {
         showScreen()
-        delay(50)
+        delay(GameHost.KEY_WAIT_MILLISECONDS.toLong())
     }
 
     private fun showScreen() {
         room = interpreter.state.variable(GameState.ROOM)
-        image = screenImage(interpreter.screen.visible)
+        image = screenImage(interpreter.paint(painter))
     }
 }
 
-private const val SCREEN_HEIGHT = 200
-
-// Sopra la stanza c'è la riga di stato, sotto le righe del testo: per ora sono vuote.
-private const val PICTURE_TOP = 8
-
-// Lo schermo intero del gioco, 320x200. Ogni punto della stanza è largo il doppio.
-internal fun screenImage(planes: PicturePlanes): ImageBitmap {
-    val width = PicturePlanes.WIDTH * 2
-    val argb = IntArray(width * SCREEN_HEIGHT) { EgaPalette.argb(0) }
-    for (y in 0 until PicturePlanes.HEIGHT) {
-        for (x in 0 until PicturePlanes.WIDTH) {
-            val color = EgaPalette.argb(planes.colorAt(x, y))
-            val index = (y + PICTURE_TOP) * width + x * 2
-            argb[index] = color
-            argb[index + 1] = color
-        }
-    }
-    return imageBitmapOf(argb, width, SCREEN_HEIGHT)
-}
+internal fun screenImage(colors: ByteArray): ImageBitmap = imageBitmapOf(
+    IntArray(colors.size) { EgaPalette.argb(colors[it].toInt()) },
+    ScreenPainter.WIDTH,
+    ScreenPainter.HEIGHT,
+)

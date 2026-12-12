@@ -39,15 +39,16 @@ fun App(
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
 @Composable
 private fun InstalledGame(files: GameFiles) {
-    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, startRoom = null)) }
+    val font = remember { loadGameFont() }
+    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, font, startRoom = null)) }
     val running = game
     if (running != null) {
-        GameWindow(running, onStart = { room -> game = RunningGame(files, room) }, onShowPictures = { game = null })
+        GameWindow(running, onStart = { room -> game = RunningGame(files, font, room) }, onShowPictures = { game = null })
     } else {
         PictureViewer(
             resources = remember { AgiResources(files) },
-            font = remember { loadGameFont() },
-            onEnterRoom = { room -> game = RunningGame(files, room) },
+            font = font,
+            onEnterRoom = { room -> game = RunningGame(files, font, room) },
         )
     }
 }

@@ -25,8 +25,8 @@ Salvataggi (`save.game`, `restore.game`) e suoni (`sound`, 70 volte) restano all
 ## 2. Come funziona
 
 - **Lo schermo** è di 40 colonne per 25 righe. La riga 0 è lo stato (punti e suono), le righe da 1 a 21 la stanza, la 23 il comando che si sta scrivendo (lo decide `configure.screen(1, 23, 0)`).
-- **Una finestra di messaggio** è un riquadro bianco con il bordo rosso e il testo nero, al centro della stanza. Il testo va a capo da solo a 30 caratteri, o alla larghezza chiesta da `print.at`. Il gioco si ferma finché non si preme Invio o Esc; con il flag 15 la finestra resta aperta e il gioco continua, con `v21` si chiude da sola dopo un po'.
-- **I codici nei testi**: `%v12` è il valore di una variabile (`%v12|2` con due cifre), `%m5` un altro messaggio, `%s1` una stringa, `%w2` la seconda parola scritta dal giocatore, `%g3` un messaggio della logica 0, `%o4` il nome di un oggetto. Un messaggio richiamato può avere altri codici dentro.
+- **Una finestra di messaggio** è un riquadro bianco con il bordo rosso e il testo nero, al centro della stanza. Il testo va a capo da solo entro 30 caratteri, o alla larghezza chiesta da `print.at`. Il gioco si ferma finché non si preme Invio o Esc; con il flag 15 la finestra resta aperta e il gioco continua, con `v21` si chiude da sola dopo un po'.
+- **I codici nei testi**: `%v12` è il valore di una variabile (`%v12|2` con due cifre), `%m5` un altro messaggio, `%s1` una stringa, `%w2` la seconda parola scritta dal giocatore, `%g3` un messaggio della logica 0, `%01` il nome di un oggetto (il codice è lo zero). Un messaggio richiamato può avere altri codici dentro.
 - **Il parser** pulisce la frase (minuscolo, niente punteggiatura), la divide nelle parole del vocabolario, scarta quelle del gruppo 0 e accende il flag 2. Il vocabolario contiene anche voci di più parole, come "look in": vince la più lunga. Se una parola non esiste, la sua posizione va in `v9` e il gioco risponde che non la capisce.
 - **`said`** confronta i gruppi uno per uno: 1 vale per qualsiasi parola, 9999 per tutto il resto della frase. La prima `said` che torna accende il flag 4, e da lì le altre non rispondono più.
 - **Il gioco non si ferma mentre si scrive** sulla riga dei comandi, come nell'originale. Si ferma solo con finestre, domande, menu e inventario: per questo nella sessione 5 `cycle()` è diventata `suspend`.
@@ -37,7 +37,7 @@ I dettagli esatti (misure della finestra, a capo, ordine delle operazioni nel pa
 
 | # | Classe | Modulo | Cosa fa | Difficoltà |
 | --- | --- | --- | --- | --- |
-| 1 | `MessageText` | `:engine-agi`, `text` | Sostituisce i codici `%v`, `%m`, `%s`, `%w`, `%g`, `%o` | Media |
+| 1 | `MessageText` | `:engine-agi`, `text` | Sostituisce i codici `%v`, `%m`, `%s`, `%w`, `%g`, `%0` | Media |
 | 2 | `wrapText` | `:engine-agi`, `text` | Manda a capo un testo a una certa larghezza: spazi, a capo già scritti, parole troppo lunghe | Facile |
 | 3 | `TextScreen` (aggiornata) | `:engine-agi`, `screen` | Celle scritte e celle vuote: dove è vuota si vede la stanza. Cancella righe e rettangoli; modo testo a schermo pieno | Media |
 | 4 | `MessageWindow` | `:engine-agi`, `screen` | Calcola posto e misure della finestra, disegna riquadro e testo, rimette com'era lo schermo quando si chiude | Media |
@@ -110,3 +110,27 @@ La classe 13 cresce un po' in ogni blocco. Alla fine di ognuno mi fermo, mando u
 1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **2 `wrapText`** (una funzione e pochi test) o la **8 `SaidTest`** (un confronto tra due liste).
 2. L'aspetto dei messaggi: A o B.
 3. I suoni muti: A o B.
+
+Scelte del maintainer: **fai tutto tu**, messaggi **come nell'originale** (A), un **suono muto finisce subito** (A).
+
+## 9. Implementazione
+
+### Blocco 6a (fatto)
+
+Regole prese da `text.cpp` di ScummVM. Le cose meno ovvie:
+
+- **Una riga con più parole non riempie mai l'ultima colonna**: con la larghezza 30 ci stanno 29 caratteri.
+- **Sopra la stanza i colori sono due soli modi**: uno sfondo diverso dal nero vuol dire sempre nero su bianco. I colori veri di `set.text.attribute` valgono solo nel modo testo a schermo pieno.
+- **Il flag 15 vale per un messaggio solo**, e `v21` torna a 0 dopo ogni finestra chiusa.
+- `%o`, che avevo scritto nella lista, non esiste: il nome di un oggetto è `%0` seguito dal numero, contando da 1.
+
+Fatto:
+
+- `wrapText`, `completeMessage` (la classe `MessageText` della lista: bastava una funzione) e `MessageWindow`.
+- `TextScreen` ora è una **griglia di caratteri** e non di punti; i punti li disegna `ScreenPainter`, in ordine: stanza, testo, finestra. Così chiudere una finestra è solo toglierla, e i test e `--run` leggono quello che c'è scritto. Servirà anche per la traduzione.
+- `TextCommands`: `print` e le sue varianti, `display`, cancellazioni, colori, `text.screen`, `graphics`, `close.window`, `configure.screen`. `print` ferma il gioco a metà logica fino a Invio o Esc.
+- `sound` finisce subito, come scelto.
+- La finestra del PC mostra lo schermo completo; `--run` stampa i messaggi con i codici sostituiti e, alla fine, il testo rimasto sullo schermo.
+- **184 test**, tutti verdi; l'app Android si compila. Un test prepara tutti i messaggi di Larry: nessun codice resta e tutti stanno nella finestra.
+
+Non c'è ancora la riga dei comandi: il quiz sull'età chiude ancora il gioco, ma ora si legge perché.

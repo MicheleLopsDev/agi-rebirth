@@ -56,6 +56,7 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val EGO_VIEW = 16
         const val KEY_PRESSED = 19
         const val COMPUTER = 20
+        const val WINDOW_SECONDS = 21
         const val MAX_INPUT = 24
         const val MONITOR = 26
 
@@ -68,5 +69,6 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         const val RESTART_FLAG = 6
         const val SOUND_ON_FLAG = 9
         const val RESTORE_FLAG = 12
+        const val WINDOW_STAYS_OPEN_FLAG = 15
     }
 }

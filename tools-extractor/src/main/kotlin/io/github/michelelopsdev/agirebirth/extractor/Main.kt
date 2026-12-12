@@ -13,6 +13,7 @@ import io.github.michelelopsdev.agirebirth.engine.logic.readLogicCode
 import io.github.michelelopsdev.agirebirth.engine.picture.renderPicture
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
+import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
@@ -216,6 +217,11 @@ private fun runGame(folder: File, cycles: String, options: List<String>) {
     val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom, keys)
     lines.forEach(::println)
     println("Dopo ${interpreter.cycles} cicli: stanza ${interpreter.state.variable(0)}" + if (interpreter.quit) ", gioco finito" else "")
+    val written = (0 until TextScreen.ROWS).map { interpreter.texts.screen.rowText(it) }
+    if (written.any { it.isNotBlank() }) {
+        println("Testo sullo schermo:")
+        written.forEachIndexed { row, text -> if (text.isNotBlank()) println("  %2d %s".format(row, text)) }
+    }
     if (interpreter.skipped.isNotEmpty()) {
         println("Comandi saltati perché non ancora supportati:")
         interpreter.skipped.entries.sortedByDescending { it.value }.forEach { println("  ${it.key}: ${it.value}") }

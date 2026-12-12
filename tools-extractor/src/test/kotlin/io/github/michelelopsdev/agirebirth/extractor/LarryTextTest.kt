@@ -10,9 +10,15 @@ import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readLogicMessages
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
+import io.github.michelelopsdev.agirebirth.engine.logic.readLogicCode
+import io.github.michelelopsdev.agirebirth.engine.screen.MessageWindow
+import io.github.michelelopsdev.agirebirth.engine.text.MessageValues
+import io.github.michelelopsdev.agirebirth.engine.text.completeMessage
+import io.github.michelelopsdev.agirebirth.engine.text.wrapText
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 // I numeri attesi vengono da docs/05-analisi-formato-e-larry.md. Senza agi.game.dir il test non controlla nulla.
 class LarryTextTest {
@@ -57,5 +63,30 @@ class LarryTextTest {
         assertEquals(20, strings.count { it.kind == StringKind.OBJECT })
         assertEquals(strings.size, strings.map { it.address }.distinct().size)
         assertEquals("object.1", strings.first { it.kind == StringKind.OBJECT }.address)
+    }
+
+    @Test
+    fun `tutti i messaggi si completano e stanno nella finestra`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryTextTest saltato: manca agi.game.dir")
+        val resources = AgiResources(readGameFolder(File(path)))
+        val global = readLogicCode(0, resources.logic(0)).messages
+        for (number in resources.numbers(ResourceType.LOGIC)) {
+            val messages = readLogicCode(number, resources.logic(number)).messages
+            val values = object : MessageValues {
+                override fun variable(number: Int) = 255
+                override fun string(number: Int) = "stringa"
+                override fun message(number: Int) = messages[number]
+                override fun globalMessage(number: Int) = global[number]
+                override fun playerWord(number: Int) = "parola"
+                override fun objectName(number: Int) = "oggetto"
+            }
+            for ((index, text) in messages) {
+                val complete = completeMessage(text, values)
+                assertTrue('%' !in complete, "Logica $number, messaggio $index: $complete")
+                // Le tabelle della slot machine chiedono con print.at una finestra larga 36.
+                val width = if ('|' in text) 36 else MessageWindow.DEFAULT_WIDTH
+                assertTrue(wrapText(complete, width).size <= MessageWindow.MAX_LINES, "Logica $number, messaggio $index: troppo lungo")
+            }
+        }
     }
 }

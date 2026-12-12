@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 6: le classi le scrive tutte l'assistente; i messaggi hanno l'aspetto dell'originale, dentro lo schermo 320x200 con il carattere 8x8; fino alla fase 6 un suono muto finisce subito (vedi [Sessione 6](13-sessione-6-testi-e-parser.md#4-scelte)) | Scelta del maintainer |
 | 2026-12-12 | Quando una logica aspetta il giocatore, l'interprete si ferma con le funzioni **`suspend`** e non con un thread a parte (proposta dell'assistente, si può ancora cambiare) | Un solo thread, nessun dato condiviso, uguale su PC e Android (vedi [Sessione 5](12-sessione-5-view.md#blocco-5d-fatto-e-provato-dal-maintainer)) |
 | 2026-12-12 | Sessione 5: le classi le scrive tutte l'assistente; prima del parser si entra in una **stanza di partenza scelta per le prove** (opzione A), solo da sviluppatore | Scelta del maintainer |
 | 2026-12-12 | Larry si traduce **scrivendo direttamente la colonna `traduzione`** (l'assistente, logica per logica, con il contesto), senza la bozza di Google Translate; il maintainer rilegge giocando | Il maintainer ha chiesto di arrivare alla traduzione mentre riposava; la bozza automatica non serve se ogni testo è già scritto guardando il contesto |

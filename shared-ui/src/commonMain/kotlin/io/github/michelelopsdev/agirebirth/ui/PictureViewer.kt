@@ -30,8 +30,8 @@ import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.picture.renderPicture
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
-import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
 import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
+import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
 
 // Schermata di prova: le stanze del gioco una alla volta.
@@ -44,8 +44,8 @@ fun PictureViewer(resources: AgiResources, font: Font8x8, onEnterRoom: (Int) -> 
     var index by remember { mutableIntStateOf(0) }
     var showPriorities by remember { mutableStateOf(false) }
     val planes = remember(index) { renderPicture(resources.picture(numbers[index])) }
-    val textLine = remember { textLine(font, SAMPLE_TEXT) }
-    val image = remember(planes, showPriorities) { pictureImage(planes, showPriorities, textLine) }
+    val painter = remember { ScreenPainter(font) }
+    val image = remember(planes, showPriorities) { pictureImage(planes, showPriorities, painter) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
@@ -77,30 +77,14 @@ fun PictureViewer(resources: AgiResources, font: Font8x8, onEnterRoom: (Int) -> 
     }
 }
 
+private const val SAMPLE_ROW = 23
 private const val SAMPLE_TEXT = "Larry è qui: à è é ì ò ù, perché no?"
 
-// Una riga di testo bianco su nero, larga come lo schermo: 320x8 colori EGA.
-private fun textLine(font: Font8x8, text: String): ByteArray {
-    val screen = TextScreen(font)
-    screen.write(text, 0, 0, foreground = 15, background = 0)
-    return screen.colors.copyOf(TextScreen.WIDTH * Font8x8.SIZE)
-}
-
-// Ogni punto della PIC è largo il doppio, come sullo schermo: 320x168, più la riga di testo sotto.
-private fun pictureImage(planes: PicturePlanes, showPriorities: Boolean, textLine: ByteArray): ImageBitmap {
-    val width = PicturePlanes.WIDTH * 2
-    val height = PicturePlanes.HEIGHT + Font8x8.SIZE
-    val argb = IntArray(width * height)
-    for (y in 0 until PicturePlanes.HEIGHT) {
-        for (x in 0 until PicturePlanes.WIDTH) {
-            val value = if (showPriorities) planes.priorityAt(x, y) else planes.colorAt(x, y)
-            val color = EgaPalette.argb(value)
-            argb[y * width + x * 2] = color
-            argb[y * width + x * 2 + 1] = color
-        }
-    }
-    for ((index, color) in textLine.withIndex()) {
-        argb[PicturePlanes.HEIGHT * width + index] = EgaPalette.argb(color.toInt())
-    }
-    return imageBitmapOf(argb, width, height)
+// La stanza con la riga di testo sotto, al posto della riga dei comandi.
+private fun pictureImage(planes: PicturePlanes, showPriorities: Boolean, painter: ScreenPainter): ImageBitmap {
+    val text = TextScreen()
+    text.write(SAMPLE_TEXT, column = 0, row = SAMPLE_ROW, foreground = 15, background = 0)
+    // Le priorità si guardano come se fossero colori.
+    val shown = if (showPriorities) planes.copy().also { planes.priorities.copyInto(it.colors) } else planes
+    return screenImage(painter.paint(shown, roomRow = 1, text, window = null))
 }

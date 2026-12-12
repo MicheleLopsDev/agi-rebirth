@@ -3,9 +3,7 @@ package io.github.michelelopsdev.agirebirth.extractor
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
-import io.github.michelelopsdev.agirebirth.engine.logic.GameState
 import io.github.michelelopsdev.agirebirth.engine.logic.Interpreter
-import io.github.michelelopsdev.agirebirth.engine.logic.LogicCode
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
 import kotlinx.coroutines.runBlocking
 
@@ -24,16 +22,10 @@ fun runInConsole(
     fun cycle() = interpreter?.cycles ?: 0
 
     val host = object : GameHost {
-        override fun command(name: String, arguments: IntArray, logic: LogicCode, state: GameState): Boolean {
-            when (name) {
-                "print", "print.at" -> lines.add("Ciclo ${cycle()}: messaggio \"${logic.messages[arguments[0]].orEmpty().replace("\n", " ")}\"")
-                "print.v", "print.at.v" -> {
-                    val number = state.variable(arguments[0])
-                    lines.add("Ciclo ${cycle()}: messaggio \"${logic.messages[number].orEmpty().replace("\n", " ")}\"")
-                }
-                else -> return false
-            }
-            return true
+        override val skipsMessages = true
+
+        override fun messageShown(text: String) {
+            lines.add("Ciclo ${cycle()}: messaggio \"${text.replace("\n", " ")}\"")
         }
 
         // Senza finestra nessuno premerà un tasto: si usa il prossimo della lista, anche in anticipo.
