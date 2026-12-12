@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 8, blocco 8a: il gioco parla italiano (messaggi, menu, inventario, descrizioni); 246 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8a-fatto) |
 | 2026-12-12 | Lista di classi e risorse della sessione 8 (italiano e salvataggi), in quattro blocchi | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md) |
 | 2026-12-12 | Il maintainer ha provato il gioco sul PC con le casse accese: si sente bene. Concluse le sessioni 6 e 7 (fasi 5 e 6) | [Sessione 7](14-sessione-7-suono.md) |
 | 2026-12-12 | Sessione 7, blocco 7b: il suono dentro il gioco sul PC, F2 lo spegne, i flag di fine arrivano al momento giusto; 238 test | [Sessione 7](14-sessione-7-suono.md#blocco-7b-fatto) |
@@ -60,13 +61,13 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Niente di aperto: la traduzione aspetta l'interprete completo per essere provata giocando.
+La sessione 8: l'italiano e i salvataggi.
 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Il maintainer sceglie** classi e opzioni della sessione 8, l'italiano e i salvataggi ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md#8-da-scegliere)); poi il blocco 8a.
+2. **Sessione 8, blocco 8b**: i comandi in italiano, con `input_it.json` ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md#7-blocchi)). Poi 8c (salvataggi) e 8d (pacchetto e lingua).
 
 ## Decisioni aperte
 
-Vedi [Decisioni](01-decisioni.md#scelte-aperte): quale copia di Larry supportare, indirizzo dei testi, come si gioca sul telefono.
+Vedi [Decisioni](01-decisioni.md#scelte-aperte): quale copia di Larry supportare, come si gioca sul telefono.

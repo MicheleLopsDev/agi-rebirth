@@ -4,7 +4,11 @@ import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
 
 // La riga in alto: punti e suono, nero su bianco. Si riscrive solo quando cambia qualcosa, perché
 // il gioco può scriverci sopra: l'orologio di Larry sta lì.
-class StatusLine(private val state: GameState, private val screen: TextScreen) : CommandGroup {
+class StatusLine(
+    private val state: GameState,
+    private val screen: TextScreen,
+    private val interpreterText: (String) -> String = { it },
+) : CommandGroup {
     private var visible = false
     private var shown = ""
 
@@ -31,8 +35,9 @@ class StatusLine(private val state: GameState, private val screen: TextScreen) :
     }
 
     private fun text(): String {
-        val score = " Score:${state.variable(GameState.SCORE)} of ${state.variable(GameState.MAX_SCORE)}"
-        return score.padEnd(SOUND_COLUMN) + "Sound:" + if (state.flag(GameState.SOUND_ON_FLAG)) "on" else "off"
+        val points = "${state.variable(GameState.SCORE)} ${interpreterText("of")} ${state.variable(GameState.MAX_SCORE)}"
+        val sound = interpreterText(if (state.flag(GameState.SOUND_ON_FLAG)) "on" else "off")
+        return " ${interpreterText("Score:")}$points".padEnd(SOUND_COLUMN) + interpreterText("Sound:") + sound
     }
 
     private companion object {

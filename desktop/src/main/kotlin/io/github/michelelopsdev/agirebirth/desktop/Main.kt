@@ -6,12 +6,15 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.ui.App
+import java.io.File
 import javax.swing.UIManager
 
 fun main() {
     // La finestra "Scegli cartella" con l'aspetto del sistema e non quello di Java.
     UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
     val sound = DesktopSound()
+    // Solo per le prove: il percorso arriva da local.properties.
+    val translation = System.getProperty("agi.translation")?.let { File(it).readText() }
     application {
         Window(
             onCloseRequest = ::exitApplication,
@@ -23,6 +26,7 @@ fun main() {
                 dataFolder = dataFolder(),
                 pickGameFolder = { onPicked -> pickFolder(window)?.let { onPicked(readGameFolder(it)) } },
                 soundOutput = sound,
+                translationJson = translation,
             )
         }
     }

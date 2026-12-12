@@ -32,7 +32,9 @@ tasks.test {
     if (localProperties.exists()) {
         val properties = Properties()
         localProperties.inputStream().use { properties.load(it) }
-        properties.getProperty("agi.game.dir")?.let { path -> systemProperty("agi.game.dir", rootProject.file(path).absolutePath) }
+        for (name in listOf("agi.game.dir", "agi.translation")) {
+            properties.getProperty(name)?.let { path -> systemProperty(name, rootProject.file(path).absolutePath) }
+        }
     }
     systemProperty("agi.build.dir", rootProject.layout.buildDirectory.get().asFile.absolutePath)
 }
@@ -40,5 +42,12 @@ tasks.test {
 compose.desktop {
     application {
         mainClass = "io.github.michelelopsdev.agirebirth.desktop.MainKt"
+        // Per provare la traduzione con :desktop:run prima che ci siano i pacchetti (blocco 8d).
+        val localProperties = rootProject.file("local.properties")
+        if (localProperties.exists()) {
+            val properties = Properties()
+            localProperties.inputStream().use { properties.load(it) }
+            properties.getProperty("agi.translation")?.let { jvmArgs("-Dagi.translation=${rootProject.file(it).absolutePath}") }
+        }
     }
 }

@@ -94,3 +94,5 @@ I nomi degli oggetti hanno la maiuscola come nell'originale; il genere servirà 
 ## 7. Risultato
 
 Il 12 dicembre 2026 la prima stesura è completa: `--import-csv` conta **1.866 testi tradotti su 1.903**; i 37 rimasti sono vuoti o fatti solo di spazi. Nessun codice `%` è diverso dall'inglese. La revisione vera si fa giocando, quando l'interprete leggerà `strings_it.json` e `objects_it.json` (fase 7).
+
+*Aggiornamento, blocco 8a:* si sono aggiunte le 20 descrizioni degli oggetti visti da vicino, che l'estrazione non trovava. I testi tradotti sono **1.886 su 1.923** e il gioco li legge. `objects_it.json` non serve: Larry non mette i nomi degli oggetti dentro le frasi ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md)).

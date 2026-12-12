@@ -14,6 +14,7 @@ class InventoryScreen(
     private val room: GameScreen,
     private val objectNames: List<String>,
     private val loadView: (Int) -> ViewResource,
+    private val interpreterText: (String) -> String = { it },
 ) : CommandGroup {
     private class Entry(val number: Int, val name: String, val row: Int, val column: Int)
 
@@ -66,7 +67,10 @@ class InventoryScreen(
     // Due oggetti per riga: uno a sinistra, l'altro allineato a destra.
     private fun carriedObjects(): List<Entry> {
         val carried = state.inventoryRooms.indices.filter { state.inventoryRoom(it) == GameState.CARRIED }
-        if (carried.isEmpty()) return listOf(Entry(0, NOTHING, FIRST_ROW, (TextScreen.COLUMNS - NOTHING.length) / 2))
+        if (carried.isEmpty()) {
+            val nothing = interpreterText("nothing")
+            return listOf(Entry(0, nothing, FIRST_ROW, centered(nothing)))
+        }
         return carried.mapIndexed { index, number ->
             val name = objectNames.getOrElse(number) { "" }
             val column = if (index % 2 == 0) 1 else TextScreen.COLUMNS - 1 - name.length
@@ -77,18 +81,21 @@ class InventoryScreen(
     private fun draw(entries: List<Entry>, selected: Int?): TextScreen {
         val screen = TextScreen()
         screen.fill(0, 0, TextScreen.ROWS - 1, TextScreen.COLUMNS - 1, WHITE)
-        screen.write("You are carrying:", column = 11, row = 0, BLACK, WHITE)
+        writeCentered(screen, "You are carrying:", row = 0)
         for ((index, entry) in entries.withIndex()) {
             val inverted = index == selected
             screen.write(entry.name, entry.column, entry.row, if (inverted) WHITE else BLACK, if (inverted) BLACK else WHITE)
         }
-        if (selected == null) {
-            screen.write("Press a key to return to the game", column = 4, row = LAST_ROW, BLACK, WHITE)
-        } else {
-            screen.write("Press ENTER to select, ESC to cancel", column = 2, row = LAST_ROW, BLACK, WHITE)
-        }
+        writeCentered(screen, if (selected == null) "Press a key to return to the game" else "Press ENTER to select, ESC to cancel", LAST_ROW)
         return screen
     }
+
+    private fun writeCentered(screen: TextScreen, english: String, row: Int) {
+        val text = interpreterText(english)
+        screen.write(text, centered(text), row, BLACK, WHITE)
+    }
+
+    private fun centered(text: String) = (TextScreen.COLUMNS - text.length) / 2
 
     // Le immagini degli oggetti sono VIEW normali, con la descrizione dentro.
     private suspend fun showCloseUp(number: Int, logic: LogicCode) {
@@ -99,7 +106,6 @@ class InventoryScreen(
     }
 
     private companion object {
-        const val NOTHING = "nothing"
         const val NO_OBJECT = 255
         const val FIRST_ROW = 2
         const val LAST_ROW = 24

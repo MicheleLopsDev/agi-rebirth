@@ -3,30 +3,36 @@ package io.github.michelelopsdev.agirebirth.engine.text
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
+import io.github.michelelopsdev.agirebirth.engine.view.readView
 
 enum class StringKind(val label: String) {
     MESSAGE("message"),
     OBJECT("object"),
+    VIEW("view"),
 }
 
-// Un testo del gioco da tradurre. L'indirizzo è la chiave che collega traduzione e originale:
-// "53.12" è il messaggio 12 della logica 53, "object.5" il nome dell'oggetto 5 dell'inventario.
+// Un testo del gioco da tradurre. L'indirizzo è la chiave che collega traduzione e originale.
 data class GameString(val address: String, val kind: StringKind, val text: String, val context: String)
 
-// Tutti i testi del gioco: prima i messaggi delle logiche in ordine, poi i nomi degli oggetti.
+// Tutti i testi del gioco: prima i messaggi delle logiche in ordine, poi i nomi degli oggetti
+// e le loro descrizioni, che stanno dentro le VIEW.
 // L'oggetto 0 è il segnaposto "?" del gioco e non si traduce.
 fun extractGameStrings(files: GameFiles): List<GameString> {
     val resources = AgiResources(files)
     val messages = resources.numbers(ResourceType.LOGIC).flatMap { logicNumber ->
         readLogicMessages(resources.logic(logicNumber)).map { message ->
-            GameString("$logicNumber.${message.number}", StringKind.MESSAGE, message.text, messageContext(logicNumber, message.text))
+            GameString(messageAddress(logicNumber, message.number), StringKind.MESSAGE, message.text, messageContext(logicNumber, message.text))
         }
     }
     val objects = files.read("object")?.let { readInventoryObjects(it) } ?: emptyList()
     val objectNames = objects.filter { it.number != 0 }.map { item ->
-        GameString("object.${item.number}", StringKind.OBJECT, item.name, objectContext(item.startRoom))
+        GameString(objectAddress(item.number), StringKind.OBJECT, item.name, objectContext(item.startRoom))
     }
-    return messages + objectNames
+    val descriptions = resources.numbers(ResourceType.VIEW).mapNotNull { number ->
+        readView(number, resources.view(number)).description
+            ?.let { GameString(viewAddress(number), StringKind.VIEW, it, "descrizione di un oggetto visto da vicino") }
+    }
+    return messages + objectNames + descriptions
 }
 
 // I codici che l'interprete sostituisce mentre stampa, per esempio %w1 o %v18.

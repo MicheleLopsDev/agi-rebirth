@@ -82,12 +82,14 @@ class GameMenu(private val state: GameState, private val keyboard: Keyboard, pri
     }
 
     private fun draw(open: Menu): MenuPicture {
+        // Nelle traduzioni le voci possono avere lunghezze diverse: si portano tutte alla stessa.
+        val width = open.items.maxOf { it.text.trimEnd().length }
         // Un menu vicino al bordo destro si sposta a sinistra quanto basta.
-        val column = minOf(open.column, LAST_COLUMN - open.items.first().text.length)
+        val column = minOf(open.column, LAST_COLUMN - width)
         return MenuPicture(
             names = menus.map { MenuLabel(it.name, row = 0, it.column, selected = it == open) },
             items = open.items.mapIndexed { index, item ->
-                MenuLabel(item.text, FIRST_ITEM_ROW + index, column, selected = index == open.selected, enabled = isEnabled(item))
+                MenuLabel(item.text.trimEnd().padEnd(width), FIRST_ITEM_ROW + index, column, selected = index == open.selected, enabled = isEnabled(item))
             },
         )
     }

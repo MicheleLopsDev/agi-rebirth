@@ -6,6 +6,8 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | L'indirizzo dei testi è **logica + messaggio** (`53.12`), `object.5` per i nomi degli oggetti e `view.101` per le loro descrizioni | Era l'opzione consigliata; fisso per una release, come l'indirizzo in Zork, e ora lo usa l'interprete |
+| 2026-12-12 | Sessione 8: le classi le scrive tutte l'assistente; **dodici posti** per i salvataggi, come nell'originale; il **quiz resta tradotto com'è**, con Alt-X per saltarlo; i **pacchetti di traduzione restano in locale**: se e dove pubblicarli si decide prima della release, perché il testo di Larry è commerciale (vedi [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#4-scelte)) | Scelta del maintainer |
 | 2026-12-12 | Sessione 7: le classi le scrive tutte l'assistente; il suono è quello di **PCjr e Tandy**, tre voci più il rumore; la fine di un suono la decide **l'interprete**, che ne conosce la durata (vedi [Sessione 7](14-sessione-7-suono.md#4-scelte)) | Scelta del maintainer |
 | 2026-12-12 | Sessione 6: le classi le scrive tutte l'assistente; i messaggi hanno l'aspetto dell'originale, dentro lo schermo 320x200 con il carattere 8x8; fino alla fase 6 un suono muto finisce subito (vedi [Sessione 6](13-sessione-6-testi-e-parser.md#4-scelte)) | Scelta del maintainer |
 | 2026-12-12 | Quando una logica aspetta il giocatore, l'interprete si ferma con le funzioni **`suspend`** e non con un thread a parte (proposta dell'assistente, si può ancora cambiare) | Un solo thread, nessun dato condiviso, uguale su PC e Android (vedi [Sessione 5](12-sessione-5-view.md#blocco-5d-fatto-e-provato-dal-maintainer)) |
@@ -29,5 +31,4 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 | Domanda | Opzioni | Consigliata |
 | --- | --- | --- |
 | Quale copia di Larry è la versione supportata? | La copia del maintainer (AGI 2.440), riconosciuta dalle impronte dei singoli file; in più la versione GOG, se ha file diversi | **La copia del maintainer**, dalle impronte dei singoli file come in Open Mutant Rebirth (vedi [Analisi](05-analisi-formato-e-larry.md#1-la-copia-del-maintainer)) |
-| Indirizzo dei testi nelle traduzioni | Numero della logica + numero del messaggio (`53.12`); il testo inglese come chiave | **Logica + messaggio**: fisso per una release, come l'indirizzo in Zork |
 | Come si gioca sul telefono? | Solo tastiera; tastiera con comandi rapidi come in Z-Machine Rebirth; anche tocco sullo schermo per camminare | Da valutare in un documento dedicato |

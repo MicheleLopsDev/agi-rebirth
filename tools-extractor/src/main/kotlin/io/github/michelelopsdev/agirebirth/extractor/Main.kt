@@ -7,6 +7,8 @@ import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.content.translationFor
+import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.logic.DisassemblyNames
 import io.github.michelelopsdev.agirebirth.engine.logic.disassembleLogic
 import io.github.michelelopsdev.agirebirth.engine.logic.readLogicCode
@@ -16,6 +18,7 @@ import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
 import io.github.michelelopsdev.agirebirth.engine.sound.readSound
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
+import io.github.michelelopsdev.agirebirth.engine.text.Translation
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
@@ -49,7 +52,7 @@ fun main(arguments: Array<String>) {
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
             println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
-            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>] [--tasti <ciclo:tasto,…>] [--scrivi \"<ciclo:frase;…>\"]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
+            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>] [--tasti <ciclo:tasto,…>] [--scrivi \"<ciclo:frase;…>\"] [--traduzione <strings_xx.json>]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --view <cartella> <numero|tutte> <png o cartella>   tutti i cel di una VIEW in PNG, un loop per riga")
             println("  --sound <cartella> <numero|tutti> <wav o cartella>   un suono in WAV, da ascoltare")
@@ -86,7 +89,19 @@ private fun extractStrings(folder: File, output: File) {
     output.writeText(catalogToJson(buildCatalog(result.game, strings)) + "\n", Charsets.UTF_8)
     val messages = strings.count { it.kind == StringKind.MESSAGE }
     val objects = strings.count { it.kind == StringKind.OBJECT }
-    println("Scritti ${strings.size} testi in ${output.path}: $messages messaggi e $objects nomi di oggetti")
+    val descriptions = strings.count { it.kind == StringKind.VIEW }
+    println("Scritti ${strings.size} testi in ${output.path}: $messages messaggi, $objects nomi di oggetti e $descriptions descrizioni")
+}
+
+private fun readTranslation(files: GameFiles, file: File): Translation {
+    val result = GameVerifier(loadSupportedGames()).verify(files)
+    val game = (result as? VerificationResult.Recognized)?.game
+    val translation = game?.let { translationFor(it, parseCatalog(readExisting(file))) }
+    if (translation == null) {
+        println("La traduzione non è per questo gioco: ${file.path}")
+        exitProcess(2)
+    }
+    return translation
 }
 
 private fun printWords(folder: File) {
@@ -243,7 +258,9 @@ private fun runGame(folder: File, cycles: String, options: List<String>) {
         println("Il numero di cicli deve essere un numero positivo, non $cycles")
         exitProcess(2)
     }
-    val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom, keys + sentences)
+    val files = readGameFolder(folder)
+    val translation = option("--traduzione")?.let { readTranslation(files, File(it)) } ?: Translation()
+    val (lines, interpreter) = runInConsole(files, count, startRoom, keys + sentences, translation)
     lines.forEach(::println)
     println("Dopo ${interpreter.cycles} cicli: stanza ${interpreter.state.variable(0)}" + if (interpreter.quit) ", gioco finito" else "")
     val written = (0 until TextScreen.ROWS).map { interpreter.texts.screen.rowText(it) }

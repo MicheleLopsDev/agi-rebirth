@@ -1,0 +1,15 @@
+{
+  "You are carrying:": "Hai con te:",
+  "nothing": "niente",
+  "Press a key to return to the game": "Premi un tasto per tornare al gioco",
+  "Press ENTER to select, ESC to cancel": "INVIO per scegliere, ESC per annullare",
+  "Press ENTER to quit.\nPress ESC to keep playing.": "Premi INVIO per uscire.\nPremi ESC per continuare.",
+  "Press ENTER to restart\nthe game.\n\nPress ESC to continue\nthis game.": "Premi INVIO per ricominciare\nda capo.\n\nPremi ESC per continuare\nquesta partita.",
+  "      Game paused.\nPress Enter to continue.": "     Gioco in pausa.\nPremi INVIO per continuare.",
+  "AGI Rebirth\nCompatible with AGI 2.440": "AGI Rebirth\nCompatibile con AGI 2.440",
+  "Score:": "Punti:",
+  "of": "di",
+  "Sound:": "Suono:",
+  "on": "sì",
+  "off": "no"
+}

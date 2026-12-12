@@ -15,6 +15,7 @@ import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
+import io.github.michelelopsdev.agirebirth.engine.text.Translation
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 
@@ -26,8 +27,9 @@ class RunningGame(
     font: Font8x8,
     startRoom: Int?,
     private val soundOutput: SoundOutput? = null,
+    translation: Translation = Translation(),
 ) : GameHost {
-    private val interpreter = newGame(files, host = this, startRoom = startRoom)
+    private val interpreter = newGame(files, host = this, startRoom = startRoom, translation = translation)
 
     private val painter = ScreenPainter(font)
 

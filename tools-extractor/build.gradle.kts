@@ -41,6 +41,8 @@ tasks.named<Test>("test") {
     if (localProperties.exists()) {
         val properties = Properties()
         localProperties.inputStream().use { properties.load(it) }
-        properties.getProperty("agi.game.dir")?.let { path -> systemProperty("agi.game.dir", rootProject.file(path).absolutePath) }
+        for (name in listOf("agi.game.dir", "agi.translation")) {
+            properties.getProperty(name)?.let { path -> systemProperty(name, rootProject.file(path).absolutePath) }
+        }
     }
 }

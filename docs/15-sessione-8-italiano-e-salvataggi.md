@@ -125,3 +125,21 @@ Nei blocchi 8a-8c l'italiano si legge direttamente da `games/lsl1/catalog`, solo
 2. Come si salva: A o B.
 3. Il quiz: A o B.
 4. I pacchetti: A o B.
+
+Scelte del maintainer: **fai tutto tu**; **dodici posti** per i salvataggi (A); **quiz tradotto com'è**, con Alt-X per saltarlo (A); **pacchetti solo in locale** fino alla decisione prima della release (A).
+
+## 9. Implementazione
+
+### Blocco 8a (fatto)
+
+- **`Translation`** (`:engine-agi`): i testi per indirizzo. Si traduce **mentre si leggono le risorse**, in `newGame`: finestre, menu e inventario non sanno in che lingua sono.
+- **Le descrizioni degli oggetti visti da vicino** mancavano dall'estrazione: stanno dentro le VIEW e non tra i messaggi. Sono 20, con indirizzo `view.101`-`view.120`. `--strings` ora le estrae, e sono tradotte nel foglio.
+- **`interpreter_it.json`** (`:content-pack`): le frasi scritte dall'interprete, cercate per testo inglese. Non sono testo del gioco, quindi stanno nell'app.
+- **`translationFor`** rifiuta la traduzione di un altro gioco o di un'altra versione.
+- **I menu** portano tutte le voci alla stessa larghezza: in italiano sono lunghe in modo diverso.
+- `--run … --traduzione <strings_xx.json>` fa girare il gioco tradotto senza finestra.
+- **Per le prove** `local.properties` ha una riga in più, `agi.translation=games/lsl1/catalog/strings_it.json`: con quella `:desktop:run` parte in italiano. Sparisce con il blocco 8d.
+
+Corretti guardando lo schermo: il fondo dell'aiuto usciva di tre lettere, "Velocità" perdeva l'ultima nella barra dei menu ("Speciale" è diventato "Opzioni"), "Arriva il capo" era attaccato al suo tasto (ora "Tasto capo").
+
+Il foglio ha **1.886 testi tradotti su 1.923**; i 37 rimasti sono vuoti o di soli spazi. **246 test**, tutti verdi; l'app Android si compila.

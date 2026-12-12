@@ -22,6 +22,8 @@ class Interpreter(
     vocabulary: Vocabulary = Vocabulary(emptyList()),
     // Solo per le prove: si esce dal titolo con Invio e si arriva qui invece che dove vuole il gioco.
     private var startRoom: Int? = null,
+    // Le frasi che scrive l'interprete, da tradurre.
+    private val interpreterText: (String) -> String = { it },
 ) {
     val screen = GameScreen()
     private val sounds = SoundCommands(state, host, loadSound)
@@ -46,11 +48,11 @@ class Interpreter(
     private val animation = Animation(state, placement)
     private val keyboard = Keyboard(state, screen, motion)
     private val clock = GameClock(state)
-    val texts = TextCommands(state, keyboard, timedHost, loadLogic, objectNames)
+    val texts = TextCommands(state, keyboard, timedHost, loadLogic, objectNames, interpreterText)
     val inputs = InputCommands(state, keyboard, timedHost, texts, vocabulary)
-    private val status = StatusLine(state, texts.screen)
+    private val status = StatusLine(state, texts.screen, interpreterText)
     private val menu = GameMenu(state, keyboard, timedHost)
-    private val inventory = InventoryScreen(state, keyboard, timedHost, texts, screen, objectNames, loadView)
+    private val inventory = InventoryScreen(state, keyboard, timedHost, texts, screen, objectNames, loadView, interpreterText)
     private val shake = ScreenShake(timedHost)
     private val objects =
         ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
@@ -60,7 +62,7 @@ class Interpreter(
         conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(timedHost::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
         host = timedHost,
         moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory, shake, sounds),
-        confirm = texts::showMessage,
+        confirm = { texts.showMessage(interpreterText(it)) },
     )
     var cycles = 0
         private set

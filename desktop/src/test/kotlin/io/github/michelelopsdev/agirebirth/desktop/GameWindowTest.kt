@@ -11,7 +11,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
+import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
+import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.content.translationFor
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.ui.GameWindow
 import io.github.michelelopsdev.agirebirth.ui.RunningGame
@@ -207,6 +210,41 @@ class GameWindowTest {
             onNodeWithText("Stanze").performClick()
             mainClock.advanceTimeBy(100)
             assertEquals(null, playing)
+        }
+    }
+
+    @Test
+    fun `il gioco in italiano`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val strings = System.getProperty("agi.translation") ?: return println("GameWindowTest saltato: manca agi.translation")
+        val files = readGameFolder(File(gameFolder))
+        val translation = translationFor(loadSupportedGames().first(), parseCatalog(File(strings).readText()))!!
+        runDesktopComposeUiTest(width = 680, height = 440) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11, translation = translation)
+            setContent { GameWindow(game, onStart = {}, onShowPictures = {}) }
+            fun press(keys: List<Key>) = keys.forEach {
+                onRoot().performKeyInput { pressKey(it) }
+                mainClock.advanceTimeBy(300)
+            }
+            mainClock.advanceTimeBy(1_000)
+            press(listOf(Key.L, Key.O, Key.O, Key.K, Key.Enter))
+            save("messaggio", session = "8a")
+            press(listOf(Key.Enter, Key.Enter))
+            game.press(AgiKey.alt('x')!!)
+            mainClock.advanceTimeBy(300)
+            press(listOf(Key.Escape))
+            save("menu-sierra", session = "8a")
+            press(listOf(Key.DirectionRight, Key.DirectionRight))
+            save("menu-azioni", session = "8a")
+            press(listOf(Key.DirectionDown, Key.Enter))
+            save("tasche", session = "8a")
+            press(listOf(Key.Enter))
+            save("oggetto", session = "8a")
+            press(listOf(Key.Enter, Key.Escape, Key.DirectionRight))
+            save("menu-speciale", session = "8a")
+            press(listOf(Key.Escape, Key.F1))
+            save("aiuto", session = "8a")
         }
     }
 

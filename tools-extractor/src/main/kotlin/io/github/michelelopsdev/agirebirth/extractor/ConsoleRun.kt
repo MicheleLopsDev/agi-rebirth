@@ -5,6 +5,7 @@ import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
 import io.github.michelelopsdev.agirebirth.engine.logic.Interpreter
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
+import io.github.michelelopsdev.agirebirth.engine.text.Translation
 import kotlinx.coroutines.runBlocking
 
 // Fa girare il gioco senza finestra per un certo numero di cicli e racconta cosa succede:
@@ -15,6 +16,7 @@ fun runInConsole(
     cycles: Int,
     startRoom: Int? = null,
     keys: List<Pair<Int, AgiKey>> = emptyList(),
+    translation: Translation = Translation(),
 ): Pair<List<String>, Interpreter> {
     val lines = mutableListOf<String>()
     var interpreter: Interpreter? = null
@@ -43,7 +45,7 @@ fun runInConsole(
             lines.add("Ciclo ${cycle()}: stanza $previous -> $room")
         }
     }
-    interpreter = newGame(files, host, startRoom)
+    interpreter = newGame(files, host, startRoom, translation)
     runBlocking {
         for (cycle in 1..cycles) {
             while (keysLeft.firstOrNull()?.let { it.first <= cycle } == true) interpreter.pressKey(keysLeft.removeFirst().second)

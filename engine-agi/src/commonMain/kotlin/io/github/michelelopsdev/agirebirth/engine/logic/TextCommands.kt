@@ -15,6 +15,7 @@ class TextCommands(
     private val host: GameHost,
     private val loadLogic: (Int) -> LogicCode,
     private val objectNames: List<String>,
+    private val interpreterText: (String) -> String = { it },
 ) : CommandGroup {
     val screen = TextScreen()
     var window: MessageWindow? = null
@@ -63,9 +64,9 @@ class TextCommands(
                 roomRow = a(0)
                 inputRow = a(1)
             }
-            "pause" -> showMessage("      Game paused.\nPress Enter to continue.")
+            "pause" -> showMessage(interpreterText("      Game paused.\nPress Enter to continue."))
             // Il gioco qui mostra la versione dell'interprete: la nostra si comporta come la 2.440.
-            "version" -> showMessage("AGI Rebirth\nCompatible with AGI 2.440")
+            "version" -> showMessage(interpreterText("AGI Rebirth\nCompatible with AGI 2.440"))
             else -> return false
         }
         return true

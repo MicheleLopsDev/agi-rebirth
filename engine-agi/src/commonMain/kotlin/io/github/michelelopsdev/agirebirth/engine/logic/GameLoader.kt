@@ -4,6 +4,7 @@ import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.sound.readSound
+import io.github.michelelopsdev.agirebirth.engine.text.Translation
 import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
@@ -11,7 +12,13 @@ import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 import io.github.michelelopsdev.agirebirth.engine.view.readView
 
 // Prepara una partita nuova dai file del gioco. Logiche, VIEW e suoni si leggono una volta sola.
-fun newGame(files: GameFiles, host: GameHost = object : GameHost {}, startRoom: Int? = null): Interpreter {
+// I testi si traducono qui, mentre si leggono: il resto dell'interprete non sa in che lingua sono.
+fun newGame(
+    files: GameFiles,
+    host: GameHost = object : GameHost {},
+    startRoom: Int? = null,
+    translation: Translation = Translation(),
+): Interpreter {
     val resources = AgiResources(files)
     val inventory = files.read("OBJECT")?.let { readInventoryObjects(it) }.orEmpty()
     val logics = mutableMapOf<Int, LogicCode>()
@@ -19,16 +26,23 @@ fun newGame(files: GameFiles, host: GameHost = object : GameHost {}, startRoom: 
     val sounds = mutableMapOf<Int, SoundResource>()
     return Interpreter(
         GameState(inventory.map { it.startRoom }),
-        loadLogic = { number -> logics.getOrPut(number) { readLogicCode(number, resources.logic(number)) } },
+        loadLogic = { number -> logics.getOrPut(number) { readLogicCode(number, resources.logic(number)).translated(translation) } },
         host = host,
         loadPicture = { number ->
             host.pictureLoaded(number)
             resources.picture(number)
         },
-        loadView = { number -> views.getOrPut(number) { readView(number, resources.view(number)) } },
+        loadView = { number -> views.getOrPut(number) { readView(number, resources.view(number)).translated(translation) } },
         loadSound = { number -> sounds.getOrPut(number) { readSound(number, resources.sound(number)) } },
-        objectNames = inventory.map { it.name },
+        objectNames = inventory.map { translation.objectName(it.number, it.name) },
         vocabulary = files.read("WORDS.TOK")?.let { readVocabulary(it) } ?: Vocabulary(emptyList()),
         startRoom = startRoom,
+        interpreterText = translation::interpreterText,
     )
 }
+
+private fun LogicCode.translated(translation: Translation) =
+    LogicCode(number, code, messages.mapValues { (message, english) -> translation.message(number, message, english) })
+
+private fun ViewResource.translated(translation: Translation) =
+    ViewResource(number, loops, description?.let { translation.viewDescription(number, it) })

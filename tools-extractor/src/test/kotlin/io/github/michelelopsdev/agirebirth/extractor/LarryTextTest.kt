@@ -1,11 +1,15 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
+import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
+import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.content.translationFor
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import io.github.michelelopsdev.agirebirth.engine.text.CARRIED_BY_PLAYER
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
+import io.github.michelelopsdev.agirebirth.engine.text.Translation
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readLogicMessages
@@ -56,22 +60,55 @@ class LarryTextTest {
     }
 
     @Test
-    fun `l'estrazione dà 1883 messaggi e 20 nomi con indirizzi diversi`() {
+    fun `l'estrazione dà 1883 messaggi, 20 nomi e 20 descrizioni con indirizzi diversi`() {
         val files = larryFiles() ?: return
         val strings = extractGameStrings(files)
         assertEquals(1883, strings.count { it.kind == StringKind.MESSAGE })
         assertEquals(20, strings.count { it.kind == StringKind.OBJECT })
+        assertEquals(20, strings.count { it.kind == StringKind.VIEW })
         assertEquals(strings.size, strings.map { it.address }.distinct().size)
         assertEquals("object.1", strings.first { it.kind == StringKind.OBJECT }.address)
     }
 
     @Test
     fun `tutti i messaggi si completano e stanno nella finestra`() {
-        val path = System.getProperty("agi.game.dir") ?: return println("LarryTextTest saltato: manca agi.game.dir")
-        val resources = AgiResources(readGameFolder(File(path)))
-        val global = readLogicCode(0, resources.logic(0)).messages
+        val files = larryFiles() ?: return
+        checkMessages(files, Translation())
+    }
+
+    @Test
+    fun `anche in italiano i messaggi si completano e stanno nella finestra`() {
+        val files = larryFiles() ?: return
+        checkMessages(files, larryTranslation() ?: return)
+    }
+
+    @Test
+    fun `la traduzione ha tutti i testi del gioco e quelli confrontati restano uguali`() {
+        val files = larryFiles() ?: return
+        val translation = larryTranslation() ?: return
+        val english = extractGameStrings(files)
+        val catalog = parseCatalog(File(System.getProperty("agi.translation")).readText())
+        assertEquals(english.map { it.address }, catalog.strings.map { it.address })
+        // I numeri di telefono si confrontano con quello che scrive il giocatore.
+        for (message in 56..59) {
+            val number = english.single { it.address == "22.$message" }.text
+            assertEquals(number, translation.message(22, message, "manca"))
+        }
+    }
+
+    private fun larryTranslation(): Translation? {
+        val path = System.getProperty("agi.translation")
+        if (path == null) println("LarryTextTest saltato: manca agi.translation in local.properties")
+        return path?.let { translationFor(loadSupportedGames().single { it.id == "lsl1" }, parseCatalog(File(it).readText())) }
+    }
+
+    private fun checkMessages(files: GameFiles, translation: Translation) {
+        val resources = AgiResources(files)
+        fun messagesOf(logic: Int) =
+            readLogicCode(logic, resources.logic(logic)).messages.mapValues { (number, text) -> translation.message(logic, number, text) }
+        val global = messagesOf(0)
         for (number in resources.numbers(ResourceType.LOGIC)) {
-            val messages = readLogicCode(number, resources.logic(number)).messages
+            val messages = messagesOf(number)
             val values = object : MessageValues {
                 override fun variable(number: Int) = 255
                 override fun string(number: Int) = "stringa"
