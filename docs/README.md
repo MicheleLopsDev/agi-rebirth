@@ -15,6 +15,7 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 9. [Sessione 3: immagini PIC e carattere 8x8](09-sessione-3-immagini.md): come è fatta una PIC, linee, riempimento, pennello, `--picture`, la finestra con le stanze e il carattere dei testi.
 10. [Sessione 4: l'interprete delle logiche](10-sessione-4-logiche.md): com'è fatto il codice di una logica, la tabella dei comandi, condizioni, `call`, cambio di stanza, `--logic` e `--run`.
 11. [Traduzione di Larry](11-traduzione-larry.md): tono, nomi, glossario, oggetti con il genere, regole tecniche e scelte fatte; la prima stesura è completa.
+12. [Sessione 5: VIEW, oggetti animati e Larry che cammina](12-sessione-5-view.md): com'è fatta una VIEW, priorità, linee di controllo, movimento, ciclo a 20 Hz e la finestra che fa girare il gioco.
 
 ## Flusso di lavoro
 

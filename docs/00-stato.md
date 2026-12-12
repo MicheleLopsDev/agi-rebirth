@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Lista di classi e risorse della sessione 5 (VIEW, oggetti animati, Larry che cammina), in quattro blocchi | [Sessione 5](12-sessione-5-view.md) |
 | 2026-12-12 | **Traduzione di Larry, prima stesura completa**: 1.866 testi su 1.903 (i restanti sono vuoti), glossario, oggetti con il genere, nessun codice `%` sbagliato; `strings_it.json` creato con `--import-csv` (fuori da git) | [Traduzione di Larry](11-traduzione-larry.md) |
 | 2026-12-12 | Sessione 4, blocco 4c: `GameHost`, ciclo del gioco, cambio di stanza, `--run`; la logica 0 di Larry entra nella stanza 1 e disegna l'immagine 1; 111 test. **Sessione 4 conclusa** | [Sessione 4](10-sessione-4-logiche.md#blocco-4c-fatto) |
 | 2026-12-12 | Sessione 4, blocco 4b: condizioni, comandi su variabili, flag, stringhe e inventario, `call` e `new.room`; i comandi non supportati si saltano e si contano; 108 test | [Sessione 4](10-sessione-4-logiche.md#blocco-4b-fatto) |
@@ -49,7 +50,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 
 1. **Il maintainer prova la finestra** (`.run/desktop.run.xml` o `gradlew :desktop:run`): scorre le stanze e guarda la riga con gli accenti.
 2. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-3. **Lista di classi della sessione 5** (fase 4: VIEW, oggetti animati, Larry che cammina).
+3. **Sessione 5**: il maintainer sceglie le classi da scrivere e come arrivare alla strada prima del parser ([Sessione 5](12-sessione-5-view.md#8-da-scegliere)).
 
 ## Decisioni aperte
 
