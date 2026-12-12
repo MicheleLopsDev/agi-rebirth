@@ -10,6 +10,8 @@ import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
 import io.github.michelelopsdev.agirebirth.engine.logic.GameState
 import io.github.michelelopsdev.agirebirth.engine.logic.LogicException
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
+import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
 import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
@@ -28,8 +30,9 @@ class RunningGame(
     startRoom: Int?,
     private val soundOutput: SoundOutput? = null,
     translation: Translation = Translation(),
+    saveSlots: SaveSlots = MemorySaveSlots(),
 ) : GameHost {
-    private val interpreter = newGame(files, host = this, startRoom = startRoom, translation = translation)
+    private val interpreter = newGame(files, host = this, startRoom = startRoom, translation = translation, saveSlots = saveSlots)
 
     private val painter = ScreenPainter(font)
 
@@ -46,7 +49,7 @@ class RunningGame(
     private var late = 0L
 
     // Il gioco aspetta la risposta a una domanda.
-    val asking: Boolean get() = interpreter.inputs.asking
+    val asking: Boolean get() = interpreter.asking
 
     fun press(key: AgiKey) = interpreter.pressKey(key)
 

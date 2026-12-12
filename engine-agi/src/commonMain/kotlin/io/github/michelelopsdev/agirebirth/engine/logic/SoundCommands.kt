@@ -10,7 +10,9 @@ class SoundCommands(
     private val host: GameHost,
     private val loadSound: (Int) -> SoundResource,
 ) : CommandGroup {
-    private var endFlag: Int? = null
+    // null quando non suona niente.
+    var endFlag: Int? = null
+        private set
     private var millisecondsLeft = 0
 
     override suspend fun execute(name: String, arguments: IntArray, logic: LogicCode): Boolean {

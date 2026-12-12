@@ -6,12 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.michelelopsdev.agirebirth.content.GameInstaller
+import io.github.michelelopsdev.agirebirth.content.SaveStore
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.translationFor
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
+import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
 import io.github.michelelopsdev.agirebirth.engine.text.Translation
 
@@ -36,6 +38,7 @@ fun App(
             files = remember(installed) { installer.installedFiles(installed) },
             soundOutput = soundOutput,
             translation = remember(installed) { translationJson?.let { translationFor(installed, parseCatalog(it)) } ?: Translation() },
+            saveSlots = remember(installed) { SaveStore(dataFolder, installed) },
         )
         return
     }
@@ -49,11 +52,11 @@ fun App(
 
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
 @Composable
-private fun InstalledGame(files: GameFiles, soundOutput: SoundOutput?, translation: Translation) {
+private fun InstalledGame(files: GameFiles, soundOutput: SoundOutput?, translation: Translation, saveSlots: SaveSlots) {
     val font = remember { loadGameFont() }
-    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, font, startRoom = null, soundOutput, translation)) }
+    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, font, startRoom = null, soundOutput, translation, saveSlots)) }
     fun start(room: Int?) {
-        game = RunningGame(files, font, room, soundOutput, translation)
+        game = RunningGame(files, font, room, soundOutput, translation, saveSlots)
     }
     val running = game
     if (running != null) {

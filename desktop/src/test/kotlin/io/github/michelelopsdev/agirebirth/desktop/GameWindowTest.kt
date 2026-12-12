@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import io.github.michelelopsdev.agirebirth.content.SaveStore
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
@@ -25,6 +26,7 @@ import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import java.io.File
 import javax.imageio.ImageIO
+import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -245,6 +247,50 @@ class GameWindowTest {
             save("menu-speciale", session = "8a")
             press(listOf(Key.Escape, Key.F1))
             save("aiuto", session = "8a")
+        }
+    }
+
+    @Test
+    fun `si salva, si chiude la finestra e si riprende dal titolo`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val strings = System.getProperty("agi.translation") ?: return println("GameWindowTest saltato: manca agi.translation")
+        val files = readGameFolder(File(gameFolder))
+        val larry = loadSupportedGames().first()
+        val translation = translationFor(larry, parseCatalog(File(strings).readText()))!!
+        val dataFolder = createTempDirectory("agi-saves").toFile()
+
+        fun inWindow(startRoom: Int?, play: DesktopComposeUiTest.(RunningGame, (Key) -> Unit) -> Unit) =
+            runDesktopComposeUiTest(width = 680, height = 440) {
+                mainClock.autoAdvance = false
+                val game = RunningGame(files, loadGameFont(), startRoom, translation = translation, saveSlots = SaveStore(dataFolder.path, larry))
+                setContent { GameWindow(game, onStart = {}, onShowPictures = {}) }
+                mainClock.advanceTimeBy(2_000)
+                play(game) { key ->
+                    onRoot().performKeyInput { pressKey(key) }
+                    mainClock.advanceTimeBy(300)
+                }
+            }
+        try {
+            inWindow(startRoom = 11) { _, press ->
+                listOf(Key.F5, Key.DirectionDown).forEach(press)
+                save("posti", session = "8c")
+                listOf(Key.Enter, Key.S, Key.T, Key.R, Key.A, Key.D, Key.A).forEach(press)
+                save("descrizione", session = "8c")
+                press(Key.Enter)
+                save("salvata", session = "8c")
+            }
+            inWindow(startRoom = null) { game, press ->
+                onNodeWithText("Stanza 1").assertExists()
+                game.press(AgiKey.alt('x')!!)
+                mainClock.advanceTimeBy(300)
+                press(Key.F7)
+                save("riprendi", session = "8c")
+                press(Key.Enter)
+                onNodeWithText("Stanza 11").assertExists()
+                save("ripresa", session = "8c")
+            }
+        } finally {
+            dataFolder.deleteRecursively()
         }
     }
 

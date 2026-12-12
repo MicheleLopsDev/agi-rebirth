@@ -1,5 +1,6 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
+import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
 import io.github.michelelopsdev.agirebirth.engine.text.PlayerWord
 
 // Lo stato del gioco: è tutto qui, per questo i salvataggi di AGI sono piccoli.
@@ -47,6 +48,21 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
         controllers.fill(false)
         playerWords = emptyList()
         firstInventoryRooms.copyInto(inventoryRooms)
+    }
+
+    // I comandi scritti e i tasti premuti prima di salvare non valgono più: se no "save" salverebbe di nuovo.
+    // Il flag 12 dice alle logiche che la partita è appena stata ripresa.
+    fun restore(saved: SavedGame) {
+        restart()
+        saved.variables.forEachIndexed(::setVariable)
+        saved.flags.forEach { setFlag(it, true) }
+        saved.strings.forEachIndexed { index, text -> strings[index] = text }
+        saved.inventoryRooms.forEachIndexed(::setInventoryRoom)
+        setFlag(PLAYER_COMMAND_FLAG, false)
+        setFlag(SAID_ACCEPTED_FLAG, false)
+        setVariable(KEY_PRESSED, 0)
+        setVariable(UNKNOWN_WORD, 0)
+        setFlag(RESTORE_FLAG, true)
     }
 
     companion object {

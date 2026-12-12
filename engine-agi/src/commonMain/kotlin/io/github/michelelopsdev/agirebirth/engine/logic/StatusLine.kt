@@ -9,7 +9,8 @@ class StatusLine(
     private val screen: TextScreen,
     private val interpreterText: (String) -> String = { it },
 ) : CommandGroup {
-    private var visible = false
+    var visible = false
+        private set
     private var shown = ""
 
     override suspend fun execute(name: String, arguments: IntArray, logic: LogicCode): Boolean {
@@ -20,6 +21,11 @@ class StatusLine(
         }
         redraw()
         return true
+    }
+
+    fun restore(wasVisible: Boolean) {
+        visible = wasVisible
+        redraw()
     }
 
     fun refresh() {

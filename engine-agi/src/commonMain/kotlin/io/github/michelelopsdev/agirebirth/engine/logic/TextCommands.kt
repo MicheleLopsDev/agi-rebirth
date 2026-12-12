@@ -81,8 +81,26 @@ class TextCommands(
         return accepted
     }
 
+    // Una finestra con righe già pronte. Non aspetta: ai tasti pensa chi la apre.
+    fun showWindow(lines: List<String>) {
+        window = messageWindow(lines)
+    }
+
     fun closeWindow() {
         window = null
+    }
+
+    fun settings() = mapOf("roomRow" to roomRow, "inputRow" to inputRow, "foreground" to foreground, "background" to background)
+
+    // Quello che era scritto sullo schermo non si salva: lo riscrive il gioco.
+    fun restore(settings: Map<String, Int>) {
+        roomRow = settings.getValue("roomRow")
+        inputRow = settings.getValue("inputRow")
+        foreground = settings.getValue("foreground")
+        background = settings.getValue("background")
+        textOnly = false
+        screen.erase()
+        closeWindow()
     }
 
     // La stanza nuova copre tutto quello che era scritto al suo posto.

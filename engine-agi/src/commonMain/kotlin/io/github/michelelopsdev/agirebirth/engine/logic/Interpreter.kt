@@ -1,6 +1,8 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
+import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.text.CommandTranslator
@@ -26,6 +28,7 @@ class Interpreter(
     // Le frasi che scrive l'interprete, da tradurre.
     private val interpreterText: (String) -> String = { it },
     commandTranslator: CommandTranslator = CommandTranslator(),
+    saveSlots: SaveSlots = MemorySaveSlots(),
 ) {
     val screen = GameScreen()
     private val sounds = SoundCommands(state, host, loadSound)
@@ -58,14 +61,28 @@ class Interpreter(
     private val shake = ScreenShake(timedHost)
     private val objects =
         ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
-    private val logics = LogicInterpreter(
+    private val logics: LogicInterpreter = LogicInterpreter(
         state,
         loadLogic,
         conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(timedHost::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
         host = timedHost,
-        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory, shake, sounds),
+        moreCommands = listOf(
+            CommandGroup { name, arguments, _ -> objects.execute(name, arguments) },
+            CommandGroup { name, arguments, logic -> saves.execute(name, arguments, logic) },
+            texts, inputs, status, menu, inventory, shake, sounds,
+        ),
         confirm = { texts.showMessage(interpreterText(it)) },
+        restoreGame = { saves.restore() },
     )
+    private val saves: SaveCommands = SaveCommands(
+        state, keyboard, timedHost, texts,
+        GameSaver(state, screen, motion, objects, texts, inputs, status, sounds, logics, menu, loadView),
+        saveSlots, interpreterText,
+    )
+
+    // Chi gioca sta scrivendo una risposta e non muovendo Larry.
+    val asking: Boolean get() = inputs.asking || saves.asking
+
     var cycles = 0
         private set
     var quit = false
@@ -139,7 +156,7 @@ class Interpreter(
         } while (inputs.enabled && key != AgiKey.ENTER)
     }
 
-    // Dopo un cambio di stanza la logica 0 riparte subito, nello stesso ciclo.
+    // Dopo un cambio di stanza o una partita ripresa la logica 0 riparte subito, nello stesso ciclo.
     // Restituisce false se il ciclo finisce qui, perché il gioco è finito o ricomincia.
     private suspend fun runLogics(): Boolean {
         repeat(MAX_ROOM_CHANGES) {
@@ -154,6 +171,8 @@ class Interpreter(
                     restart()
                     return false
                 }
+                // La stanza è già pronta: la logica 0 trova il flag 12 acceso.
+                RunResult.Restored -> Unit
                 is RunResult.NewRoom -> enterRoom(nextRoom(result.room))
             }
         }

@@ -9,10 +9,12 @@ sealed interface RunResult {
     data object Quit : RunResult
 
     data object Restart : RunResult
+
+    data object Restored : RunResult
 }
 
-// Esegue una logica e quelle che chiama. Si ferma alla fine, a return, a new.room, a quit o a
-// restart.game: gli ultimi tre fermano anche tutte le logiche che stavano aspettando.
+// Esegue una logica e quelle che chiama. Si ferma alla fine, a return, a new.room, a quit, a
+// restart.game o a una partita ripresa: gli ultimi quattro fermano anche tutte le logiche che stavano aspettando.
 class LogicInterpreter(
     private val state: GameState,
     private val loadLogic: (Int) -> LogicCode,
@@ -22,12 +24,14 @@ class LogicInterpreter(
     private val moreCommands: List<CommandGroup> = emptyList(),
     // Fa una domanda a chi gioca e dice se ha risposto con Invio.
     private val confirm: suspend (String) -> Boolean = { true },
+    // restore.game: dice se la partita è cambiata.
+    private val restoreGame: suspend () -> Boolean = { false },
 ) {
     // I comandi saltati perché non ancora supportati, con quante volte.
     val skipped = mutableMapOf<String, Int>()
 
     // Dove ricomincia una logica che ha chiesto di non ripartire dall'inizio con set.scan.start.
-    private val startPositions = mutableMapOf<Int, Int>()
+    val startPositions = mutableMapOf<Int, Int>()
 
     fun forgetStartPositions() = startPositions.clear()
 
@@ -78,6 +82,7 @@ class LogicInterpreter(
                     confirm("Press ENTER to restart\nthe game.\n\nPress ESC to continue\nthis game.")
                 return if (sure) RunResult.Restart else null
             }
+            "restore.game" -> return if (restoreGame()) RunResult.Restored else null
             "call", "call.v" -> {
                 val number = if (name == "call") arguments[0] else state.variable(arguments[0])
                 val result = run(number, depth + 1)

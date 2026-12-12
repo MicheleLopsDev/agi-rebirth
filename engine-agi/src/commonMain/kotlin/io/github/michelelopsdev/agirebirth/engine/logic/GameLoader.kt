@@ -2,6 +2,8 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
+import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.sound.readSound
 import io.github.michelelopsdev.agirebirth.engine.text.Translation
@@ -18,6 +20,7 @@ fun newGame(
     host: GameHost = object : GameHost {},
     startRoom: Int? = null,
     translation: Translation = Translation(),
+    saveSlots: SaveSlots = MemorySaveSlots(),
 ): Interpreter {
     val resources = AgiResources(files)
     val inventory = files.read("OBJECT")?.let { readInventoryObjects(it) }.orEmpty()
@@ -39,6 +42,7 @@ fun newGame(
         startRoom = startRoom,
         interpreterText = translation::interpreterText,
         commandTranslator = translation.commands,
+        saveSlots = saveSlots,
     )
 }
 

@@ -83,6 +83,12 @@ class InputCommands(
         lastCommand = ""
     }
 
+    fun restore(wasEnabled: Boolean) {
+        restart()
+        enabled = wasEnabled
+        redraw()
+    }
+
     fun redraw() {
         if (!enabled) return
         texts.clearRow(texts.inputRow)

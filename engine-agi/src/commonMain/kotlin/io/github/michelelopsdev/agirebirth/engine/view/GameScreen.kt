@@ -63,7 +63,8 @@ class GameScreen {
 
     // Incolla un cel nella stanza per sempre. Con priorità 0 decide la riga dei piedi.
     // margin da 0 a 3 disegna intorno ai piedi una linea di controllo; oltre il 3 nessuna.
-    fun addToPicture(view: ViewResource, loop: Int, cel: Int, x: Int, y: Int, priority: Int, margin: Int) {
+    // Restituisce l'oggetto incollato: può essere finito un po' più in là, se il posto era occupato.
+    fun addToPicture(view: ViewResource, loop: Int, cel: Int, x: Int, y: Int, priority: Int, margin: Int): AnimatedObject {
         val item = AnimatedObject(number = -1)
         item.changeView(view)
         item.changeLoop(loop)
@@ -77,6 +78,7 @@ class GameScreen {
         item.priority = if (priority == 0) PriorityBands.priorityOf(item.y) else priority
         item.cel?.let { drawCel(background, it, item.x, item.y, item.priority) }
         if (margin <= LAST_MARGIN) drawFootBox(item, margin)
+        return item
     }
 
     // Il riquadro occupa le righe della stessa banda di priorità dei piedi, al massimo quanto è alto il cel.

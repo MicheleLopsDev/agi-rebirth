@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 8, blocco 8c: i salvataggi in dodici posti, con descrizione; si riprende anche dopo aver chiuso la finestra; 270 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8c-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8b: i comandi in italiano (982 voci); la partita di prova si gioca in italiano; 255 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8b-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8a: il gioco parla italiano (messaggi, menu, inventario, descrizioni); 246 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8a-fatto) |
 | 2026-12-12 | Lista di classi e risorse della sessione 8 (italiano e salvataggi), in quattro blocchi | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md) |
@@ -67,7 +68,7 @@ La sessione 8: l'italiano e i salvataggi.
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Sessione 8, blocco 8c**: i salvataggi ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md#7-blocchi)). Poi 8d (pacchetto e lingua).
+2. **Sessione 8, blocco 8d**: il pacchetto di traduzione e la scelta della lingua ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md#7-blocchi)).
 
 ## Decisioni aperte
 

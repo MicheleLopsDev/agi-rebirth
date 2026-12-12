@@ -1,12 +1,16 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
+import io.github.michelelopsdev.agirebirth.content.SaveStore
+import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import java.io.File
+import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 // Il primo pezzo del gioco, giocato davvero: la strada, il bar, il corridoio, il bagno e il retro.
 // Serve agi.game.dir in local.properties.
@@ -24,11 +28,43 @@ class LarryPlayTest {
     fun `lo stesso pezzo con i comandi in italiano`() {
         val path = System.getProperty("agi.game.dir") ?: return println("LarryPlayTest saltato: manca agi.game.dir")
         val larry = LarryPlayer(File(path), startRoom = 11, larryTranslation() ?: return)
-        larry.fromStreetToStairsInItalian()
+        larry.fromStreetToBarInItalian()
+        larry.fromBarToStairsInItalian()
         assertEquals(20, larry.score)
     }
 
-    private fun LarryPlayer.fromStreetToStairsInItalian() {
+    @Test
+    fun `si salva al bar, si chiude e si finisce in una partita nuova`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryPlayTest saltato: manca agi.game.dir")
+        val translation = larryTranslation() ?: return
+        val dataFolder = createTempDirectory("agi-saves").toFile()
+        try {
+            val slots = SaveStore(dataFolder.path, loadSupportedGames().single { it.id == "lsl1" })
+            val first = LarryPlayer(File(path), startRoom = 11, translation, slots)
+            first.fromStreetToBarInItalian()
+            first.type("salva")
+            first.photo("prima-di-salvare")
+            assertEquals("Punti:1", slots.descriptions().first())
+            val saved = first.picture()
+
+            // L'altra partita è in un'altra stanza e non sa niente della prima.
+            val second = LarryPlayer(File(path), startRoom = 31, translation, slots)
+            // Il gioco fa riprendere solo chi ha passato il quiz o lo ha saltato con Alt-X.
+            second.press(AgiKey.alt('x')!!)
+            second.press(AgiKey.function(7))
+            second.photo("ripresa")
+            assertEquals(15, second.room)
+            // Qualche punto può cambiare: in un ciclo la gente al bar si muove.
+            val different = saved.indices.count { saved[it] != second.picture()[it] }
+            assertTrue(different < saved.size / 100, "Punti diversi: $different")
+            second.fromBarToStairsInItalian()
+            assertEquals(20, second.score)
+        } finally {
+            dataFolder.deleteRecursively()
+        }
+    }
+
+    private fun LarryPlayer.fromStreetToBarInItalian() {
         walkTo(52..68, 132..135)
         type("apri la porta")
         waitUntil("il bar") { room == 15 }
@@ -40,7 +76,9 @@ class LarryPlayTest {
         waitUntil("il whisky") { messages.last().contains("Non bevi il whisky") }
         waitUntil("la fine dell'ordine") { variable(65) == 0 }
         type("alzati")
+    }
 
+    private fun LarryPlayer.fromBarToStairsInItalian() {
         walkTo(30..48, 100..101)
         press(AgiKey.UP_RIGHT)
         waitUntil("il corridoio") { room == 14 }

@@ -156,3 +156,17 @@ Il foglio ha **1.886 testi tradotti su 1.923**; i 37 rimasti sono vuoti o di sol
 Limiti: la parola d'ordine resta "Ken sent me", come la scrive il muro del bagno (va bene anche "mi manda Ken"). Coprire le parole non vuol dire coprire ogni frase: quelle strane si scoprono giocando e si aggiungono al file.
 
 **255 test**, tutti verdi; l'app Android si compila.
+
+### Blocco 8c (fatto)
+
+- **`SavedGame`** (`:engine-agi`, `save`): variabili, flag, stringhe, stanze degli oggetti, oggetti animati e poche impostazioni. Solo numeri e testi, così il motore resta senza librerie. I menu non si salvano: li prepara il gioco all'avvio.
+- **`SavedObject.kt`**: un oggetto animato ha più di 30 proprietà. Stanno in **una lista sola**, usata sia per salvare sia per riprendere: non si può dimenticarne una da una parte. Gli oggetti mai usati non si salvano.
+- **`PictureHistory`**: i comandi che hanno disegnato la stanza. Per `add.to.pic` tiene il posto in cui l'oggetto è finito davvero, perché il gioco può spostarlo se è occupato.
+- **`GameSaver`** (in più rispetto alla lista): prende la partita e la rimette a posto. Dopo, la logica 0 riparte nello stesso ciclo con il flag 12 acceso.
+- **`SaveCommands`**: la finestra con i dodici posti, la descrizione (fino a 30 lettere; vuota diventa "Punti:20") e la conferma, **solo quando si sostituisce una partita**. L'originale la chiede sempre. Riprendendo, i posti vuoti si saltano.
+- **`SaveStore`** (`:content-pack`): un file JSON per posto, in `<cartella dei dati>/saves/lsl1/1.json`. Un file rovinato o di un'altra versione si vede come "???" e non si carica; sopra ci si può salvare.
+- **La musica** non riprende: per il gioco è come se fosse finita, altrimenti chi aspetta la fine si bloccherebbe.
+
+**Dal titolo F7 non funziona subito**: è il gioco che lo attiva solo dopo il quiz. Chi torna preme **Alt-X e poi F7**, senza rispondere alle domande. Vale anche partendo con "Dalla strada".
+
+La prova più importante: la partita italiana si salva al bar, si riprende in un'altra partita che sta in un'altra stanza, e si finisce con gli stessi 20 punti. **270 test**, tutti verdi; l'app Android si compila.

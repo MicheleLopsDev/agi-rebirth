@@ -5,6 +5,7 @@ import io.github.michelelopsdev.agirebirth.engine.view.CycleKind
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.MotionKind
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
+import io.github.michelelopsdev.agirebirth.engine.view.PictureHistory
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 import kotlin.math.abs
 
@@ -19,6 +20,8 @@ class ObjectCommands(
     private val loadView: (Int) -> ViewResource,
     private val onPictureShown: () -> Unit = {},
 ) {
+    val history = PictureHistory()
+
     // Come Commands: dice se conosce il comando.
     fun execute(name: String, arguments: IntArray): Boolean {
         fun a(index: Int) = arguments[index]
@@ -26,14 +29,14 @@ class ObjectCommands(
         fun setV(index: Int, value: Int) = state.setVariable(arguments[index], value)
         fun item(index: Int = 0) = screen.objects[arguments[index]]
         when (name) {
-            "draw.pic" -> screen.drawPicture(loadPicture(v(0)))
-            "overlay.pic" -> screen.overlayPicture(loadPicture(v(0)))
+            "draw.pic" -> drawPicture(v(0))
+            "overlay.pic" -> overlayPicture(v(0))
             "show.pic" -> {
                 onPictureShown()
                 screen.showPicture()
             }
-            "add.to.pic" -> addToPicture(arguments)
-            "add.to.pic.v" -> addToPicture(IntArray(arguments.size) { v(it) })
+            "add.to.pic" -> addToPicture(arguments.toList())
+            "add.to.pic.v" -> addToPicture(List(arguments.size) { v(it) })
 
             "animate.obj" -> item().startAnimating()
             "unanimate.all" -> screen.objects.forEach {
@@ -177,8 +180,34 @@ class ObjectCommands(
     }
 
     // Gli argomenti sono VIEW, loop, cel, x, y, priorità e margine.
-    private fun addToPicture(values: IntArray) =
-        screen.addToPicture(loadView(values[0]), values[1], values[2], values[3], values[4], values[5], values[6])
+    // Nella storia va il posto in cui è finito davvero.
+    private fun addToPicture(values: List<Int>) {
+        val (view, loop, cel, x, y) = values
+        val (priority, margin) = values.drop(5)
+        val added = screen.addToPicture(loadView(view), loop, cel, x, y, priority, margin)
+        history.added(listOf(view, loop, cel, added.x, added.y, priority, margin))
+    }
+
+    private fun drawPicture(number: Int) {
+        screen.drawPicture(loadPicture(number))
+        history.drawn(number)
+    }
+
+    private fun overlayPicture(number: Int) {
+        screen.overlayPicture(loadPicture(number))
+        history.overlaid(number)
+    }
+
+    // Per riprendere una partita: rifà la stanza un passo alla volta.
+    fun drawAgain(steps: List<List<Int>>) {
+        for (step in steps) {
+            when (step.first()) {
+                PictureHistory.DRAW -> drawPicture(step[1])
+                PictureHistory.OVERLAY -> overlayPicture(step[1])
+                PictureHistory.ADD -> addToPicture(step.drop(1))
+            }
+        }
+    }
 
     // La distanza tra i piedi, in orizzontale più in verticale; 255 se uno dei due non si vede.
     private fun distance(first: AnimatedObject, second: AnimatedObject): Int {

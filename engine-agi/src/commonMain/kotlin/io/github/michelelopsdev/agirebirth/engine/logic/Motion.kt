@@ -10,6 +10,8 @@ import kotlin.random.Random
 
 // Il rettangolo di block: chi è fuori non entra e chi è dentro non esce.
 class Block(private val left: Int, private val top: Int, private val right: Int, private val bottom: Int) {
+    val edges get() = listOf(left, top, right, bottom)
+
     fun contains(x: Int, y: Int): Boolean = x > left && x < right && y > top && y < bottom
 }
 

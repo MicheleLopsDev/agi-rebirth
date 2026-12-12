@@ -8,6 +8,8 @@ import io.github.michelelopsdev.agirebirth.engine.logic.GameState
 import io.github.michelelopsdev.agirebirth.engine.logic.Interpreter
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
+import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.text.Translation
@@ -20,7 +22,7 @@ import kotlinx.coroutines.runBlocking
 
 // Gioca a Larry al posto di una persona: scrive comandi, cammina fino a un posto e aspetta.
 // Se qualcosa non succede in tempo si ferma e racconta gli ultimi messaggi.
-class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = Translation()) {
+class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = Translation(), saveSlots: SaveSlots = MemorySaveSlots()) {
     val messages = mutableListOf<String>()
     private val host = object : GameHost {
         override val skipsMessages = true
@@ -29,7 +31,7 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
         }
         override suspend fun waitingForKey() = game.pressKey(AgiKey.ENTER)
     }
-    val game: Interpreter = newGame(readGameFolder(gameFolder), host, startRoom, translation)
+    val game: Interpreter = newGame(readGameFolder(gameFolder), host, startRoom, translation, saveSlots)
     private val painter = ScreenPainter(loadGameFont())
     private val ego get() = game.screen.objects[GameScreen.EGO]
     val room get() = variable(GameState.ROOM)
@@ -114,6 +116,8 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
         }
         return 0
     }
+
+    fun picture(): ByteArray = game.paint(painter)
 
     // Salva lo schermo in tools-extractor/build/partita, per guardare la scena.
     fun photo(name: String) {
