@@ -14,6 +14,7 @@ import io.github.michelelopsdev.agirebirth.engine.picture.renderPicture
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
+import io.github.michelelopsdev.agirebirth.engine.sound.readSound
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
@@ -37,6 +38,7 @@ fun main(arguments: Array<String>) {
             runGame(folder, arguments[2], arguments.drop(3))
         command == "--picture" && folder != null && arguments.size == 4 -> savePicture(folder, arguments[2], File(arguments[3]))
         command == "--view" && folder != null && arguments.size == 4 -> saveView(folder, arguments[2], File(arguments[3]))
+        command == "--sound" && folder != null && arguments.size == 4 -> saveSound(folder, arguments[2], File(arguments[3]))
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
         command == "--import-csv" && arguments.size == 5 ->
             importSheet(File(arguments[1]), File(arguments[2]), arguments[3], File(arguments[4]))
@@ -50,6 +52,7 @@ fun main(arguments: Array<String>) {
             println("  --run <cartella> <cicli> [<png>] [--stanza <numero>] [--tasti <ciclo:tasto,…>] [--scrivi \"<ciclo:frase;…>\"]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --view <cartella> <numero|tutte> <png o cartella>   tutti i cel di una VIEW in PNG, un loop per riga")
+            println("  --sound <cartella> <numero|tutti> <wav o cartella>   un suono in WAV, da ascoltare")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
             exitProcess(1)
@@ -165,6 +168,26 @@ private fun saveView(folder: File, which: String, output: File) {
     output.absoluteFile.parentFile.mkdirs()
     ImageIO.write(image(number), "png", output)
     println("Salvata la VIEW $number in ${output.path}")
+}
+
+// "tutti" salva ogni suono nella cartella data, con il nome sound-<numero>.wav.
+private fun saveSound(folder: File, which: String, output: File) {
+    val resources = AgiResources(readGameFolder(folder))
+    if (which == "tutti") {
+        output.mkdirs()
+        val numbers = resources.numbers(ResourceType.SOUND)
+        for (number in numbers) saveWav(readSound(number, resources.sound(number)), File(output, "sound-%03d.wav".format(number)))
+        println("Salvati ${numbers.size} suoni in ${output.path}")
+        return
+    }
+    val number = which.toIntOrNull()
+    if (number == null || !resources.has(ResourceType.SOUND, number)) {
+        println("Non c'è il suono $which. I suoni sono: ${resources.numbers(ResourceType.SOUND).joinToString(", ")}")
+        exitProcess(2)
+    }
+    output.absoluteFile.parentFile.mkdirs()
+    saveWav(readSound(number, resources.sound(number)), output)
+    println("Salvato il suono $number in ${output.path}")
 }
 
 // Con un numero scrive la logica sullo schermo o nel file dato; con "tutte" un file per logica nella cartella.

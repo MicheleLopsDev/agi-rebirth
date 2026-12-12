@@ -26,7 +26,7 @@ Nelle logiche: `sound` e `stop.sound` sono gli unici due comandi da fare. `load.
 - **Il suono** è un'onda quadra; il rumore viene da un registro che scorre, e per questo è sempre uguale.
 - **Un suono alla volta**: se ne comincia uno nuovo, quello di prima si ferma.
 - **`sound(21, f52)`** fa partire il suono 21 e accende il flag 52 quando finisce.
-- **Con il suono spento** (F2, flag 9) il flag si accende subito. Lo fa capire la logica del bar: quando il flag 9 è spento rimette giù il flag 52 e conta da sola il tempo del juke-box.
+- **Con il suono spento** (F2, flag 9) il flag si accende subito, come conferma ScummVM. Lo fa capire anche la logica del bar: quando il flag 9 è spento rimette giù il flag 52 e conta da sola il tempo del juke-box.
 
 Due cose da controllare in ScummVM (`sound.cpp`, `sound_pcjr.cpp`) prima di scrivere il codice: se il volume di una nota cala da solo mentre suona, e quando un cambio di stanza ferma la musica.
 
@@ -97,3 +97,25 @@ Due blocchi bastano. Alla fine di ognuno mi fermo, mando un resoconto breve e as
 1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **1 `SoundResource`** (leggere byte, pochi casi) o la **2 `ToneGenerator`** (poche righe, e il risultato si ascolta).
 2. Che suono ha: A o B.
 3. Chi decide che un suono è finito: A o B.
+
+Scelte del maintainer: **fai tutto tu**, suono **PCjr e Tandy** (A), la fine la decide **l'interprete** (A).
+
+## 9. Implementazione
+
+### Blocco 7a (fatto)
+
+Regole prese da `sound_pcjr.cpp` di ScummVM. Le cose meno ovvie:
+
+- **Il volume di una nota non cala da solo**: lo fanno gli interpreti dalla versione 2.900 in su, e Larry usa la 2.440.
+- **Le note più forti si abbassano di due gradi**: ScummVM lo fa con tutti i volumi sotto l'8, e qui è uguale.
+- **Il rumore** è un registro di 17 bit che parte sempre dallo stesso valore: per questo lo stesso rumore è sempre identico.
+- **Le note alte fischiano** se si guarda l'onda una volta sola per campione. Qui si fa la media di 4 passi: è una scelta nostra, ScummVM non lo fa.
+
+Fatto:
+
+- `readSound`, `WaveGenerator` con `ToneGenerator` e `NoiseGenerator` nello stesso file, e `SoundMixer`.
+- `SoundMixer` dà i campioni **un pezzo alla volta**: nel gioco una musica di un minuto deve partire subito, senza prepararla tutta prima.
+- `--sound <cartella> <numero|tutti> <wav o cartella>`: i 28 suoni di Larry sono in `games/lsl1/sounds`, fuori da git.
+- **230 test**, tutti verdi; l'app Android si compila. Durate, altezza delle note e volume sono controllati dai test; **come suonano lo può dire solo chi li ascolta**.
+
+Per il blocco 7b, da ScummVM: un suono nuovo, `stop.sound`, `quit` e `restart.game` fermano quello che sta suonando **e accendono il suo flag**; `sound` spegne il proprio flag quando parte. Resta da controllare il cambio di stanza.
