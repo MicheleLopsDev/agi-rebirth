@@ -76,7 +76,7 @@ class TextCommands(
     suspend fun showMessage(text: String): Boolean {
         window = messageWindow(wrapText(text, MessageWindow.DEFAULT_WIDTH))
         host.messageShown(text)
-        val accepted = host.skipsMessages || waitUntilRead()
+        val accepted = host.skipsMessages || keyboard.whileBlocked { waitUntilRead() }
         window = null
         return accepted
     }
@@ -121,7 +121,7 @@ class TextCommands(
             return
         }
         // v21 conta i mezzi secondi dopo i quali la finestra si chiude da sola; 0 vuol dire mai.
-        if (!host.skipsMessages) waitUntilRead(limit = state.variable(GameState.WINDOW_SECONDS) * 500)
+        if (!host.skipsMessages) keyboard.whileBlocked { waitUntilRead(limit = state.variable(GameState.WINDOW_SECONDS) * 500) }
         window = null
         state.setVariable(GameState.WINDOW_SECONDS, 0)
     }

@@ -14,10 +14,16 @@ import io.github.michelelopsdev.agirebirth.ui.App
 
 class MainActivity : ComponentActivity() {
     private var onFolderPicked: ((GameFiles) -> Unit)? = null
+    private var onTranslationPicked: ((ByteArray) -> Unit)? = null
 
     // Il selettore di sistema (Storage Access Framework): memoria interna o SD, senza chiedere permessi.
     private val openFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
         if (folder != null) onFolderPicked?.invoke(readGameFolder(contentResolver, folder))
+    }
+
+    private val openTranslation = registerForActivityResult(ActivityResultContracts.OpenDocument()) { file ->
+        val content = file?.let { contentResolver.openInputStream(it)?.use { stream -> stream.readBytes() } }
+        if (content != null) onTranslationPicked?.invoke(content)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +37,11 @@ class MainActivity : ComponentActivity() {
                 pickGameFolder = { onPicked ->
                     onFolderPicked = onPicked
                     openFolder.launch(null)
+                },
+                pickTranslation = { onPicked ->
+                    onTranslationPicked = onPicked
+                    // Gli zip non hanno lo stesso tipo su tutti i telefoni: si può scegliere qualunque file.
+                    openTranslation.launch(arrayOf("*/*"))
                 },
                 touch = true,
             )

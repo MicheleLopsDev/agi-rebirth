@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import io.github.michelelopsdev.agirebirth.content.HelpSection
 
 // Il gioco che gira: in alto i comandi per le prove, sotto lo schermo. Le frecce e il tastierino
 // muovono Larry; la stessa freccia premuta di nuovo lo ferma, come nell'originale.
@@ -33,13 +34,12 @@ fun GameWindow(
     // L'elenco dei giochi copre la finestra: il gioco aspetta.
     covered: Boolean = false,
     onShowLibrary: (() -> Unit)? = null,
+    help: List<HelpSection> = emptyList(),
 ) {
+    var showHelp by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     LaunchedEffect(game) { game.run() }
-    LaunchedEffect(game, covered) {
-        game.paused = covered
-        if (covered) game.silence()
-    }
+    LaunchedEffect(game, covered, showHelp) { game.paused = covered || showHelp }
 
     Column(Modifier.fillMaxSize().background(Color.Black).keyboardFor(game)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -48,12 +48,14 @@ fun GameWindow(
             TopCommand("Dalla strada") { onStart(STREET) }
             TopCommand("Stanze", onShowPictures)
             if (languages != null) TopCommand("Lingua: ${languageName(languages.current)}") { showLanguages = !showLanguages }
+            if (help.isNotEmpty()) TopCommand("Aiuto") { showHelp = !showHelp }
             BasicText(game.ended ?: "Stanza ${game.room}", style = TextStyle(color = Color.White))
         }
         // Il gioco va avanti sotto: fermarlo a metà di una logica lo romperebbe.
         Box {
             PixelImage(game.image, Modifier.fillMaxSize())
             if (languages != null && showLanguages) LanguageRow(languages)
+            if (showHelp) HelpScreen(help.filter { it.device != "phone" }) { showHelp = false }
         }
     }
 }

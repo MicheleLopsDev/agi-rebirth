@@ -6,7 +6,7 @@ import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
@@ -76,7 +76,7 @@ class InputCommandsTest {
         keyboard.press(AgiKey.ENTER)
         run("get.string", 5, 2, 10, 0, 8)
         assertEquals("Larry La", state.strings[5])
-        assertFalse(inputs.asking)
+        assertNull(inputs.question)
     }
 
     @Test

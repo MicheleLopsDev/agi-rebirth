@@ -10,6 +10,8 @@ enum class TouchControl(val id: String, val size: Dp) {
     KEYS("tasti", 56.dp),
     MENU("menu", 64.dp),
     OBJECTS("oggetti", 64.dp),
+    WRITE("scrivi", 72.dp),
+    HELP("aiuto", 56.dp),
 }
 
 // Dove stanno il gioco e i controlli, se il giocatore non li ha spostati.
@@ -29,9 +31,11 @@ object TouchLayout {
         val right = 1 - left
         return mapOf(
             TouchControl.PAD to TouchPosition(left, 0.62f),
-            TouchControl.KEYS to TouchPosition(right, 0.15f),
-            TouchControl.MENU to TouchPosition(right, 0.45f),
-            TouchControl.OBJECTS to TouchPosition(right, 0.7f),
+            TouchControl.HELP to TouchPosition(left, 0.12f),
+            TouchControl.KEYS to TouchPosition(right, 0.12f),
+            TouchControl.MENU to TouchPosition(right, 0.34f),
+            TouchControl.OBJECTS to TouchPosition(right, 0.56f),
+            TouchControl.WRITE to TouchPosition(right, 0.82f),
         )
     }
 }

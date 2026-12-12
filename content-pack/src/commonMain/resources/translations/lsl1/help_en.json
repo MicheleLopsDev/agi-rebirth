@@ -1,0 +1,45 @@
+{
+  "sections": [
+    {
+      "title": "On the phone",
+      "device": "phone",
+      "lines": [
+        "Pad: Larry walks while you hold it. You can slide from one direction to another.",
+        "Tap the screen: closes messages and picks a menu item.",
+        "Scrivi (write): opens the keyboard. The game stops while you type.",
+        "Oggetti (items): what you are carrying. Menu: save, restore and more; move with the pad.",
+        "Tasti (keys): F1 to F10, the language, the other games, and controls you can move or make transparent."
+      ]
+    },
+    {
+      "title": "On the PC",
+      "device": "pc",
+      "lines": [
+        "Arrows: Larry walks. The same arrow stops him.",
+        "Type a command and press Enter. Enter also closes messages.",
+        "Esc: the menu. Tab: what you are carrying."
+      ]
+    },
+    {
+      "title": "Talking to the game",
+      "lines": [
+        "Short sentences: what to do, and with what.",
+        "look: describes the place. Then look at things one by one: look at the door.",
+        "open the door, sit down, stand up, talk to the man, take the newspaper.",
+        "To give something: give money to the man.",
+        "If the game says you are too far away, move closer and try again.",
+        "If it does not know a word, try another one."
+      ]
+    },
+    {
+      "title": "Useful to know",
+      "lines": [
+        "Save often, in different slots (F5 saves, F7 restores): Larry dies easily.",
+        "Stay on the sidewalk: cars do not stop.",
+        "Keep an eye on your money: without it the game is over.",
+        "Look at everything and talk to everyone: the clues are there.",
+        "The casino uses F4, F6 and F8. On the phone they show up by themselves."
+      ]
+    }
+  ]
+}

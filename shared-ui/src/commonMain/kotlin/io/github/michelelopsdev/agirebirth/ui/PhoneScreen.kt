@@ -1,8 +1,12 @@
 package io.github.michelelopsdev.agirebirth.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -14,14 +18,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import io.github.michelelopsdev.agirebirth.content.HelpSection
+import io.github.michelelopsdev.agirebirth.content.RoomKeys
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
+import io.github.michelelopsdev.agirebirth.engine.logic.Writing
+
+// Quello che può coprire il gioco, una cosa alla volta.
+private enum class Panel { NONE, CONTROLS, WRITING, HELP, LANGUAGES }
 
 // Il gioco sul telefono, in orizzontale, con i controlli sopra. Le scelte sui controlli stanno in settingsPath.
 @Composable
@@ -32,50 +44,125 @@ fun PhoneScreen(
     // L'elenco dei giochi copre lo schermo: il gioco aspetta.
     covered: Boolean = false,
     onShowLibrary: () -> Unit = {},
+    languages: LanguageMenu? = null,
+    help: List<HelpSection> = emptyList(),
+    roomKeys: List<RoomKeys> = emptyList(),
 ) {
     var settings by remember { mutableStateOf(TouchSettings.load(settingsPath)) }
-    var controlsOpen by remember { mutableStateOf(false) }
+    fun change(newSettings: TouchSettings) {
+        settings = newSettings
+        newSettings.save(settingsPath)
+    }
+    // La prima volta si comincia dall'aiuto.
+    var panel by remember { mutableStateOf(if (help.isNotEmpty() && !settings.helpSeen) Panel.HELP else Panel.NONE) }
     LaunchedEffect(game) { game.run() }
-    // Mentre si sistemano i controlli Larry non deve correre pericoli.
-    LaunchedEffect(game, controlsOpen, covered) {
-        game.paused = controlsOpen || covered
-        if (covered) game.silence()
+    // Con un pannello aperto Larry non deve correre pericoli.
+    LaunchedEffect(game, panel, covered) { game.paused = covered || panel != Panel.NONE }
+    // A una domanda si risponde scrivendo: il campo si apre da solo.
+    LaunchedEffect(game.question) { if (game.question != null && panel == Panel.NONE) panel = Panel.WRITING }
+
+    // Il gioco riparte subito, altrimenti non sentirebbe i tasti che seguono.
+    fun resume() {
+        panel = Panel.NONE
+        game.paused = false
     }
 
-    fun start(room: Int?) {
-        controlsOpen = false
-        onStart(room)
+    fun press(key: AgiKey) {
+        if (key != AgiKey.RELEASED) resume()
+        game.press(key)
     }
 
-    fun showLibrary() {
-        controlsOpen = false
-        onShowLibrary()
-    }
+    // Con un messaggio o un menu aperto non si può scrivere: il pulsante prima lo chiude.
+    fun startWriting() = if (game.writing == Writing.NOTHING) press(AgiKey.ESCAPE) else panel = Panel.WRITING
 
-    Box(Modifier.fillMaxSize().background(Color.Black).keyboardFor(game).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(Color.Black).keyboardFor(game, active = panel != Panel.WRITING).safeDrawingPadding()) {
+        if (panel == Panel.WRITING) {
+            // La tastiera copre metà schermo: il gioco si rimpicciolisce a sinistra, e accanto si scrive.
+            Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // Qui conta vederlo grande, anche se i punti non vengono tutti uguali.
+                Image(game.image, contentDescription = null, Modifier.weight(1f).fillMaxHeight(), contentScale = ContentScale.Fit)
+                CommandField(
+                    question = game.question,
+                    singleKey = game.writing == Writing.SINGLE_KEY,
+                    onWrite = {
+                        resume()
+                        game.write(it)
+                    },
+                    onClose = ::resume,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            return@Box
+        }
         PixelImage(
             image = game.image,
             side = TouchLayout.MIN_SIDE,
             modifier = Modifier
                 .fillMaxSize()
                 .semantics { contentDescription = "Schermo di gioco" }
-                // Un tocco chiude i messaggi. Mentre il gioco fa una domanda manderebbe una risposta vuota.
-                .pointerInput(game) { detectTapGestures { if (!game.asking) game.press(AgiKey.ENTER) } },
+                // Un tocco chiude i messaggi. Mentre il gioco fa una domanda fa scrivere la risposta.
+                .pointerInput(game) { detectTapGestures { if (game.asking) startWriting() else game.press(AgiKey.ENTER) } },
         )
         game.ended?.let {
             BasicText(it, style = TextStyle(color = Color.White), modifier = Modifier.align(Alignment.TopCenter).background(Color.Black).padding(8.dp))
         }
         TouchControls(
             settings = settings,
-            onSettings = {
-                settings = it
-                it.save(settingsPath)
-            },
-            open = controlsOpen,
-            onOpen = { controlsOpen = it },
-            onPress = game::press,
-            // Gli ultimi due sono per le prove, finché non si possono scrivere le risposte al quiz.
-            moreCommands = listOf("Giochi" to ::showLibrary, "Dal titolo" to { start(null) }, "Dalla strada" to { start(STREET) }),
+            onSettings = ::change,
+            open = panel == Panel.CONTROLS,
+            onOpen = { if (it) panel = Panel.CONTROLS else resume() },
+            onPress = ::press,
+            onWrite = ::startWriting,
+            onHelp = { panel = Panel.HELP },
+            moreCommands = listOfNotNull(
+                "Giochi" to {
+                    panel = Panel.NONE
+                    onShowLibrary()
+                },
+                languages?.let { "Lingua: ${languageName(it.current)}" to { panel = Panel.LANGUAGES } },
+                "Dal titolo" to {
+                    resume()
+                    onStart(null)
+                },
+                // Per le prove, senza rifare il quiz.
+                "Dalla strada" to {
+                    resume()
+                    onStart(STREET)
+                },
+            ),
         )
+        if (panel == Panel.NONE) {
+            RoomKeyRow(keysFor(roomKeys, game.room, game.writing), ::press, Modifier.align(BESIDE_THE_INPUT_LINE))
+        }
+        if (panel == Panel.LANGUAGES && languages != null) {
+            Row(Modifier.align(Alignment.TopCenter)) { LanguageRow(languages, onClose = ::resume) }
+        }
+        if (panel == Panel.HELP) {
+            HelpScreen(help.filter { it.device != "pc" }) {
+                if (!settings.helpSeen) change(settings.copy(helpSeen = true))
+                resume()
+            }
+        }
+    }
+}
+
+// In basso, a destra del testo che il gioco scrive nella riga dei comandi.
+private val BESIDE_THE_INPUT_LINE = BiasAlignment(horizontalBias = 0.6f, verticalBias = 1f)
+
+// I tasti che servono in questa stanza. Le lettere solo quando il gioco ne aspetta una:
+// altrimenti finirebbero nella riga dei comandi.
+internal fun keysFor(roomKeys: List<RoomKeys>, room: Int, writing: Writing): List<String> =
+    roomKeys.filter { room in it.rooms }.flatMap { it.keys }.filter { name ->
+        when (writing) {
+            Writing.COMMAND -> name.length > 1
+            Writing.SINGLE_KEY -> name.length == 1
+            else -> false
+        }
+    }
+
+@Composable
+private fun RoomKeyRow(names: List<String>, onPress: (AgiKey) -> Unit, modifier: Modifier) {
+    Row(modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (name in names) BarButton(name) { onPress(agiKeyNamed(name)) }
     }
 }

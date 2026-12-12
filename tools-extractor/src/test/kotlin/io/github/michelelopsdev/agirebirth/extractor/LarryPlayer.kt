@@ -33,7 +33,7 @@ class LarryPlayer(gameFolder: File, startRoom: Int, translation: Translation = T
         }
         // Alle domande risponde con quello che ha preparato answer, ai messaggi solo con Invio.
         override suspend fun waitingForKey() {
-            if (game.asking) answers.removeFirstOrNull()?.forEach { game.pressKey(AgiKey(it.code)) }
+            if (game.question != null) answers.removeFirstOrNull()?.forEach { game.pressKey(AgiKey(it.code)) }
             game.pressKey(AgiKey.ENTER)
         }
     }

@@ -9,6 +9,8 @@ import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
 import io.github.michelelopsdev.agirebirth.engine.logic.GameState
 import io.github.michelelopsdev.agirebirth.engine.logic.LogicException
+import io.github.michelelopsdev.agirebirth.engine.logic.Question
+import io.github.michelelopsdev.agirebirth.engine.logic.Writing
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
 import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
 import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
@@ -55,8 +57,14 @@ class RunningGame(
     // Il gioco resta fermo dov'è, finché non torna false.
     var paused = false
 
-    // Il gioco aspetta la risposta a una domanda.
-    val asking: Boolean get() = interpreter.asking
+    // La domanda a cui il gioco aspetta la risposta.
+    var question: Question? by mutableStateOf(null)
+        private set
+    val asking: Boolean get() = interpreter.question != null
+
+    // Cosa succede scrivendo adesso.
+    var writing by mutableStateOf(Writing.NOTHING)
+        private set
 
     // A metà di un ciclo una logica è ferma ad aspettare: da lì non si può riprendere.
     private var inCycle = false
@@ -67,6 +75,19 @@ class RunningGame(
     // In pausa i tasti non contano, ma il dito che si alza dalla croce sì: Larry non deve ripartire da solo.
     fun press(key: AgiKey) {
         if (!paused || key == AgiKey.RELEASED) interpreter.pressKey(key)
+    }
+
+    // Scrive al posto della tastiera: una frase o una risposta con Invio, oppure un tasto solo.
+    fun write(text: String) {
+        val letters = text.map { if (it in CURLY_APOSTROPHES) '\'' else it }.filter { it.code in 32..255 }
+        if (interpreter.writing == Writing.SINGLE_KEY) {
+            letters.firstOrNull()?.let { press(AgiKey(it.code)) }
+            return
+        }
+        // Può esserci già qualcosa, scritto da una tastiera collegata o proposto dal gioco.
+        repeat(LONGEST_LINE) { press(AgiKey.BACKSPACE) }
+        letters.forEach { press(AgiKey(it.code)) }
+        press(AgiKey.ENTER)
     }
 
     fun silence() {
@@ -130,6 +151,8 @@ class RunningGame(
 
     private fun showScreen() {
         room = interpreter.state.variable(GameState.ROOM)
+        question = interpreter.question
+        writing = interpreter.writing
         image = screenImage(interpreter.paint(painter))
     }
 
@@ -137,6 +160,10 @@ class RunningGame(
         // Se il PC si blocca più a lungo, il gioco non corre per recuperare.
         const val MOST_LATE = 200L
         const val PAUSE_CHECK = 50L
+        const val LONGEST_LINE = 40
+
+        // Quelli che mettono le tastiere dei telefoni.
+        const val CURLY_APOSTROPHES = "’‘"
     }
 }
 

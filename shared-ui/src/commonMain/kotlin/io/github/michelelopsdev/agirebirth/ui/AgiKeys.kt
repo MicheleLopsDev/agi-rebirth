@@ -18,6 +18,12 @@ fun agiKeyFor(event: KeyEvent, answering: Boolean = false): AgiKey? {
     return if (character in 1..255) AgiKey(character) else null
 }
 
+// Un tasto scritto nei file JSON: "F4", oppure una lettera.
+fun agiKeyNamed(name: String): AgiKey {
+    val function = name.removePrefix("F").toIntOrNull()
+    return if (function != null) AgiKey.function(function) else AgiKey(name.single().code)
+}
+
 // In ordine: il posto di un tasto è la sua cifra.
 private val NUMBER_PAD = listOf(
     Key.NumPad0, Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4,

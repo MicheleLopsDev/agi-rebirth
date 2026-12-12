@@ -16,6 +16,8 @@ import io.github.michelelopsdev.agirebirth.content.TranslationStore
 import io.github.michelelopsdev.agirebirth.content.VerificationResult
 import io.github.michelelopsdev.agirebirth.content.loadAgiGames
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
+import io.github.michelelopsdev.agirebirth.content.loadHelp
+import io.github.michelelopsdev.agirebirth.content.loadRoomKeys
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
@@ -79,6 +81,7 @@ fun App(
         playing?.let { game ->
             key(game.id) {
                 InstalledGame(
+                    gameId = game.id,
                     files = remember { installer.installedFiles(game) },
                     soundOutput = soundOutput,
                     translations = remember { TranslationStore(dataFolder, game) },
@@ -98,6 +101,7 @@ fun App(
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
 @Composable
 private fun InstalledGame(
+    gameId: String,
     files: GameFiles,
     soundOutput: SoundOutput?,
     translations: TranslationStore,
@@ -146,32 +150,46 @@ private fun InstalledGame(
     }
 
     val running = game
+    // Sotto l'elenco dei giochi la partita è in pausa, e la musica non deve continuare.
+    LaunchedEffect(covered) { if (covered) game?.silence() }
+    val help = remember(language) { loadHelp(gameId, language) }
+    val languages = LanguageMenu(
+        current = language,
+        installed = translations.installed,
+        message = message,
+        onChoose = { chosen ->
+            translations.useTranslation(chosen != null)
+            changeLanguage()
+        },
+        onImport = pickTranslation?.let { pick ->
+            {
+                pick { content ->
+                    if (translations.install(content)) changeLanguage()
+                    else message = "Questo file non è una traduzione di questo gioco."
+                }
+            }
+        },
+    )
     if (running != null && touch) {
-        PhoneScreen(running, settingsPath, onStart = ::start, covered = covered, onShowLibrary = onShowLibrary)
+        PhoneScreen(
+            running,
+            settingsPath,
+            onStart = ::start,
+            covered = covered,
+            onShowLibrary = onShowLibrary,
+            languages = languages,
+            help = help,
+            roomKeys = remember { loadRoomKeys(gameId) },
+        )
     } else if (running != null) {
         GameWindow(
             running,
             onStart = ::start,
             onShowPictures = { game = null },
+            languages = languages,
             covered = covered,
             onShowLibrary = onShowLibrary,
-            languages = LanguageMenu(
-                current = language,
-                installed = translations.installed,
-                message = message,
-                onChoose = { chosen ->
-                    translations.useTranslation(chosen != null)
-                    changeLanguage()
-                },
-                onImport = pickTranslation?.let { pick ->
-                    {
-                        pick { content ->
-                            if (translations.install(content)) changeLanguage()
-                            else message = "Questo file non è una traduzione di questo gioco."
-                        }
-                    }
-                },
-            ),
+            help = help,
         )
     } else {
         PictureViewer(

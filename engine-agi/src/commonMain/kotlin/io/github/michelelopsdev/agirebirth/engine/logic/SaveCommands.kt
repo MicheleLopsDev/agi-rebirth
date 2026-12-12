@@ -12,8 +12,8 @@ class SaveCommands(
     private val slots: SaveSlots,
     private val interpreterText: (String) -> String = { it },
 ) : CommandGroup {
-    // Si sta scrivendo la descrizione: le cifre del tastierino sono cifre.
-    var asking = false
+    // Si sta scrivendo la descrizione.
+    var question: Question? = null
         private set
     private var lastSlot = 0
 
@@ -85,7 +85,7 @@ class SaveCommands(
     // null con Esc. Chi non scrive niente trova i punti.
     private suspend fun askDescription(previous: String): String? {
         val line = InputLine().apply { replace(previous) }
-        asking = true
+        question = Question(interpreterText("Describe this game:"), proposed = previous)
         try {
             while (true) {
                 texts.showWindow(listOf(interpreterText("Describe this game:"), "", (line.text + "_").padEnd(WINDOW_WIDTH)))
@@ -96,7 +96,7 @@ class SaveCommands(
                 }
             }
         } finally {
-            asking = false
+            question = null
         }
     }
 

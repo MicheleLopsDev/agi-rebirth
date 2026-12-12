@@ -81,12 +81,27 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
         return waiting.removeFirstOrNull()
     }
 
-    // Ferma il gioco finché non arriva un tasto.
-    suspend fun waitForKey(host: GameHost): AgiKey {
-        while (true) {
-            take()?.let { return it }
-            host.waitingForKey()
+    // Il gioco è fermo ad aspettare che si chiuda un messaggio, un menu o un elenco.
+    var blocked = false
+        private set
+
+    suspend fun <T> whileBlocked(wait: suspend () -> T): T {
+        blocked = true
+        try {
+            return wait()
+        } finally {
+            blocked = false
         }
+    }
+
+    // Ferma il gioco finché non arriva un tasto.
+    suspend fun waitForKey(host: GameHost): AgiKey = whileBlocked {
+        var key = take()
+        while (key == null) {
+            host.waitingForKey()
+            key = take()
+        }
+        key
     }
 
     fun startCycle() {

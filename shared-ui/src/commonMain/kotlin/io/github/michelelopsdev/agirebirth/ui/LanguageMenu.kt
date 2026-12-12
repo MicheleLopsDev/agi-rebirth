@@ -19,7 +19,7 @@ class LanguageMenu(
     // Com'è andata l'ultima scelta, se c'è qualcosa da dire.
     val message: String?,
     val onChoose: (language: String?) -> Unit,
-    // null dove non si può ancora scegliere un file (Android, fino alla fase 8).
+    // null dove non si può scegliere un file, come nei test.
     val onImport: (() -> Unit)?,
 )
 
@@ -29,14 +29,19 @@ fun languageName(language: String?): String = when (language) {
     else -> language
 }
 
+// Con onClose, sul telefono, i comandi sono pulsanti grandi abbastanza per il dito.
 @Composable
-internal fun LanguageRow(menu: LanguageMenu) {
+internal fun LanguageRow(menu: LanguageMenu, onClose: (() -> Unit)? = null) {
+    @Composable
+    fun Choice(label: String, onClick: () -> Unit) = if (onClose != null) BarButton(label, onClick) else TopCommand(label, onClick)
+
     Row(Modifier.fillMaxWidth().background(Color.Black).padding(start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         for (language in listOfNotNull(menu.installed) + null) {
             val mark = if (language == menu.current) "• " else ""
-            TopCommand(mark + languageName(language)) { menu.onChoose(language) }
+            Choice(mark + languageName(language)) { menu.onChoose(language) }
         }
-        menu.onImport?.let { TopCommand("Importa una traduzione", it) }
+        menu.onImport?.let { Choice("Importa una traduzione", it) }
+        if (onClose != null) Choice("Chiudi", onClose)
         menu.message?.let { BasicText(it, style = TextStyle(color = Color(0xFFFFFF55))) }
     }
 }

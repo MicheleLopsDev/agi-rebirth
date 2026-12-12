@@ -1,0 +1,45 @@
+{
+  "sections": [
+    {
+      "title": "Sul telefono",
+      "device": "phone",
+      "lines": [
+        "Croce: Larry cammina finché la tieni premuta. Puoi scorrere da una direzione all'altra.",
+        "Tocca lo schermo: chiude i messaggi e sceglie la voce di un menu.",
+        "Scrivi: apre la tastiera. Il gioco si ferma mentre scrivi.",
+        "Oggetti: che cosa hai in tasca. Menu: salvare, caricare e altro; ci si muove con la croce.",
+        "Tasti: da F1 a F10, la lingua, gli altri giochi, e i controlli da spostare o rendere trasparenti."
+      ]
+    },
+    {
+      "title": "Sul PC",
+      "device": "pc",
+      "lines": [
+        "Frecce: Larry cammina. La stessa freccia lo ferma.",
+        "Per dare un comando scrivi e premi Invio. Invio chiude anche i messaggi.",
+        "Esc: il menu. Tab: che cosa hai in tasca."
+      ]
+    },
+    {
+      "title": "Come si parla al gioco",
+      "lines": [
+        "Frasi brevi: che cosa fare e con che cosa.",
+        "guarda: descrive il posto. Poi guarda le cose una per una: guarda la porta.",
+        "apri la porta, siediti, alzati, parla con l'uomo, prendi il giornale.",
+        "Per dare qualcosa: dai i soldi all'uomo.",
+        "Se il gioco dice che sei lontano, avvicinati e riprova.",
+        "Se non capisce una parola, prova un sinonimo. I comandi in inglese funzionano sempre."
+      ]
+    },
+    {
+      "title": "Cose utili",
+      "lines": [
+        "Salva spesso e in posti diversi (F5 salva, F7 carica): Larry muore facilmente.",
+        "Resta sul marciapiede: le macchine non si fermano.",
+        "Tieni d'occhio i soldi: senza, la partita finisce.",
+        "Guarda tutto e parla con tutti: gli indizi sono lì.",
+        "Al casinò servono F4, F6 e F8. Sul telefono compaiono da soli."
+      ]
+    }
+  ]
+}

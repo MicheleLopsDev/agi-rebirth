@@ -19,8 +19,8 @@ class InputCommands(
     var enabled = false
         private set
 
-    // Il gioco aspetta la risposta a una domanda.
-    var asking = false
+    // La domanda a cui il gioco aspetta la risposta.
+    var question: Question? = null
         private set
 
     private val line = InputLine()
@@ -111,7 +111,7 @@ class InputCommands(
     private suspend fun ask(question: String, row: Int, column: Int, maxLength: Int, digitsOnly: Boolean = false): String {
         val answer = InputLine()
         val room = maxOf(1, TextScreen.COLUMNS - column - question.length - 1)
-        asking = true
+        this.question = Question(question, digitsOnly)
         try {
             while (true) {
                 texts.write(question + (answer.text + cursor).padEnd(minOf(maxLength, room) + 1), row, column)
@@ -122,7 +122,7 @@ class InputCommands(
                 }
             }
         } finally {
-            asking = false
+            this.question = null
         }
     }
 

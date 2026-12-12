@@ -82,8 +82,16 @@ class Interpreter(
     private val saver = GameSaver(state, screen, motion, objects, texts, inputs, status, sounds, logics, menu, loadView)
     private val saves: SaveCommands = SaveCommands(state, keyboard, timedHost, texts, saver, saveSlots, interpreterText)
 
-    // Chi gioca sta scrivendo una risposta e non muovendo Larry.
-    val asking: Boolean get() = inputs.asking || saves.asking
+    // La domanda a cui chi gioca deve rispondere scrivendo.
+    val question: Question? get() = inputs.question ?: saves.question
+
+    val writing: Writing
+        get() = when {
+            question != null -> Writing.ANSWER
+            keyboard.blocked -> Writing.NOTHING
+            inputs.enabled -> Writing.COMMAND
+            else -> Writing.SINGLE_KEY
+        }
 
     var cycles = 0
         private set

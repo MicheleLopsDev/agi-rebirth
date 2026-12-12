@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -46,6 +47,8 @@ fun TouchControls(
     open: Boolean,
     onOpen: (Boolean) -> Unit,
     onPress: (AgiKey) -> Unit,
+    onWrite: () -> Unit,
+    onHelp: () -> Unit,
     // Altri comandi nella barra: il testo del pulsante e cosa fa.
     moreCommands: List<Pair<String, () -> Unit>> = emptyList(),
 ) {
@@ -71,35 +74,42 @@ fun TouchControls(
                     TouchControl.KEYS -> RoundButton("Tasti", visible, enabled = !moving) { onOpen(!open) }
                     TouchControl.MENU -> RoundButton("Menu", visible, enabled = !open) { onPress(AgiKey.ESCAPE) }
                     TouchControl.OBJECTS -> RoundButton("Oggetti", visible, enabled = !open) { onPress(AgiKey.TAB) }
+                    TouchControl.WRITE -> RoundButton("Scrivi", visible, enabled = !open, onClick = onWrite)
+                    TouchControl.HELP -> RoundButton("Aiuto", visible, enabled = !open, onClick = onHelp)
                 }
             }
         }
 
         if (!open) return@BoxWithConstraints
-        Row(
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(8.dp)
                 .background(Color(0xEE202020), RoundedCornerShape(12.dp))
                 .padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (moving) {
-                BasicText("Trascina i controlli", style = LABEL)
-                BarButton("Ripristina") { positions = defaults }
-                BarButton("Blocca") {
-                    moving = false
-                    // Quelli rimasti al loro posto non si salvano: su un altro schermo il loro posto cambia.
-                    onSettings(settings.copy(positions = positions.filter { (control, position) -> position != defaults[control] }))
+                BarRow {
+                    BasicText("Trascina i controlli", style = LABEL)
+                    BarButton("Ripristina") { positions = defaults }
+                    BarButton("Blocca") {
+                        moving = false
+                        // Quelli rimasti al loro posto non si salvano: su un altro schermo il loro posto cambia.
+                        onSettings(settings.copy(positions = positions.filter { (control, position) -> position != defaults[control] }))
+                    }
                 }
             } else {
-                BarButton("Sposta") { moving = true }
-                BarButton("−") { onSettings(settings.withTransparency(settings.transparency - TRANSPARENCY_STEP)) }
-                BasicText("Trasparenza ${settings.transparency}%", style = LABEL)
-                BarButton("+") { onSettings(settings.withTransparency(settings.transparency + TRANSPARENCY_STEP)) }
-                for ((label, action) in moreCommands) BarButton(label, action)
-                BarButton("Chiudi") { onOpen(false) }
+                BarRow { for (number in 1..10) BarButton("F$number") { onPress(AgiKey.function(number)) } }
+                BarRow { for ((label, action) in moreCommands) BarButton(label, action) }
+                BarRow {
+                    BarButton("Sposta") { moving = true }
+                    BarButton("−") { onSettings(settings.withTransparency(settings.transparency - TRANSPARENCY_STEP)) }
+                    BasicText("Trasparenza ${settings.transparency}%", style = LABEL)
+                    BarButton("+") { onSettings(settings.withTransparency(settings.transparency + TRANSPARENCY_STEP)) }
+                    BarButton("Chiudi") { onOpen(false) }
+                }
             }
         }
     }
@@ -160,7 +170,12 @@ private fun RoundButton(label: String, modifier: Modifier, enabled: Boolean, onC
 }
 
 @Composable
-private fun BarButton(label: String, onClick: () -> Unit) {
+private fun BarRow(content: @Composable () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
+}
+
+@Composable
+internal fun BarButton(label: String, onClick: () -> Unit) {
     BasicText(
         label,
         style = LABEL,

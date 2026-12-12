@@ -10,11 +10,15 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.test.swipe
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
+import io.github.michelelopsdev.agirebirth.content.loadHelp
+import io.github.michelelopsdev.agirebirth.content.loadRoomKeys
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.engine.logic.Writing
 import io.github.michelelopsdev.agirebirth.ui.PhoneScreen
 import io.github.michelelopsdev.agirebirth.ui.RunningGame
 import io.github.michelelopsdev.agirebirth.ui.TouchControl
@@ -25,7 +29,9 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 // La schermata del telefono provata sul PC, con un dito finto.
 @OptIn(ExperimentalTestApi::class)
@@ -79,12 +85,16 @@ class PhoneScreenTest {
             screen.performClick()
             mainClock.advanceTimeBy(1_000)
             save("messaggio")
+            // Il gioco arriva alla domanda sull'età e lì si ferma: una risposta vuota lo farebbe finire.
             repeat(5) {
-                screen.performClick()
+                if (game.question == null) screen.performClick()
                 mainClock.advanceTimeBy(1_000)
             }
-            // Il gioco chiede l'età: i tocchi non mandano una risposta vuota, che lo farebbe finire.
-            save("domanda")
+            onNodeWithText("Chiudi").performClick()
+            mainClock.advanceTimeBy(500)
+            screen.performClick()
+            mainClock.advanceTimeBy(500)
+            onNodeWithContentDescription("Comando").assertExists()
             onNodeWithText("Il gioco è finito.").assertDoesNotExist()
         }
     }
@@ -149,8 +159,87 @@ class PhoneScreenTest {
         }
     }
 
+    @Test
+    fun `si scrive un comando, e il gioco intanto aspetta`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("PhoneScreenTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11)
+            setContent { PhoneScreen(game, settingsPath, onStart = {}) }
+            mainClock.advanceTimeBy(2_000)
+            onNodeWithText("Scrivi").performClick()
+            mainClock.advanceTimeBy(300)
+            assertTrue(game.paused)
+            onNodeWithContentDescription("Comando").performTextInput("look")
+            mainClock.advanceTimeBy(300)
+            save("scrivi")
+            onNodeWithText("Invia").performClick()
+            mainClock.advanceTimeBy(500)
+            save("risposta")
+            assertFalse(game.paused)
+            assertEquals(Writing.NOTHING, game.writing, "Il gioco non ha risposto con un messaggio")
+        }
+    }
+
+    @Test
+    fun `alla domanda sull'età il campo si apre da solo, e il quiz ha i suoi pulsanti`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("PhoneScreenTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 6)
+            setContent { PhoneScreen(game, settingsPath, onStart = {}, roomKeys = loadRoomKeys("lsl1")) }
+            val screen = onNodeWithContentDescription("Schermo di gioco")
+            fun closeMessagesUntil(done: () -> Boolean) {
+                repeat(40) {
+                    if (done()) return
+                    if (game.writing == Writing.NOTHING) screen.performClick()
+                    mainClock.advanceTimeBy(500)
+                }
+                save("bloccato")
+                error("Il gioco non è arrivato dove doveva")
+            }
+            mainClock.advanceTimeBy(1_000)
+            closeMessagesUntil { game.question != null }
+            mainClock.advanceTimeBy(300)
+            save("eta")
+            onNodeWithContentDescription("Comando").performTextInput("40")
+            mainClock.advanceTimeBy(300)
+            onNodeWithText("Invia").performClick()
+            mainClock.advanceTimeBy(1_000)
+            closeMessagesUntil { game.writing == Writing.SINGLE_KEY }
+            mainClock.advanceTimeBy(500)
+            save("quiz")
+            onNodeWithText("a").performClick()
+            mainClock.advanceTimeBy(1_000)
+            save("quiz-risposta")
+        }
+    }
+
+    @Test
+    fun `l'aiuto si apre da solo solo la prima volta`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("PhoneScreenTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11)
+            setContent { PhoneScreen(game, settingsPath, onStart = {}, help = loadHelp("lsl1", "it")) }
+            mainClock.advanceTimeBy(1_000)
+            assertTrue(game.paused)
+            save("aiuto")
+            onNodeWithText("Torna al gioco").performClick()
+            mainClock.advanceTimeBy(300)
+            assertFalse(game.paused)
+            onNodeWithText("Tasti").performClick()
+            mainClock.advanceTimeBy(300)
+            save("barra")
+        }
+        assertTrue(TouchSettings.load(settingsPath).helpSeen)
+    }
+
     private fun DesktopComposeUiTest.save(name: String) {
         val buildFolder = File(System.getProperty("agi.build.dir") ?: "build")
-        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-sessione-9a-$name.png"))
+        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(buildFolder, "screenshot-telefono-$name.png"))
     }
 }

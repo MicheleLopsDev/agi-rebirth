@@ -134,7 +134,7 @@ Ogni blocco finisce con una prova sul telefono vero.
 | --- | --- | --- |
 | 9a | Cartella del gioco, schermo in orizzontale, croce, tocco per i messaggi | Larry cammina sul telefono |
 | 9b | Campo dei comandi, domande, pausa mentre si scrive, Menu, Oggetti, tasti F e schermata di aiuto | Si gioca dall'inizio alla fine, in inglese |
-| 9c | Traduzione, pannello "+", tocco per camminare | Si gioca comodi, in italiano |
+| 9c | Pannello "+", tocco per camminare, pulsante per saltare il quiz (la traduzione è già nel 9b) | Si gioca comodi, in italiano |
 | 9d | Suono e partita al sicuro | Il telefono vale il PC |
 
 ## Come si verifica
@@ -151,7 +151,7 @@ Ogni blocco finisce con una prova sul telefono vero.
 - **`AgiKey.RELEASED`**, nel motore: il dito che si alza. Ferma Larry anche se intanto si è aperto un messaggio, ma non chiude il messaggio.
 - **`GameKeyboard`**: i tasti del PC, spostati da `GameWindow`, così vanno anche con una tastiera collegata al telefono.
 - Un tocco sullo schermo chiude i messaggi. Durante una domanda non fa niente, per non mandare una risposta vuota.
-- I comandi **Dal titolo** e **Dalla strada**, nella barra che si apre con **Tasti**, servono solo alle prove, finché non si può rispondere al quiz (9b).
+- I comandi **Dal titolo** e **Dalla strada**, nella barra che si apre con **Tasti**, servono solo alle prove.
 
 **Aggiunta: controlli spostabili e trasparenti** ([punto 6](#6-controlli-spostabili-e-trasparenti)):
 
@@ -162,3 +162,17 @@ Ogni blocco finisce con una prova sul telefono vero.
 **293 test**, tutti verdi. Provato sull'emulatore con Android 16: cartella sbagliata e cartella giusta, camminata, messaggi, uscita e ritorno nell'app, controlli spostati che restano al loro posto dopo il riavvio.
 
 Per provarlo: copiare la cartella del gioco sul telefono, per esempio in `Documenti/larry`. Android non permette di scegliere la cartella `Download` intera, ma una cartella dentro sì.
+
+## Blocco 9b: fatto, da provare sul telefono vero
+
+- **Scrivi** apre il campo dei comandi con la tastiera del telefono. Il gioco si ferma e si rimpicciolisce accanto al campo, così si vede anche con la tastiera aperta.
+- Quando il gioco fa una **domanda** (l'età, il telefono, la puntata, il nome di un salvataggio) il campo si apre da solo. Se servono solo cifre compare il tastierino dei numeri.
+- **Aiuto** apre la schermata con i comandi e le cose utili, nella lingua in cui si gioca. La prima volta si apre da sola. C'è anche sul PC, con le righe del PC. I testi sono in `help_it.json` e `help_en.json`.
+- **Tasti** ha anche i tasti da **F1 a F10** e la **lingua**: la traduzione si importa già dal telefono, scegliendo lo zip. Era prevista per il 9c.
+- I tasti che servono in un posto preciso **compaiono da soli**: a, b, c, d per il quiz, F4, F6 e F8 alla slot machine e al blackjack, y e n per l'assicurazione. Sono in `room-keys.json`, così ogni gioco avrà i suoi.
+
+Il motore dice ora cosa succede scrivendo (`Writing`: un comando, una risposta, un tasto solo, niente) e qual è la domanda (`Question`).
+
+302 test. Provato sull'emulatore con Android 16: quiz, domanda sull'età, comando in inglese e in italiano, traduzione importata dallo zip, salvataggio con F5. I pulsanti del casinò li controlla solo un test.
+
+Da sapere: F7 carica solo dopo il quiz sull'età, come nell'originale. **Dalla strada** salta il quiz e quindi F7 lì non fa niente. Nel 9c conviene un pulsante per saltare il quiz (Alt-X nell'originale).

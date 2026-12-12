@@ -17,14 +17,16 @@ data class TouchPosition(val x: Float, val y: Float) {
 }
 
 // Come il giocatore vuole i controlli sullo schermo: quanto trasparenti e, se li ha spostati, dove.
+// helpSeen dice se l'aiuto si è già aperto da solo, la prima volta.
 data class TouchSettings(
     val transparency: Int = 40,
     val positions: Map<TouchControl, TouchPosition> = emptyMap(),
+    val helpSeen: Boolean = false,
 ) {
     fun withTransparency(percent: Int) = copy(transparency = percent.coerceIn(0, MOST_TRANSPARENT))
 
     fun toMap(): Map<String, String> =
-        mapOf(TRANSPARENCY to transparency.toString()) +
+        mapOf(TRANSPARENCY to transparency.toString(), HELP_SEEN to helpSeen.toString()) +
             positions.map { (control, position) -> "touch.${control.id}" to "${position.x},${position.y}" }
 
     fun save(path: String) = writeSettings(path, toMap())
@@ -33,6 +35,7 @@ data class TouchSettings(
         // Più trasparenti di così non si troverebbero più.
         const val MOST_TRANSPARENT = 80
         private const val TRANSPARENCY = "touchTransparency"
+        private const val HELP_SEEN = "helpSeen"
 
         fun load(path: String): TouchSettings = fromMap(readSettings(path))
 
@@ -43,7 +46,7 @@ data class TouchSettings(
                     values["touch.${control.id}"]?.let(TouchPosition::parse)?.let { put(control, it) }
                 }
             }
-            val settings = TouchSettings(positions = positions)
+            val settings = TouchSettings(positions = positions, helpSeen = values[HELP_SEEN] == "true")
             return values[TRANSPARENCY]?.toIntOrNull()?.let(settings::withTransparency) ?: settings
         }
     }
