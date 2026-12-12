@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 4: le classi le scrive tutte l'assistente; i comandi non ancora supportati si **saltano e si annotano** (opzione A) | Scelta del maintainer |
 | 2026-12-12 | Licenza di `font8x8` confermata: "License: Public Domain" nel README e nei file, dai caratteri VGA di Marcel Sondaar / IBM, anch'essi di pubblico dominio. Salvato come testo in `content-pack` (`font8x8.txt`), con la nota in `licenses/PD-font8x8.txt` | Verificato nel repository il 12 dicembre 2026; download approvato dal maintainer |
 | 2026-12-11 | Carattere 8x8 dei testi del gioco: **`font8x8` di Daniel Hepper**, se la licenza di pubblico dominio è confermata nel repository (vedi [Sessione 3](09-sessione-3-immagini.md#3-il-carattere-8x8-da-scegliere)) | Scelta del maintainer: libero da obblighi e già con le lettere accentate |
 | 2026-12-11 | Sessioni 2 e 3: le classi le scrive tutte l'assistente | Scelta del maintainer: "fai tutto tu" |
@@ -24,5 +25,4 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 | --- | --- | --- |
 | Quale copia di Larry è la versione supportata? | La copia del maintainer (AGI 2.440), riconosciuta dalle impronte dei singoli file; in più la versione GOG, se ha file diversi | **La copia del maintainer**, dalle impronte dei singoli file come in Open Mutant Rebirth (vedi [Analisi](05-analisi-formato-e-larry.md#1-la-copia-del-maintainer)) |
 | Indirizzo dei testi nelle traduzioni | Numero della logica + numero del messaggio (`53.12`); il testo inglese come chiave | **Logica + messaggio**: fisso per una release, come l'indirizzo in Zork |
-| Comandi non ancora supportati nella fase 3 | Saltarli e annotarli; fermarsi al primo | **Saltarli e annotarli** (vedi [Sessione 4](10-sessione-4-logiche.md#3-i-comandi-che-non-ci-sono-ancora)) |
 | Come si gioca sul telefono? | Solo tastiera; tastiera con comandi rapidi come in Z-Machine Rebirth; anche tocco sullo schermo per camminare | Da valutare in un documento dedicato |

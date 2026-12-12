@@ -1,0 +1,52 @@
+package io.github.michelelopsdev.agirebirth.engine.logic
+
+// Lo stato del gioco: è tutto qui, per questo i salvataggi di AGI sono piccoli.
+// Le variabili sono byte senza segno: i conti girano a 8 bit, 255 + 1 fa 0.
+class GameState(inventoryRooms: List<Int> = emptyList()) {
+    private val variables = IntArray(COUNT)
+    private val flags = BooleanArray(COUNT)
+    val strings = Array(STRING_COUNT) { "" }
+    val controllers = BooleanArray(COUNT)
+
+    // La stanza di ogni oggetto dell'inventario; CARRIED vuol dire che lo porta il giocatore.
+    val inventoryRooms = inventoryRooms.toIntArray()
+
+    fun variable(number: Int): Int = variables[number]
+
+    fun setVariable(number: Int, value: Int) {
+        variables[number] = value and 0xFF
+    }
+
+    fun flag(number: Int): Boolean = flags[number]
+
+    fun setFlag(number: Int, value: Boolean) {
+        flags[number] = value
+    }
+
+    companion object {
+        const val COUNT = 256
+        const val STRING_COUNT = 24
+        const val CARRIED = 255
+
+        // Le variabili con un significato fisso.
+        const val ROOM = 0
+        const val PREVIOUS_ROOM = 1
+        const val EGO_EDGE = 2
+        const val SCORE = 3
+        const val OBJECT_EDGE_NUMBER = 4
+        const val OBJECT_EDGE = 5
+        const val EGO_DIRECTION = 6
+        const val MAX_SCORE = 7
+        const val UNKNOWN_WORD = 9
+        const val CYCLE_DELAY = 10
+        const val EGO_VIEW = 16
+        const val KEY_PRESSED = 19
+
+        // I flag con un significato fisso.
+        const val PLAYER_COMMAND_FLAG = 2
+        const val SAID_ACCEPTED_FLAG = 4
+        const val NEW_ROOM_FLAG = 5
+        const val RESTART_FLAG = 6
+        const val RESTORE_FLAG = 12
+    }
+}

@@ -7,11 +7,15 @@ import io.github.michelelopsdev.agirebirth.content.catalogToJson
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
+import io.github.michelelopsdev.agirebirth.engine.logic.DisassemblyNames
+import io.github.michelelopsdev.agirebirth.engine.logic.disassembleLogic
+import io.github.michelelopsdev.agirebirth.engine.logic.readLogicCode
 import io.github.michelelopsdev.agirebirth.engine.picture.renderPicture
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
 import io.github.michelelopsdev.agirebirth.engine.text.StringKind
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
+import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
 import java.io.File
 import javax.imageio.ImageIO
@@ -25,6 +29,8 @@ fun main(arguments: Array<String>) {
         command == "--hashes" && folder != null -> println(hashesJson(readGameFolder(folder)))
         command == "--strings" && folder != null && arguments.size == 3 -> extractStrings(folder, File(arguments[2]))
         command == "--words" && folder != null -> printWords(folder)
+        command == "--logic" && folder != null && arguments.size in 3..4 ->
+            saveLogic(folder, arguments[2], arguments.getOrNull(3)?.let { File(it) })
         command == "--picture" && folder != null && arguments.size == 4 -> savePicture(folder, arguments[2], File(arguments[3]))
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
         command == "--import-csv" && arguments.size == 5 ->
@@ -35,6 +41,7 @@ fun main(arguments: Array<String>) {
             println("  --hashes <cartella>   stampa i file dei dati AGI nel formato di supported-games.json")
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
+            println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
@@ -130,4 +137,32 @@ private fun savePicture(folder: File, which: String, output: File) {
     output.absoluteFile.parentFile.mkdirs()
     ImageIO.write(picturePlanesImage(renderPicture(resources.picture(number))), "png", output)
     println("Salvata l'immagine $number in ${output.path}")
+}
+
+// Con un numero scrive la logica sullo schermo o nel file dato; con "tutte" un file per logica nella cartella.
+private fun saveLogic(folder: File, which: String, output: File?) {
+    val files = readGameFolder(folder)
+    val resources = AgiResources(files)
+    val vocabulary = files.read("WORDS.TOK")?.let { readVocabulary(it) }
+    val inventory = files.read("OBJECT")?.let { readInventoryObjects(it) }.orEmpty()
+    val names = DisassemblyNames(
+        wordOfGroup = { group -> vocabulary?.wordsOf(group)?.firstOrNull() },
+        inventoryName = { number -> inventory.getOrNull(number)?.name },
+    )
+    fun text(number: Int) = disassembleLogic(readLogicCode(number, resources.logic(number)), names).joinToString("\n", postfix = "\n")
+
+    if (which == "tutte") {
+        val target = output ?: File("logic")
+        target.mkdirs()
+        val numbers = resources.numbers(ResourceType.LOGIC)
+        for (number in numbers) File(target, "logic-%03d.txt".format(number)).writeText(text(number))
+        println("Scritte ${numbers.size} logiche in ${target.path}")
+        return
+    }
+    val number = which.toIntOrNull()
+    if (number == null || !resources.has(ResourceType.LOGIC, number)) {
+        println("Non c'è la logica $which. Le logiche sono: ${resources.numbers(ResourceType.LOGIC).joinToString(", ")}")
+        exitProcess(2)
+    }
+    if (output == null) print(text(number)) else output.writeText(text(number))
 }

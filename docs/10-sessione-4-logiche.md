@@ -83,3 +83,18 @@ Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
 
 1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **5 `ConditionEvaluator`**: logica booleana pura ("non", "e", "oppure"), facile da provare con i test.
 2. I comandi non ancora fatti: A o B (punto 3).
+
+Scelte del maintainer: **fai tutto tu**, comandi non ancora supportati **saltati e annotati** (A).
+
+## 8. Implementazione
+
+### Blocco 4a (fatto)
+
+- `GameState` (`logic`): 256 variabili a 8 bit, 256 flag, 24 stringhe, i controller, la stanza di ogni oggetto dell'inventario e le costanti dei numeri fissi.
+- `LogicCode` e `readLogicCode`: il codice senza i 2 byte della lunghezza e i messaggi per numero.
+- `CommandTable`: 183 comandi e 20 test dell'interprete AGI 2.x. Il numero di argomenti è preso dalla tabella di ScummVM (`engines/agi/opcodes.cpp`) e controllato voce per voce; i tipi (variabile, flag, numero, messaggio, oggetto) li abbiamo messi noi, perché in ScummVM sono solo indicativi. Per la 2.440 ScummVM non cambia nessuna voce, tranne che sull'Apple IIgs.
+- `disassembleLogic`: due passate, la prima legge le istruzioni, la seconda le scrive con `if`, `else`, "non" (`!`), "oppure" (`||`) e le graffe. Un salto in avanti alla fine di un blocco è un `else`; gli altri salti diventano `goto` con un'etichetta. Le parole di `said` e gli oggetti dell'inventario si scrivono per nome. Un byte che non è nella tabella ferma tutto e dice logica e posizione.
+- `--logic <cartella> <numero|tutte> [<file o cartella>]`.
+- Test: 6 per il disassembler, 2 per stato e tabella, 1 su Larry. In tutto **98 test**.
+
+Prova sulla copia del maintainer: `--logic games/lsl1/gioco tutte games/lsl1/logic` scrive le 46 logiche senza byte sconosciuti, quindi la tabella torna. La logica 0 crea i menu ("Sierra", "File", "Action"…), controlla i comandi di sistema (`said("restore", "game")`…) e porta alle stanze con `new.room`. I file restano fuori da git perché contengono il testo del gioco.

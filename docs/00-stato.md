@@ -13,6 +13,8 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 4, blocco 4a: stato del gioco, codice delle logiche, tabella dei comandi (da ScummVM), disassembler e `--logic`; le 46 logiche di Larry leggibili in `games/lsl1/logic`; 98 test | [Sessione 4](10-sessione-4-logiche.md#blocco-4a-fatto) |
+| 2026-12-12 | Scelte della sessione 4: fai tutto tu, comandi mancanti saltati e annotati | [Decisioni](01-decisioni.md) |
 | 2026-12-12 | Lista di classi e risorse della sessione 4 (interprete delle logiche), in tre blocchi | [Sessione 4](10-sessione-4-logiche.md) |
 | 2026-12-12 | Sessione 3, blocco 3d: carattere `font8x8` (pubblico dominio) e scrittura del testo sulla griglia 40x25; una riga con gli accenti sotto le stanze; 89 test. **Sessione 3 conclusa** | [Sessione 3](09-sessione-3-immagini.md#blocco-3d-fatto) |
 | 2026-12-12 | Sessione 3, blocco 3c: le stanze nella finestra del PC (`PixelImage`, `PictureViewer`), frecce e P; schermata dal test di Compose; 84 test | [Sessione 3](09-sessione-3-immagini.md#blocco-3c-fatto) |
@@ -38,12 +40,12 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-Nulla. Sessione 3 conclusa; manca la prova della finestra da parte del maintainer.
+Sessione 4: blocco 4a fatto, prossimo il 4b. Manca ancora la prova della finestra delle stanze da parte del maintainer.
 
 ## Prossimi passi
 
 1. **Il maintainer prova la finestra** (`.run/desktop.run.xml` o `gradlew :desktop:run`): scorre le stanze e guarda la riga con gli accenti.
-2. **Il maintainer sceglie** le classi della [Sessione 4](10-sessione-4-logiche.md#7-da-scegliere) e cosa fare dei comandi non ancora supportati.
+2. **Blocco 4b**: condizioni, interprete e comandi.
 2. In parallelo, quando vuole, il maintainer può cominciare la bozza della traduzione in Google Fogli ([come si fa](08-sessione-2-testi.md#come-si-traduce-larry)).
 
 ## Decisioni aperte
