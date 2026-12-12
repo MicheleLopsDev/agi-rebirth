@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | Si pubblica con l'[icona](20-icona.md) del maintainer, anche se il personaggio ricorda Larry: è un'eccezione alla regola sugli asset di [Licenze e marchi](03-licenze-e-marchi.md#4-licenze-degli-asset) | Scelta del maintainer, che conosce il rischio; se chi ha i diritti lo chiede, si cambia con una versione nuova |
 | 2026-12-12 | Prima versione pubblica **0.1.0-test**: APK di debug e zip portabile per Windows, come per Z-Machine Rebirth ([Versioni di prova](22-versioni-di-prova.md)) | Metodo già collaudato; firma per il Play Store solo se servirà |
 | 2026-12-12 | Il [quiz iniziale](21-quiz-italiano.md) ha domande italiane al posto di **quelle troppo americane** (85 su 159), con le stesse lettere giuste. Supera "il quiz resta tradotto com'è" della sessione 8 | Scelta del maintainer: tradotte non fanno ridere |
 | 2026-12-12 | **Ogni file scaricato dall'app si controlla con SHA-256**, sempre; l'[icona](20-icona.md) è quella disegnata dal maintainer | Scelta del maintainer |

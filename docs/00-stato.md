@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 12 dicembre 2026
-**Fase attuale:** fase 9, l'ultima. Larry 1 si gioca per intero su PC e Android; la versione 0.1.0-test è pronta, da pubblicare.
+**Fase attuale:** fase 9, l'ultima. Larry 1 si gioca per intero su PC e Android; la versione 0.1.0-test è pubblicata.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -88,9 +88,7 @@ Le fasi da 0 a 8 sono concluse: si gioca sul PC, in inglese e in italiano, e il 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Pubblicare la 0.1.0-test** su GitHub, con l'ok del maintainer ([Versioni di prova](22-versioni-di-prova.md)).
-3. **Decidere sull'icona**: il personaggio ricorda Larry, e le [regole sugli asset](03-licenze-e-marchi.md#4-licenze-degli-asset) lo sconsigliano ([Icona](20-icona.md)).
-4. **Più avanti**: itch.io, altri giochi AGI.
+2. **Più avanti**: itch.io, altri giochi AGI.
 
 ## Decisioni aperte
 
