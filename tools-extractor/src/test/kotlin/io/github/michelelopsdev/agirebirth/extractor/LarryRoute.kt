@@ -89,11 +89,7 @@ fun LarryPlayer.fromStairsToStreetInItalian() {
     intoBedroom()
     walkTo(124..139, 138..155)
     type("prendi i cioccolatini")
-    walkTo(116..137, 118..130)
-    type("apri la finestra")
-    wait(40)
-    type("esci dalla finestra")
-    waitUntil("la scala antincendio") { room == 12 }
+    outOfTheWindow()
     walkTo(53..54, 60..64)
     waitUntil("la caduta nel bidone") { variable(30) == 14 && variable(200) == 0 }
     ask("guarda nel bidone", "martello")
@@ -103,6 +99,14 @@ fun LarryPlayer.fromStairsToStreetInItalian() {
     walkTo(0..3, 135..167)
     press(AgiKey.LEFT)
     waitUntil("la strada") { room == 11 }
+}
+
+private fun LarryPlayer.outOfTheWindow() {
+    walkTo(116..137, 118..130)
+    type("apri la finestra")
+    wait(40)
+    type("esci dalla finestra")
+    waitUntil("la scala antincendio") { room == 12 }
 }
 
 // Primo viaggio in taxi 1.
@@ -179,13 +183,7 @@ fun LarryPlayer.atThePhoneInItalian() {
 // Preservativo 10, la prostituta 11, preservativo buttato 1. Si torna in strada dalle scale.
 fun LarryPlayer.backToTheBedroomInItalian() {
     byTaxi("al bar", 11)
-    walkTo(52..68, 132..135)
-    type("apri la porta")
-    waitUntil("il bar") { room == 15 }
-    intoBackRoom()
-    upstairs()
-
-    intoBedroom()
+    fromStreetToBedroom()
     walkTo(38..48, 145..151)
     type("spogliati")
     waitUntil("Larry pronto") { variable(30) == 26 }
@@ -194,6 +192,19 @@ fun LarryPlayer.backToTheBedroomInItalian() {
     waitUntil("la fine") { messages.last().contains("Per fortuna") }
     ask("togliti il preservativo", "Buona idea")
 
+    fromBedroomToStreet()
+}
+
+private fun LarryPlayer.fromStreetToBedroom() {
+    walkTo(52..68, 132..135)
+    type("apri la porta")
+    waitUntil("il bar") { room == 15 }
+    intoBackRoom()
+    upstairs()
+    intoBedroom()
+}
+
+private fun LarryPlayer.fromBedroomToStreet() {
     // Per scendere si ripassa a sinistra della ringhiera, verso l'alto.
     walkTo(40..41, 119..125)
     press(AgiKey.UP)
@@ -460,4 +471,33 @@ private fun LarryPlayer.fromSuiteToStreet() {
         waitUntil(place) { room == next }
     }
     press(AgiKey.STOP)
+}
+
+// Pillole 8.
+fun LarryPlayer.atTheFireEscapeInItalian() {
+    // Fawn ha lasciato 10 dollari.
+    intoCasino()
+    winAtBlackjack(goal = 100, bet = 10)
+    walkTo(0..159, 167..167)
+    press(AgiKey.DOWN)
+    waitUntil("la strada del casinò") { room == 32 }
+    press(AgiKey.STOP)
+
+    byTaxi("al bar", 11)
+    fromStreetToBedroom()
+    outOfTheWindow()
+    walkTo(84..94, 60..64)
+    type("lega la corda alla scala antincendio")
+    type("lega la corda alla vita")
+    ask("prendi le pillole", "ringhiera")
+    type("rompi la finestra con il martello")
+    waitUntil("la finestra rotta") { game.state.flag(65) }
+    ask("prendi le pillole", "Prese!")
+    type("torna sulla scala antincendio")
+    waitUntil("Larry sulla scala") { variable(30) == 0 }
+    ask("sciogli la corda", "Sciogli")
+    walkTo(61..79, 60..64)
+    type("entra nella finestra")
+    waitUntil("la camera") { room == 17 }
+    fromBedroomToStreet()
 }

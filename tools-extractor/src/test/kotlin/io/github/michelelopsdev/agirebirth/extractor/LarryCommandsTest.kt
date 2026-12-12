@@ -152,6 +152,47 @@ class LarryCommandsTest {
             parlale
             parlagli
             guardala
+            sposati con la ragazza
+            sposa fawn
+            paga il prete
+            bussa
+            bussa alla porta
+            premi il pulsante quattro
+            premi 4
+            4
+            ascolta la radio
+            spegni la radio
+            versale il vino
+            stappa il vino
+            apri la bottiglia
+            fai l'amore con fawn
+            sdraiati sul letto
+            usa il coltellino
+            usa il coltellino per tagliare la corda
+            taglia le corde con il coltello
+            raccogli la corda
+            del vino
+            vorrei del vino
+            alla suite nuziale
+            nella suite nuziale del casinò
+            suite nuziale
+            lega la corda alla scala antincendio
+            lega la corda alla ringhiera
+            lega la corda alla vita
+            legati la corda
+            legati con la corda
+            afferra le pillole
+            prendi il flacone di pillole
+            rompi la finestra
+            spacca il vetro con il martello
+            usa il martello per rompere la finestra
+            torna sulla scala antincendio
+            torna indietro
+            rientra
+            sciogli la corda
+            slega la corda
+            entra dalla finestra
+            guarda le pillole
             esci dal taxi
             paga il tassista
             compra i preservativi

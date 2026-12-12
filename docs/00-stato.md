@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Partita completa, pezzo 7: le pillole, 154 punti; chiuso il pezzo 6 con altre frasi dei comandi | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 6 giocato: matrimonio, suite, vino a domicilio e corda, 146 punti | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 5: la discoteca, 115 punti; aggiunti "regala", le forme con il pronome e "cento" | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 4: il casinò, 80 punti; slot machine, blackjack e cabaret provati; corretti "basta", "portacenere" e "alzati dal tavolo" | [Partita completa](16-partita-completa.md) |
@@ -75,7 +76,7 @@ La partita completa giocata dal test, a pezzi ([Partita completa](16-partita-com
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Partita completa, chiudere il pezzo 6**: provare altre frasi dei comandi (per esempio "versale il vino", "premi 4") e rileggere i messaggi; poi il pezzo 7, le pillole ([I pezzi](16-partita-completa.md#i-pezzi)).
+2. **Partita completa, pezzo 8**: l'attico e il finale ([I pezzi](16-partita-completa.md#i-pezzi)).
 3. **Fase 8, Android**: prima un documento su come si gioca sul telefono ([Architettura](06-architettura.md#7-punti-da-decidere-più-avanti)).
 4. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
 
