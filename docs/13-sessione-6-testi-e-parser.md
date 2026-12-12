@@ -171,3 +171,26 @@ Fatto:
 - **216 test**, tutti verdi; l'app Android si compila. Un test ricomincia la partita dal menu e poi scrive "look".
 
 Restano fuori: **Save** e **Restore** si scelgono ma non fanno nulla fino alla fase dei salvataggi; `shake.screen` (lo schermo che trema) si guarda nel 6d.
+
+### Blocco 6d (fatto)
+
+Il primo pezzo del gioco, giocato da un test come farebbe una persona: scrive i comandi e cammina con le frecce.
+
+| Luogo | Cosa si fa |
+| --- | --- |
+| Strada | Si apre la porta di Lefty's |
+| Bar | Ci si siede, si ordina whiskey e birra, si aspetta che passi la sbornia |
+| Corridoio | Si prende la rosa, si dà il whiskey all'ubriaco in cambio del telecomando |
+| Bagno | Si legge la password sul muro e si prende l'anello |
+| Retro | Si bussa, si dice la password, si cambia canale finché la strada è libera e si salgono le scale |
+
+I punti alla fine sono **20**, gli stessi che si contano leggendo le logiche. Il percorso è stato ripetuto 40 volte, perché nel gioco c'è il caso: è sempre arrivato in fondo.
+
+Fatto:
+
+- `LarryPlayer` (nei test): scrive, aspetta, trova la strada tra muri e persone e, con `photo`, salva la scena in `tools-extractor/build/partita`.
+- `LarryPlayTest`: la partita qui sopra, e le 28 stanze dalla 11 alla 45 fatte girare per 400 cicli l'una senza errori.
+- `ScreenShake`: lo schermo che trema (`shake.screen`), per esempio dopo una birra.
+- **221 test**, tutti verdi; l'app Android si compila.
+
+Nella partita non è servita **nessuna correzione** al motore. I comandi saltati sono solo `set.game.id` e `trace.info`, che non servono a chi gioca. Il resto del gioco, dalla camera di sopra in poi, non è ancora stato giocato fino in fondo: si sa solo che le stanze si aprono e girano.

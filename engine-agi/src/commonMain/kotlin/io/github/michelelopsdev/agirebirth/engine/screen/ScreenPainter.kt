@@ -5,13 +5,31 @@ import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 // Disegna lo schermo intero, 320x200 colori EGA: sotto la stanza, poi il testo, la finestra e il menu.
 class ScreenPainter(private val font: Font8x8) {
 
-    fun paint(room: PicturePlanes, roomRow: Int, text: TextScreen, window: MessageWindow?, menu: MenuPicture? = null): ByteArray {
+    // moved serve quando lo schermo trema: tutto si vede più in basso e più a destra.
+    fun paint(
+        room: PicturePlanes,
+        roomRow: Int,
+        text: TextScreen,
+        window: MessageWindow?,
+        menu: MenuPicture? = null,
+        moved: Boolean = false,
+    ): ByteArray {
         val colors = ByteArray(WIDTH * HEIGHT)
         paintRoom(colors, room, roomRow * Font8x8.SIZE)
         paintText(colors, text)
         if (window != null) paintWindow(colors, window, roomRow)
         if (menu != null) paintMenu(colors, menu)
-        return colors
+        return if (moved) move(colors) else colors
+    }
+
+    // Quello che resta scoperto è nero.
+    private fun move(colors: ByteArray): ByteArray {
+        val result = ByteArray(colors.size)
+        for (y in MOVE_DOWN until HEIGHT) {
+            val from = (y - MOVE_DOWN) * WIDTH
+            colors.copyInto(result, y * WIDTH + MOVE_RIGHT, from, from + WIDTH - MOVE_RIGHT)
+        }
+        return result
     }
 
     // Ogni punto della stanza è largo il doppio.
@@ -88,6 +106,8 @@ class ScreenPainter(private val font: Font8x8) {
         const val HEIGHT = 200
         private const val SIDE_MARGIN = 10
         private const val TOP_MARGIN = 5
+        private const val MOVE_DOWN = 4
+        private const val MOVE_RIGHT = 8
         private const val BLACK = 0
         private const val RED = 4
         private const val WHITE = 15

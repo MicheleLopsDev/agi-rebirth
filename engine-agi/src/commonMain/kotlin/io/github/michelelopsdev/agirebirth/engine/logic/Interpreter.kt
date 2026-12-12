@@ -35,6 +35,7 @@ class Interpreter(
     private val status = StatusLine(state, texts.screen)
     private val menu = GameMenu(state, keyboard, host)
     private val inventory = InventoryScreen(state, keyboard, host, texts, screen, objectNames, loadView)
+    private val shake = ScreenShake(host)
     private val objects =
         ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
     private val logics = LogicInterpreter(
@@ -42,7 +43,7 @@ class Interpreter(
         loadLogic,
         conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
         host = host,
-        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory),
+        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs, status, menu, inventory, shake),
         confirm = texts::showMessage,
     )
     var cycles = 0
@@ -81,6 +82,7 @@ class Interpreter(
             text = inventory.shown ?: texts.screen,
             window = texts.window.takeIf { inventory.shown == null },
             menu = menu.picture,
+            moved = shake.moved,
         )
 
     fun pressKey(key: AgiKey) = keyboard.press(key)

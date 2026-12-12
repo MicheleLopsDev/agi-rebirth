@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 12 dicembre 2026
-**Fase attuale:** fase 5 in corso (sessione 6: testi, messaggi e parser, blocchi 6a, 6b e 6c fatti). Prima stesura della traduzione di Larry completa.
+**Fase attuale:** fase 5 in corso (sessione 6: testi, messaggi e parser, tutti i blocchi fatti, manca la prova del maintainer). Prima stesura della traduzione di Larry completa.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 6, blocco 6d: partita giocata da un test, dalla strada di Lefty's alle scale del retro (20 punti); le 28 stanze dalla 11 alla 45 girano senza errori; lo schermo trema; 221 test. Manca la prova del maintainer | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6d-fatto) |
 | 2026-12-12 | Sessione 6, blocco 6c: riga dei punti, menu, inventario, oggetti da vicino, pausa, ricominciare e conferma di uscita; 216 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6c-fatto) |
 | 2026-12-12 | Sessione 6, blocco 6b: riga dei comandi, domande, parser e `said`, `--scrivi` in `--run`; si supera il quiz sull'età e il gioco risponde ai comandi; 201 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6b-fatto) |
 | 2026-12-12 | Sessione 6, blocco 6a: testi e finestre dei messaggi come nell'originale, codici `%`, aiuto a schermo intero; 184 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6a-fatto) |
@@ -59,7 +60,8 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Blocco 6d**: prova giocando nei primi luoghi, con le correzioni che servono ([Sessione 6](13-sessione-6-testi-e-parser.md#7-blocchi)).
+2. **Il maintainer prova il gioco sul PC** (`:desktop:run`): se va bene la sessione 6 e la fase 5 sono concluse.
+3. **Sessione 7, fase 6: il suono.** Prima la lista di classi e risorse ([Architettura](06-architettura.md#6-piano-a-fasi)).
 
 ## Decisioni aperte
 

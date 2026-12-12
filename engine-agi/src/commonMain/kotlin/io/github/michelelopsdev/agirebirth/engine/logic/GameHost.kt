@@ -9,6 +9,9 @@ interface GameHost {
     // Il gioco aspetta un tasto: qui si lascia passare un attimo, lungo KEY_WAIT_MILLISECONDS.
     suspend fun waitingForKey() = Unit
 
+    // Il gioco resta fermo per un po' con lo schermo com'è adesso.
+    suspend fun pause(milliseconds: Int) = Unit
+
     // Un messaggio è comparso, con i codici già sostituiti.
     fun messageShown(text: String) = Unit
 

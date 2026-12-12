@@ -58,6 +58,11 @@ class RunningGame(files: GameFiles, font: Font8x8, startRoom: Int?) : GameHost {
         delay(GameHost.KEY_WAIT_MILLISECONDS.toLong())
     }
 
+    override suspend fun pause(milliseconds: Int) {
+        showScreen()
+        delay(milliseconds.toLong())
+    }
+
     private fun showScreen() {
         room = interpreter.state.variable(GameState.ROOM)
         image = screenImage(interpreter.paint(painter))
