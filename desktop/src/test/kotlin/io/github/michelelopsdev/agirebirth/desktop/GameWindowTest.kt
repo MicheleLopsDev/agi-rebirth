@@ -69,7 +69,8 @@ class GameWindowTest {
             // Finché il messaggio non è letto il gioco non va avanti.
             mainClock.advanceTimeBy(5_000)
             onNodeWithText("Il gioco è finito.").assertDoesNotExist()
-            repeat(2) {
+            // L'avviso, l'età lasciata vuota e il messaggio per chi è troppo giovane.
+            repeat(3) {
                 onRoot().performKeyInput { pressKey(Key.Enter) }
                 mainClock.advanceTimeBy(1_000)
             }
@@ -90,6 +91,50 @@ class GameWindowTest {
             game.press(AgiKey.function(1))
             mainClock.advanceTimeBy(1_000)
             save("aiuto", session = "6a")
+        }
+    }
+
+    @Test
+    fun `si scrive un comando e il gioco risponde`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 680, height = 440) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11)
+            setContent { GameWindow(game, onStart = {}, onShowPictures = {}) }
+            mainClock.advanceTimeBy(1_000)
+            onRoot().performKeyInput { listOf(Key.L, Key.O, Key.O, Key.K).forEach { pressKey(it) } }
+            mainClock.advanceTimeBy(500)
+            save("comando", session = "6b")
+            onRoot().performKeyInput { pressKey(Key.Enter) }
+            mainClock.advanceTimeBy(500)
+            save("risposta", session = "6b")
+        }
+    }
+
+    @Test
+    fun `il quiz chiede l'età e fa le domande`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 680, height = 440) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = null)
+            setContent { GameWindow(game, onStart = {}, onShowPictures = {}) }
+            mainClock.advanceTimeBy(1_000)
+            // Titolo, avviso; poi l'età con il tastierino numerico, e il messaggio che presenta le domande.
+            repeat(2) {
+                onRoot().performKeyInput { pressKey(Key.Enter) }
+                mainClock.advanceTimeBy(500)
+            }
+            onRoot().performKeyInput { listOf(Key.NumPad4, Key.NumPad2).forEach { pressKey(it) } }
+            mainClock.advanceTimeBy(500)
+            save("eta", session = "6b")
+            repeat(2) {
+                onRoot().performKeyInput { pressKey(Key.Enter) }
+                mainClock.advanceTimeBy(500)
+            }
+            save("quiz", session = "6b")
+            onNodeWithText("Stanza 6").assertExists()
         }
     }
 

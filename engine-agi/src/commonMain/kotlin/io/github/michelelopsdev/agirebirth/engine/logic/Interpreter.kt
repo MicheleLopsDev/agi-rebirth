@@ -2,6 +2,7 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
+import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.view.GameScreen
 import io.github.michelelopsdev.agirebirth.engine.view.ObjectPlacement
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
@@ -16,7 +17,8 @@ class Interpreter(
     loadPicture: (Int) -> ByteArray = { throw LogicException("Nessuna immagine da caricare") },
     loadView: (Int) -> ViewResource = { throw LogicException("Nessuna VIEW da caricare") },
     objectNames: List<String> = emptyList(),
-    // Solo per le prove: il primo cambio di stanza porta qui invece che dove vuole il gioco.
+    vocabulary: Vocabulary = Vocabulary(emptyList()),
+    // Solo per le prove: si esce dal titolo con Invio e si arriva qui invece che dove vuole il gioco.
     private var startRoom: Int? = null,
 ) {
     val screen = GameScreen()
@@ -29,15 +31,15 @@ class Interpreter(
     private val keyboard = Keyboard(state, screen, motion)
     private val clock = GameClock(state)
     val texts = TextCommands(state, keyboard, host, loadLogic, objectNames)
+    val inputs = InputCommands(state, keyboard, host, texts, vocabulary)
     private val objects =
         ObjectCommands(state, screen, placement, motion, animation, loadPicture, loadView, onPictureShown = texts::pictureShown)
     private val logics = LogicInterpreter(
         state,
         loadLogic,
-        conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, objectTest = objects::test),
+        conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, said = SaidTest(state)::matches, objectTest = objects::test),
         host = host,
-        objects = objects,
-        texts = texts,
+        moreCommands = listOf(CommandGroup { name, arguments, _ -> objects.execute(name, arguments) }, texts, inputs),
     )
     var cycles = 0
         private set
@@ -50,6 +52,7 @@ class Interpreter(
     val skipped: Map<String, Int> get() = logics.skipped
 
     init {
+        texts.onGraphics = inputs::redraw
         // I valori che l'interprete originale mette all'avvio: un PC con scheda EGA, il suono acceso,
         // 41 caratteri per la riga dei comandi. Si comincia come se si entrasse nella stanza 0.
         state.setVariable(GameState.COMPUTER, 0)
@@ -68,7 +71,8 @@ class Interpreter(
         if (quit) return
         cycles++
         clock.advance(cycleMilliseconds)
-        keyboard.readNext()
+        if (startRoom != null) keyboard.press(AgiKey.ENTER)
+        readKeys()
         motion.syncEgoDirection()
         motion.chooseDirections()
         runLogics()
@@ -83,6 +87,16 @@ class Interpreter(
         forgetInput()
     }
 
+    // Mentre si scrive un comando si leggono tutti i tasti arrivati, fino a Invio: chi scrive veloce non
+    // deve aspettare il gioco. Altrimenti se ne legge uno per ciclo.
+    private fun readKeys() {
+        keyboard.startCycle()
+        do {
+            val key = keyboard.readNext() ?: return
+            inputs.type(key)
+        } while (inputs.enabled && key != AgiKey.ENTER)
+    }
+
     // Dopo un cambio di stanza la logica 0 riparte subito, nello stesso ciclo.
     private suspend fun runLogics() {
         repeat(MAX_ROOM_CHANGES) {
@@ -92,13 +106,18 @@ class Interpreter(
                     quit = true
                     return
                 }
-                is RunResult.NewRoom -> {
-                    enterRoom(startRoom ?: result.room)
-                    startRoom = null
-                }
+                is RunResult.NewRoom -> enterRoom(nextRoom(result.room))
             }
         }
         throw LogicException("Il gioco continua a cambiare stanza senza fermarsi (stanza ${state.variable(GameState.ROOM)})")
+    }
+
+    // Nel primo ciclo il gioco entra nel titolo: si lascia fare, perché prepara lì la partita.
+    private fun nextRoom(wanted: Int): Int {
+        val chosen = startRoom
+        if (chosen == null || cycles == 1) return wanted
+        startRoom = null
+        return chosen
     }
 
     private fun updateObjects() {
@@ -136,6 +155,7 @@ class Interpreter(
     private fun enterRoom(room: Int) {
         screen.resetForRoom()
         motion.resetForRoom()
+        logics.forgetStartPositions()
         state.controllers.fill(false)
         state.setFlag(GameState.PLAYER_COMMAND_FLAG, false)
         placeEgoAtOppositeEdge()
@@ -148,6 +168,7 @@ class Interpreter(
         state.setVariable(GameState.UNKNOWN_WORD, 0)
         state.setVariable(GameState.EGO_EDGE, 0)
         state.setFlag(GameState.NEW_ROOM_FLAG, true)
+        inputs.redraw()
         host.roomChanged(previous, room)
     }
 

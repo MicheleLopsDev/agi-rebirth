@@ -2,7 +2,10 @@ package io.github.michelelopsdev.agirebirth.extractor
 
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
+import io.github.michelelopsdev.agirebirth.engine.logic.GameHost
+import io.github.michelelopsdev.agirebirth.engine.logic.Interpreter
 import io.github.michelelopsdev.agirebirth.engine.logic.disassembleLogic
+import io.github.michelelopsdev.agirebirth.engine.logic.newGame
 import io.github.michelelopsdev.agirebirth.engine.logic.readLogicCode
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.resources.ResourceType
@@ -11,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 // Senza agi.game.dir in local.properties il test non controlla nulla.
 class LarryLogicTest {
@@ -82,5 +86,37 @@ class LarryLogicTest {
         val (lines, interpreter) = runInConsole(files, 30, startRoom = 11, keys = keys)
         assertEquals(2, lines.count { it.endsWith("il gioco aspetta un tasto") })
         assertEquals(30, interpreter.cycles)
+    }
+
+    @Test
+    fun `sulla strada look descrive il posto e una parola sconosciuta si dice`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryLogicTest saltato: manca agi.game.dir")
+        val keys = parseSentences("10:look;20:look at the xyzzy")!!
+        val (lines, interpreter) = runInConsole(readGameFolder(File(path)), 30, startRoom = 11, keys = keys)
+        assertEquals(11, interpreter.state.variable(0))
+        assertTrue(lines.any { it.startsWith("Ciclo 10: messaggio") && "Lefty's" in it })
+        assertTrue(lines.any { it.startsWith("Ciclo 20: messaggio") && "xyzzy" in it }, lines.joinToString("\n"))
+    }
+
+    @Test
+    fun `chi risponde bene al quiz arriva sulla strada`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryLogicTest saltato: manca agi.game.dir")
+        val age = ArrayDeque(listOf(AgiKey('4'.code), AgiKey('0'.code), AgiKey.ENTER))
+        lateinit var game: Interpreter
+        val host = object : GameHost {
+            override val skipsMessages = true
+            override suspend fun waitingForKey() = game.pressKey(age.removeFirst())
+        }
+        game = newGame(readGameFolder(File(path)), host)
+        game.pressKey(AgiKey.ENTER)
+        runBlocking {
+            repeat(3000) {
+                if (game.state.variable(0) == 11) return@repeat
+                // v93 è la risposta giusta, da 1 a 4; 0 vuol dire che vanno bene tutte.
+                game.pressKey(AgiKey('a'.code + maxOf(0, game.state.variable(93) - 1)))
+                game.cycle()
+            }
+        }
+        assertEquals(11, game.state.variable(0))
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 
 // Il gioco che gira: in alto i comandi per le prove, sotto lo schermo. Le frecce e il tastierino
 // muovono Larry; la stessa freccia premuta di nuovo lo ferma, come nell'originale.
@@ -52,8 +53,9 @@ fun GameWindow(game: RunningGame, onStart: (room: Int?) -> Unit, onShowPictures:
                     return@onKeyEvent false
                 }
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                val key = agiKeyFor(event) ?: return@onKeyEvent false
-                if (held.add(event.key)) game.press(key)
+                val key = agiKeyFor(event, game.asking) ?: return@onKeyEvent false
+                // Backspace tenuto premuto deve continuare a cancellare.
+                if (held.add(event.key) || key == AgiKey.BACKSPACE) game.press(key)
                 true
             }
             .focusable(),
@@ -68,7 +70,7 @@ fun GameWindow(game: RunningGame, onStart: (room: Int?) -> Unit, onShowPictures:
     }
 }
 
-// La stanza davanti a Lefty's: finché non c'è il parser, il quiz sull'età non si può superare.
+// La stanza davanti a Lefty's, per provare il gioco senza rifare ogni volta il quiz sull'età.
 private const val STREET = 11
 
 // Non prende mai il fuoco, così i tasti restano al gioco.

@@ -32,6 +32,9 @@ class RunningGame(files: GameFiles, font: Font8x8, startRoom: Int?) : GameHost {
     var ended: String? by mutableStateOf(null)
         private set
 
+    // Il gioco aspetta la risposta a una domanda.
+    val asking: Boolean get() = interpreter.inputs.asking
+
     fun press(key: AgiKey) = interpreter.pressKey(key)
 
     suspend fun run() {

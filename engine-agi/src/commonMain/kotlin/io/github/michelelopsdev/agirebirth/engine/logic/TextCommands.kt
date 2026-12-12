@@ -15,7 +15,7 @@ class TextCommands(
     private val host: GameHost,
     private val loadLogic: (Int) -> LogicCode,
     private val objectNames: List<String>,
-) {
+) : CommandGroup {
     val screen = TextScreen()
     var window: MessageWindow? = null
         private set
@@ -23,11 +23,17 @@ class TextCommands(
     // La riga dello schermo da cui comincia la stanza: la decide configure.screen.
     var roomRow = 1
         private set
+    // La riga in cui si scrivono i comandi.
+    var inputRow = 23
+        private set
+
+    // Chiamata quando si torna alla stanza dal modo testo.
+    var onGraphics: () -> Unit = {}
     private var foreground = WHITE
     private var background = BLACK
     private var textOnly = false
 
-    suspend fun execute(name: String, arguments: IntArray, logic: LogicCode): Boolean {
+    override suspend fun execute(name: String, arguments: IntArray, logic: LogicCode): Boolean {
         fun a(index: Int) = arguments[index]
         fun v(index: Int) = state.variable(arguments[index])
         when (name) {
@@ -51,8 +57,12 @@ class TextCommands(
             "graphics" -> {
                 textOnly = false
                 screen.erase()
+                onGraphics()
             }
-            "configure.screen" -> roomRow = a(0)
+            "configure.screen" -> {
+                roomRow = a(0)
+                inputRow = a(1)
+            }
             else -> return false
         }
         return true
@@ -96,21 +106,22 @@ class TextCommands(
 
     private fun display(logic: LogicCode, row: Int, column: Int, message: Int) {
         val text = complete(logic, message) ?: return
-        // Con la stanza sullo schermo uno sfondo diverso dal nero vuol dire sempre nero su bianco.
-        val inverted = !textOnly && background != BLACK
-        screen.write(
-            wrapText(text, TextScreen.COLUMNS).joinToString("\n"),
-            column,
-            row,
-            if (inverted) BLACK else foreground,
-            if (inverted) WHITE else background,
-        )
+        write(wrapText(text, TextScreen.COLUMNS).joinToString("\n"), row, column)
     }
+
+    // Scrive con i colori scelti dal gioco. Con la stanza sullo schermo uno sfondo diverso dal nero
+    // vuol dire sempre nero su bianco.
+    fun write(text: String, row: Int, column: Int) {
+        val inverted = !textOnly && background != BLACK
+        screen.write(text, column, row, if (inverted) BLACK else foreground, if (inverted) WHITE else background)
+    }
+
+    fun clearRow(row: Int) = clear(row, 0, row, TextScreen.COLUMNS - 1, background)
 
     private fun clear(firstRow: Int, firstColumn: Int, lastRow: Int, lastColumn: Int, color: Int) =
         screen.fill(firstRow, firstColumn, lastRow, lastColumn, if (textOnly || color == BLACK) color else WHITE)
 
-    private fun complete(logic: LogicCode, message: Int): String? =
+    fun complete(logic: LogicCode, message: Int): String? =
         logic.messages[message]?.let { completeMessage(it, valuesFor(logic)) }
 
     private fun valuesFor(logic: LogicCode) = object : MessageValues {
@@ -118,9 +129,7 @@ class TextCommands(
         override fun string(number: Int) = state.strings.getOrElse(number) { "" }
         override fun message(number: Int) = logic.messages[number]
         override fun globalMessage(number: Int) = loadLogic(0).messages[number]
-
-        // Le parole scritte da chi gioca arrivano con il parser.
-        override fun playerWord(number: Int): String? = null
+        override fun playerWord(number: Int) = state.playerWords.getOrNull(number - 1)?.text
         override fun objectName(number: Int) = objectNames.getOrNull(number - 1)
     }
 

@@ -1,5 +1,7 @@
 package io.github.michelelopsdev.agirebirth.engine.logic
 
+import io.github.michelelopsdev.agirebirth.engine.text.PlayerWord
+
 // Lo stato del gioco: è tutto qui, per questo i salvataggi di AGI sono piccoli.
 // Le variabili sono byte senza segno: i conti girano a 8 bit, 255 + 1 fa 0.
 class GameState(inventoryRooms: List<Int> = emptyList()) {
@@ -7,6 +9,9 @@ class GameState(inventoryRooms: List<Int> = emptyList()) {
     private val flags = BooleanArray(COUNT)
     val strings = Array(STRING_COUNT) { "" }
     val controllers = BooleanArray(COUNT)
+
+    // L'ultima frase del giocatore, già divisa in parole del vocabolario.
+    var playerWords: List<PlayerWord> = emptyList()
 
     // Quale controller accende ogni tasto: lo decide il gioco con set.key.
     val keyControllers = mutableMapOf<AgiKey, Int>()

@@ -1,7 +1,7 @@
 # Stato del progetto
 
 **Ultimo aggiornamento:** 12 dicembre 2026
-**Fase attuale:** fase 5 in corso (sessione 6: testi, messaggi e parser, blocco 6a fatto). Prima stesura della traduzione di Larry completa.
+**Fase attuale:** fase 5 in corso (sessione 6: testi, messaggi e parser, blocchi 6a e 6b fatti). Prima stesura della traduzione di Larry completa.
 
 Questo documento dice a che punto è il progetto. Si aggiorna a ogni passo. I dettagli di ogni aspetto stanno nei documenti dedicati, elencati nell'[indice](README.md).
 
@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 6, blocco 6b: riga dei comandi, domande, parser e `said`, `--scrivi` in `--run`; si supera il quiz sull'età e il gioco risponde ai comandi; 201 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6b-fatto) |
 | 2026-12-12 | Sessione 6, blocco 6a: testi e finestre dei messaggi come nell'originale, codici `%`, aiuto a schermo intero; 184 test | [Sessione 6](13-sessione-6-testi-e-parser.md#blocco-6a-fatto) |
 | 2026-12-12 | Scelte della sessione 6: fai tutto tu, messaggi come nell'originale, suoni muti che finiscono subito | [Decisioni](01-decisioni.md) |
 | 2026-12-12 | Lista di classi e risorse della sessione 6 (testi, messaggi, menu e parser), in quattro blocchi | [Sessione 6](13-sessione-6-testi-e-parser.md) |
@@ -57,7 +58,7 @@ Niente di aperto: la traduzione aspetta l'interprete completo per essere provata
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Blocco 6b**: riga dei comandi, domande e parser ([Sessione 6](13-sessione-6-testi-e-parser.md#7-blocchi)).
+2. **Blocco 6c**: riga di stato, menu, inventario, pausa e ricominciare ([Sessione 6](13-sessione-6-testi-e-parser.md#7-blocchi)).
 
 ## Decisioni aperte
 

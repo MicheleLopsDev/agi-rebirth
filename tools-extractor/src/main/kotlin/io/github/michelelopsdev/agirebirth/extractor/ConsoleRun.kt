@@ -72,6 +72,13 @@ fun parseKeys(text: String): List<Pair<Int, AgiKey>>? = text.split(",").map { pa
 private fun altKey(name: String): AgiKey? =
     name.removePrefix("alt-").takeIf { it != name }?.singleOrNull()?.let { AgiKey.alt(it) }
 
+// "20:look;40:open door" scrive due frasi, ognuna seguita da Invio. null se qualcosa non si capisce.
+fun parseSentences(text: String): List<Pair<Int, AgiKey>>? = text.split(";").flatMap { part ->
+    val cycle = part.substringBefore(":").trim().toIntOrNull() ?: return null
+    if (':' !in part) return null
+    (part.substringAfter(":").map { AgiKey(it.code) } + AgiKey.ENTER).map { cycle to it }
+}
+
 private val KEY_NAMES = mapOf(
     "su" to AgiKey.UP,
     "destra" to AgiKey.RIGHT,

@@ -12,6 +12,9 @@ data class VocabularyWord(val text: String, val group: Int)
 class Vocabulary(val words: List<VocabularyWord>) {
     private val groupByWord = words.associate { it.text to it.group }
 
+    // Quante parole ha la voce più lunga, come "son of a".
+    val longestEntry: Int = words.maxOfOrNull { word -> word.text.count { it == ' ' } + 1 } ?: 0
+
     fun groupOf(word: String): Int? = groupByWord[word.lowercase()]
 
     fun wordsOf(group: Int): List<String> = words.filter { it.group == group }.map { it.text }

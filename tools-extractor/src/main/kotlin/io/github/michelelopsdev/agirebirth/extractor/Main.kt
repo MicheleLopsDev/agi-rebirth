@@ -47,7 +47,7 @@ fun main(arguments: Array<String>) {
             println("  --strings <cartella> <strings_en.json>   estrae tutti i testi del gioco")
             println("  --words <cartella>    stampa il vocabolario per gruppi di sinonimi")
             println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
-            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>] [--tasti <ciclo:tasto,…>]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
+            println("  --run <cartella> <cicli> [<png>] [--stanza <numero>] [--tasti <ciclo:tasto,…>] [--scrivi \"<ciclo:frase;…>\"]   fa girare il gioco senza finestra, racconta cosa succede e salva lo schermo finale")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
             println("  --view <cartella> <numero|tutte> <png o cartella>   tutti i cel di una VIEW in PNG, un loop per riga")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
@@ -208,13 +208,19 @@ private fun runGame(folder: File, cycles: String, options: List<String>) {
         println("Non capisco i tasti \"$keyText\". Un esempio: 10:destra,30:invio,31:a")
         exitProcess(2)
     }
+    val sentenceText = option("--scrivi")
+    val sentences = if (sentenceText == null) emptyList() else parseSentences(sentenceText)
+    if (sentences == null) {
+        println("Non capisco le frasi \"$sentenceText\". Un esempio: \"20:look;40:open door\"")
+        exitProcess(2)
+    }
     val output = options.firstOrNull()?.takeIf { !it.startsWith("--") }?.let { File(it) }
     val count = cycles.toIntOrNull()
     if (count == null || count <= 0) {
         println("Il numero di cicli deve essere un numero positivo, non $cycles")
         exitProcess(2)
     }
-    val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom, keys)
+    val (lines, interpreter) = runInConsole(readGameFolder(folder), count, startRoom, keys + sentences)
     lines.forEach(::println)
     println("Dopo ${interpreter.cycles} cicli: stanza ${interpreter.state.variable(0)}" + if (interpreter.quit) ", gioco finito" else "")
     val written = (0 until TextScreen.ROWS).map { interpreter.texts.screen.rowText(it) }

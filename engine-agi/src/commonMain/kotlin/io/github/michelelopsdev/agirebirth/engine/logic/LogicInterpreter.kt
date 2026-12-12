@@ -17,15 +17,20 @@ class LogicInterpreter(
     private val commands: Commands = Commands(state),
     private val conditions: ConditionEvaluator = ConditionEvaluator(state),
     private val host: GameHost = object : GameHost {},
-    private val objects: ObjectCommands? = null,
-    private val texts: TextCommands? = null,
+    private val moreCommands: List<CommandGroup> = emptyList(),
 ) {
     // I comandi saltati perché non ancora supportati, con quante volte.
     val skipped = mutableMapOf<String, Int>()
 
+    // Dove ricomincia una logica che ha chiesto di non ripartire dall'inizio con set.scan.start.
+    private val startPositions = mutableMapOf<Int, Int>()
+
+    fun forgetStartPositions() = startPositions.clear()
+
     suspend fun run(number: Int, depth: Int = 0): RunResult {
         if (depth > MAX_DEPTH) throw LogicException("Troppe logiche una dentro l'altra (logica $number)")
         val reader = CodeReader(loadLogic(number))
+        reader.position = startPositions[number] ?: 0
         while (!reader.atEnd) {
             val start = reader.position
             when (val opcode = reader.nextByte()) {
@@ -42,6 +47,8 @@ class LogicInterpreter(
                     val command = CommandTable.command(opcode)
                         ?: throw LogicException("Nella logica $number, posizione $start: comando sconosciuto 0x${opcode.toString(16).uppercase()}")
                     val arguments = reader.nextBytes(command.arguments.length)
+                    if (command.name == "set.scan.start") startPositions[number] = reader.position
+                    if (command.name == "reset.scan.start") startPositions.remove(number)
                     val result = flow(command.name, arguments, reader.logic, depth)
                     if (result != null) return result
                 }
@@ -53,6 +60,7 @@ class LogicInterpreter(
     // I comandi che cambiano il percorso dell'esecuzione. null vuol dire "si continua".
     private suspend fun flow(name: String, arguments: IntArray, logic: LogicCode, depth: Int): RunResult? {
         when (name) {
+            "set.scan.start", "reset.scan.start" -> return null
             "return" -> return RunResult.Finished
             "new.room" -> return RunResult.NewRoom(arguments[0])
             "new.room.v" -> return RunResult.NewRoom(state.variable(arguments[0]))
@@ -64,8 +72,7 @@ class LogicInterpreter(
             }
         }
         val done = commands.execute(name, arguments, logic) ||
-            objects?.execute(name, arguments) == true ||
-            texts?.execute(name, arguments, logic) == true ||
+            moreCommands.any { it.execute(name, arguments, logic) } ||
             host.command(name, arguments, logic, state)
         if (!done) {
             skipped[name] = (skipped[name] ?: 0) + 1

@@ -8,12 +8,21 @@ import androidx.compose.ui.input.key.utf16CodePoint
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 
 // Da un tasto della finestra al tasto come lo conosce il gioco; null se il gioco non lo userebbe.
-fun agiKeyFor(event: KeyEvent): AgiKey? {
+// Mentre si risponde a una domanda le cifre del tastierino sono cifre e non direzioni.
+fun agiKeyFor(event: KeyEvent, answering: Boolean = false): AgiKey? {
+    val digit = NUMBER_PAD.indexOf(event.key)
+    if (answering && digit >= 0) return AgiKey('0'.code + digit)
     SPECIAL_KEYS[event.key]?.let { return it }
     val character = event.utf16CodePoint
     if (event.isAltPressed) return AgiKey.alt(character.toChar())
     return if (character in 1..255) AgiKey(character) else null
 }
+
+// In ordine: il posto di un tasto è la sua cifra.
+private val NUMBER_PAD = listOf(
+    Key.NumPad0, Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4,
+    Key.NumPad5, Key.NumPad6, Key.NumPad7, Key.NumPad8, Key.NumPad9,
+)
 
 private val SPECIAL_KEYS = mapOf(
     Key.DirectionUp to AgiKey.UP,
@@ -46,6 +55,7 @@ private val SPECIAL_KEYS = mapOf(
     Key.NumPadEnter to AgiKey.ENTER,
     Key.Escape to AgiKey.ESCAPE,
     Key.Tab to AgiKey.TAB,
+    Key.Backspace to AgiKey.BACKSPACE,
     Key.F1 to AgiKey.function(1),
     Key.F2 to AgiKey.function(2),
     Key.F3 to AgiKey.function(3),

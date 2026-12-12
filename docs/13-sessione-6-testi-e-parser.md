@@ -134,3 +134,22 @@ Fatto:
 - **184 test**, tutti verdi; l'app Android si compila. Un test prepara tutti i messaggi di Larry: nessun codice resta e tutti stanno nella finestra.
 
 Non c'è ancora la riga dei comandi: il quiz sull'età chiude ancora il gioco, ma ora si legge perché.
+
+### Blocco 6b (fatto)
+
+Regole prese da ScummVM. Le cose meno ovvie:
+
+- **Un test già deciso si legge ma non si prova.** In `if (isset(f2) && said(...))` con `f2` falso, `said` non va chiamato: `said` e `have.key` cambiano lo stato anche solo a chiederli. Prima si provavano sempre tutti.
+- **`set.scan.start`** fa ripartire una logica da metà al ciclo dopo: il quiz lo usa per aspettare la lettera senza riscrivere la domanda. Si dimentica a ogni cambio di stanza.
+- **`said` risponde una volta sola per frase**: il flag 4 dice alle altre logiche che qualcuno ha già risposto.
+- **Alla prima parola sconosciuta il parser si ferma** e mette il suo posto in `v9`; è il gioco a dire "What's a xyzzy?".
+
+Fatto:
+
+- `parseSentence` (il `Parser` della lista), `SaidTest`, `InputLine`, `InputCommands` con `accept.input`, `prevent.input`, `cancel.line`, `echo.line`, `set.cursor.char`, `get.string`, `get.num` e `parse`.
+- `CommandGroup`: l'interfaccia comune dei gruppi di comandi, aggiunta ora che sono tre.
+- Mentre si scrive un comando si leggono tutti i tasti arrivati nel ciclo, così chi scrive veloce non aspetta il gioco.
+- Durante una domanda le cifre del tastierino sono cifre; nel resto del gioco restano direzioni.
+- La stanza di partenza per le prove ora **passa dal titolo**: è lì che il gioco prepara la partita.
+- `--run` accetta `--scrivi "20:look;40:open door"`.
+- **201 test**, tutti verdi; l'app Android si compila. Un test risponde al quiz e arriva sulla strada; un altro scrive "look" davanti a Lefty's.

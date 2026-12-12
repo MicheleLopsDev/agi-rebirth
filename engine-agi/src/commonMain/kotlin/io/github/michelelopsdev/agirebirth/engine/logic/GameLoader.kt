@@ -2,7 +2,9 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
+import io.github.michelelopsdev.agirebirth.engine.text.Vocabulary
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
+import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
 import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 import io.github.michelelopsdev.agirebirth.engine.view.readView
 
@@ -22,6 +24,7 @@ fun newGame(files: GameFiles, host: GameHost = object : GameHost {}, startRoom: 
         },
         loadView = { number -> views.getOrPut(number) { readView(number, resources.view(number)) } },
         objectNames = inventory.map { it.name },
+        vocabulary = files.read("WORDS.TOK")?.let { readVocabulary(it) } ?: Vocabulary(emptyList()),
         startRoom = startRoom,
     )
 }

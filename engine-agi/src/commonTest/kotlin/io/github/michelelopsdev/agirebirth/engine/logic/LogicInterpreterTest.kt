@@ -51,8 +51,35 @@ class LogicInterpreterTest {
     }
 
     @Test
-    fun `said per ora è sempre falso e legge le sue parole`() {
-        assertFalse(condition(GameState(), 0x0E, 2, 1, 0, 2, 0))
+    fun `un test già deciso si legge senza provarlo`() {
+        val state = GameState()
+        state.setFlag(1, true)
+        var asked = 0
+        fun evaluate(vararg code: Int) = runBlocking {
+            ConditionEvaluator(state, said = { asked++; true }).evaluate(CodeReader(logic(0, *code, 0xFF)))
+        }
+        // isset(f2) && said(1, 2)
+        assertFalse(evaluate(0x07, 2, 0x0E, 2, 1, 0, 2, 0))
+        // (isset(f1) || said(1, 2))
+        assertTrue(evaluate(0xFC, 0x07, 1, 0x0E, 2, 1, 0, 2, 0, 0xFC))
+        assertEquals(0, asked)
+        assertTrue(evaluate(0x07, 1, 0x0E, 2, 1, 0, 2, 0))
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun `set scan start fa ripartire la logica da lì`() {
+        val state = GameState()
+        // increment(v1); set.scan.start(); increment(v2); reset.scan.start();
+        val interpreter = interpreter(state, logic(0, 0x01, 1, 0x91, 0x01, 2, 0x00), logic(1, 0x01, 3, 0x91, 0x92))
+        runBlocking { repeat(3) { interpreter.run(0) } }
+        assertEquals(1, state.variable(1))
+        assertEquals(3, state.variable(2))
+        interpreter.forgetStartPositions()
+        runBlocking { interpreter.run(0) }
+        assertEquals(2, state.variable(1))
+        runBlocking { repeat(2) { interpreter.run(1) } }
+        assertEquals(2, state.variable(3))
     }
 
     @Test

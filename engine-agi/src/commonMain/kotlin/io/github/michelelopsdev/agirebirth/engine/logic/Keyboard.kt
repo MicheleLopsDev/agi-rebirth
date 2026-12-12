@@ -9,6 +9,7 @@ data class AgiKey(val character: Int, val code: Int = 0) {
         val ENTER = AgiKey(13)
         val ESCAPE = AgiKey(27)
         val TAB = AgiKey(9)
+        val BACKSPACE = AgiKey(8)
         val UP = AgiKey(0, 72)
         val UP_RIGHT = AgiKey(0, 73)
         val RIGHT = AgiKey(0, 77)
@@ -36,7 +37,7 @@ data class AgiKey(val character: Int, val code: Int = 0) {
 }
 
 // Tiene i tasti premuti e ne dà uno per ciclo al gioco: prima ai comandi di set.key,
-// poi alle direzioni di Larry; gli altri finiscono in v19.
+// poi alle direzioni di Larry; gli altri finiscono in v19 e nella riga dei comandi.
 class Keyboard(private val state: GameState, private val screen: GameScreen, private val motion: Motion) {
     private val waiting = ArrayDeque<AgiKey>()
 
@@ -64,16 +65,24 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
     // Il prossimo tasto, qualunque sia; null se non ce ne sono.
     fun take(): AgiKey? = waiting.removeFirstOrNull()
 
-    fun readNext() {
+    fun startCycle() {
         emptyChecks = 0
-        val key = waiting.removeFirstOrNull() ?: return
+    }
+
+    // Restituisce il tasto se è finito in v19; null se non c'era o se il gioco l'ha già usato.
+    fun readNext(): AgiKey? {
+        val key = waiting.removeFirstOrNull() ?: return null
         val controller = state.keyControllers[key]
         val direction = DIRECTIONS[key]
         when {
             controller != null -> state.controllers[controller] = true
             direction != null -> turnEgo(direction)
-            else -> state.setVariable(GameState.KEY_PRESSED, key.character)
+            else -> {
+                state.setVariable(GameState.KEY_PRESSED, key.character)
+                return key
+            }
         }
+        return null
     }
 
     // Premere di nuovo la direzione in cui Larry sta andando lo ferma.
