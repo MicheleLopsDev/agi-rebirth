@@ -26,9 +26,11 @@ Ed è più comodo: chi gioca non copia niente, e una correzione arriva senza una
 | Repository | `agi-rebirth-translations`, non quello di Zork | Se qualcuno chiede una rimozione, i pacchetti di Zork non c'entrano |
 | Testo originale | **Commerciale** | Il testo di Zork ha la licenza MIT di Microsoft, quello di Larry no. Il rischio di una richiesta di rimozione è più alto |
 | Quando si usa la rete | Solo aprendo **Lingua** | Chi gioca in inglese non si collega mai |
-| Aggiornamenti | Toccando **Italiano** si scarica solo se c'è una versione diversa da quella installata | Senza rete si usa quella che c'è già |
+| Aggiornamenti | Toccando **Italiano** si scarica solo se c'è una versione più nuova di quella installata. Chi ha importato i suoi testi li tiene | Senza rete si usa quella che c'è già |
 
 La prima volta sul telefono si apre da sola la scelta della lingua, e poi l'aiuto, già nella lingua scelta.
+
+**Regola fissa del maintainer:** ogni file che l'app scarica passa dal controllo SHA-256, senza modo di saltarlo.
 
 ## Cosa c'è nel codice
 

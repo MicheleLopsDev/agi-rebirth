@@ -1,5 +1,6 @@
 package io.github.michelelopsdev.agirebirth.desktop
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -16,6 +17,7 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication,
             title = "AGI Rebirth",
+            icon = painterResource("icon.png"),
             // Il doppio dello schermo originale (320 x 200), più la barra del titolo e la riga dei comandi.
             state = rememberWindowState(width = 680.dp, height = 490.dp),
         ) {

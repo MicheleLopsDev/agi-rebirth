@@ -59,12 +59,20 @@ class TranslationStoreTest {
     @Test
     fun `un pacchetto scaricato si installa solo con l'impronta dell'indice`() {
         val file = zip(PACK_INFO_FILE to packInfoToJson(info), "strings_it.json" to strings)
-        val pack = AvailablePack("prova", "2.440", "it", "Italiano", 4, "https://example.com/prova.zip", sha256Hex(file))
+        val pack = AvailablePack("prova", "2.440", "it", "Italiano", 1, "https://example.com/prova.zip", sha256Hex(file))
         assertFalse(store.installPack(pack.copy(sha256 = "ab"), file))
         assertNull(store.installed)
         assertTrue(store.installPack(pack, file))
         store.useTranslation(false)
-        assertEquals(4, store.installedVersion)
+        assertEquals(1, store.installedVersion)
+        assertFalse(store.isOlderThan(pack))
+        assertTrue(store.isOlderThan(pack.copy(version = 2)))
+    }
+
+    @Test
+    fun `i testi fatti da sé non si sostituiscono con un pacchetto pubblicato`() {
+        store.install(strings.encodeToByteArray())
+        assertFalse(store.isOlderThan(AvailablePack("prova", "2.440", "it", "Italiano", 9, "https://example.com/prova.zip", "00")))
     }
 
     @Test

@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Icona su Android e PC; proposta per il quiz in italiano, da approvare | [Icona](20-icona.md), [Quiz](21-quiz-italiano.md) |
 | 2026-12-12 | L'app scarica la traduzione da GitHub, controllando l'impronta; repository [`agi-rebirth-translations`](https://github.com/MicheleLopsDev/agi-rebirth-translations) pubblicato con `lsl1-it-3`; 320 test. Provato sul razr del maintainer: scaricata da GitHub, il gioco è in italiano | [Le traduzioni da scaricare](19-traduzioni-da-scaricare.md) |
 | 2026-12-12 | Blocco 9d: suono sul telefono, partita che si salva da sola, Larry fermo quando si riprende; 314 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9d-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | Blocco 9c: si tocca un punto e Larry ci va, parole pronte con "+ Parole", pulsante per saltare il quiz; 311 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9c-fatto-da-provare-sul-telefono-vero) |

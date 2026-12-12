@@ -310,7 +310,7 @@ class GameWindowTest {
 
         fun inWindow(play: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 680, height = 440) {
             mainClock.autoAdvance = false
-            setContent { App(dataFolder.path, pickGameFolder = null, pickTranslation = { onPicked -> onPicked(picked) }) }
+            setContent { App(dataFolder.path, pickGameFolder = null, pickTranslation = { onPicked -> onPicked(picked) }, download = { null }) }
             mainClock.advanceTimeBy(1_000)
             onNodeWithText("1987 · Gioca").performClick()
             mainClock.advanceTimeBy(1_000)

@@ -23,6 +23,8 @@ Ogni aspetto del progetto ha il suo documento. Leggere nell'ordine:
 17. [Sessione 9: si gioca sul telefono](17-sessione-9-telefono.md): come si tiene il telefono, come si cammina, come si scrivono i comandi, la schermata di aiuto, classi e blocchi.
 18. [L'elenco dei giochi](18-elenco-dei-giochi.md): tutte le avventure AGI, quali si giocano e come se ne aggiunge una.
 19. [Le traduzioni da scaricare](19-traduzioni-da-scaricare.md): l'app prende la traduzione da GitHub, in un repository a parte da cui si può togliere.
+20. [Icona dell'app](20-icona.md): da dove viene, i file e cosa sistemare prima della release.
+21. [Il quiz iniziale in italiano](21-quiz-italiano.md): proposta di domande italiane con le stesse lettere giuste.
 
 ## Flusso di lavoro
 

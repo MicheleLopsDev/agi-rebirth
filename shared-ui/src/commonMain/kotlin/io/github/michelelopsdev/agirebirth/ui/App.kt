@@ -174,6 +174,7 @@ private fun InstalledGame(
 
     // Le traduzioni pubblicate per questo gioco; null finché non si è riusciti a leggere l'indice.
     var packs: List<AvailablePack>? by remember { mutableStateOf(null) }
+    var searching by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -181,14 +182,14 @@ private fun InstalledGame(
     suspend fun downloadInBackground(url: String) = withContext(Dispatchers.IO) { download(url) }
 
     fun lookForTranslations() {
-        if (packs != null || downloading) return
-        downloading = true
+        if (packs != null || searching) return
+        searching = true
         message = "Cerco le traduzioni…"
         scope.launch {
             val index = downloadInBackground(translationIndexUrl())
             packs = index?.let { parseTranslationIndex(it.decodeToString()).packsFor(supportedGame) }
             message = if (index == null) "Non riesco a leggere le traduzioni pubblicate: c'è la rete?" else null
-            downloading = false
+            searching = false
         }
     }
 
@@ -197,12 +198,12 @@ private fun InstalledGame(
         changeLanguage()
     }
 
-    // Si scarica solo quello che non c'è già. Se non ci si riesce va bene anche la versione di prima.
+    // Si scarica solo quello che non c'è già o che è stato corretto. Se non ci si riesce va bene anche la versione di prima.
     fun chooseLanguage(wanted: String?) {
         if (downloading) return
         val pack = packs?.firstOrNull { it.language == wanted }
         val isInstalled = wanted == translations.installed
-        if (pack == null || isInstalled && pack.version == translations.installedVersion) return chooseInstalled(wanted)
+        if (pack == null || isInstalled && !translations.isOlderThan(pack)) return chooseInstalled(wanted)
         downloading = true
         message = "Scarico: ${pack.languageName}…"
         scope.launch {

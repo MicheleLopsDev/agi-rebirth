@@ -41,7 +41,7 @@ class LibraryScreenTest {
 
     @Test
     fun `un gioco non ancora supportato lo dice e non chiede la cartella`() = runDesktopComposeUiTest(width = 891, height = 411) {
-        setContent { App(dataFolder.path, pickGameFolder = { error("non deve chiedere la cartella") }, touch = true) }
+        setContent { App(dataFolder.path, pickGameFolder = { error("non deve chiedere la cartella") }, touch = true, download = { null }) }
         onNodeWithText("King's Quest: Quest for the Crown").performClick()
         onNodeWithText("King's Quest: Quest for the Crown: gioco ancora non supportato.").assertExists()
         save("telefono")
@@ -53,7 +53,7 @@ class LibraryScreenTest {
         var picked = GameFiles()
         runDesktopComposeUiTest(width = 680, height = 440) {
             mainClock.autoAdvance = false
-            setContent { App(dataFolder.path, pickGameFolder = { onPicked -> onPicked(picked) }) }
+            setContent { App(dataFolder.path, pickGameFolder = { onPicked -> onPicked(picked) }, download = { null }) }
             fun click(text: String) {
                 onNodeWithText(text).performClick()
                 mainClock.advanceTimeBy(1_000)
