@@ -21,6 +21,17 @@ data class AgiKey(val character: Int, val code: Int = 0) {
 
         // F1 è il 59, F10 il 68.
         fun function(number: Int) = AgiKey(0, 58 + number)
+
+        // Alt e una lettera: il codice è il posto del tasto sulla tastiera americana. null se non è una lettera.
+        fun alt(letter: Char): AgiKey? {
+            for ((firstCode, row) in LETTER_ROWS) {
+                val place = row.indexOf(letter.lowercaseChar())
+                if (place >= 0) return AgiKey(0, firstCode + place)
+            }
+            return null
+        }
+
+        private val LETTER_ROWS = listOf(16 to "qwertyuiop", 30 to "asdfghjkl", 44 to "zxcvbnm")
     }
 }
 
@@ -31,7 +42,27 @@ class Keyboard(private val state: GameState, private val screen: GameScreen, pri
 
     fun press(key: AgiKey) = waiting.addLast(key)
 
+    // Le prove di have.key senza tasto, dall'inizio del ciclo o dall'ultimo tasto: dalla seconda in poi è un giro di attesa.
+    private var emptyChecks = 0
+
+    // have.key. Molte logiche lo chiedono una volta per ciclo e vanno avanti; altre girano finché non
+    // arriva un tasto, e allora si prende qualsiasi tasto, anche una freccia.
+    suspend fun hasKey(wait: suspend () -> Unit): Boolean {
+        if (state.variable(GameState.KEY_PRESSED) != 0) return true
+        emptyChecks++
+        if (emptyChecks == 1) return false
+        val key = waiting.removeFirstOrNull()
+        if (key == null) {
+            wait()
+            return false
+        }
+        emptyChecks = 0
+        state.setVariable(GameState.KEY_PRESSED, if (key.character != 0) key.character else key.code)
+        return true
+    }
+
     fun readNext() {
+        emptyChecks = 0
         val key = waiting.removeFirstOrNull() ?: return
         val controller = state.keyControllers[key]
         val direction = DIRECTIONS[key]

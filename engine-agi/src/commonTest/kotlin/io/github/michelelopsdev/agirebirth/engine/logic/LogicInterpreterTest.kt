@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class LogicInterpreterTest {
     private fun logic(number: Int, vararg code: Int, messages: Map<Int, String> = emptyMap()) =
@@ -16,7 +17,7 @@ class LogicInterpreterTest {
 
     // Valuta una condizione da sola: i test, poi il FF che la chiude.
     private fun condition(state: GameState, vararg code: Int): Boolean =
-        ConditionEvaluator(state).evaluate(CodeReader(logic(0, *code, 0xFF)))
+        runBlocking { ConditionEvaluator(state).evaluate(CodeReader(logic(0, *code, 0xFF))) }
 
     @Test
     fun `i test numerici e i flag`() {
@@ -59,10 +60,10 @@ class LogicInterpreterTest {
         val state = GameState()
         // if (isset(f1)) { assignn(v1, 1) } else { assignn(v1, 2) }
         val code = intArrayOf(0xFF, 0x07, 1, 0xFF, 6, 0, 0x03, 1, 1, 0xFE, 3, 0, 0x03, 1, 2, 0x00)
-        interpreter(state, logic(0, *code)).run(0)
+        runBlocking { interpreter(state, logic(0, *code)).run(0) }
         assertEquals(2, state.variable(1))
         state.setFlag(1, true)
-        interpreter(state, logic(0, *code)).run(0)
+        runBlocking { interpreter(state, logic(0, *code)).run(0) }
         assertEquals(1, state.variable(1))
     }
 
@@ -71,7 +72,7 @@ class LogicInterpreterTest {
         val state = GameState()
         val main = logic(0, 0x16, 5, 0x01, 1, 0x00)
         val called = logic(5, 0x03, 2, 9, 0x00, 0x03, 2, 99)
-        interpreter(state, main, called).run(0)
+        runBlocking { interpreter(state, main, called).run(0) }
         assertEquals(9, state.variable(2))
         assertEquals(1, state.variable(1))
     }
@@ -81,7 +82,7 @@ class LogicInterpreterTest {
         val state = GameState()
         val main = logic(0, 0x16, 5, 0x01, 1, 0x00)
         val called = logic(5, 0x12, 12)
-        assertEquals(RunResult.NewRoom(12), interpreter(state, main, called).run(0))
+        assertEquals(RunResult.NewRoom(12), runBlocking { interpreter(state, main, called).run(0) })
         assertEquals(0, state.variable(1))
     }
 
@@ -90,7 +91,7 @@ class LogicInterpreterTest {
         val state = GameState()
         state.setVariable(1, 255)
         state.setVariable(2, 255)
-        interpreter(state, logic(0, 0x01, 1, 0x05, 2, 1)).run(0)
+        runBlocking { interpreter(state, logic(0, 0x01, 1, 0x05, 2, 1)).run(0) }
         assertEquals(255, state.variable(1))
         assertEquals(0, state.variable(2))
     }
@@ -100,7 +101,7 @@ class LogicInterpreterTest {
         val state = GameState()
         // draw.pic(v1), show.pic(), show.pic(), assignn(v3, 4)
         val interpreter = interpreter(state, logic(0, 0x19, 1, 0x1A, 0x1A, 0x03, 3, 4))
-        interpreter.run(0)
+        runBlocking { interpreter.run(0) }
         assertEquals(mapOf("draw.pic" to 1, "show.pic" to 2), interpreter.skipped)
         assertEquals(4, state.variable(3))
     }
@@ -108,7 +109,7 @@ class LogicInterpreterTest {
     @Test
     fun `set string copia il messaggio`() {
         val state = GameState()
-        interpreter(state, logic(0, 0x72, 2, 1, messages = mapOf(1 to "Larry"))).run(0)
+        runBlocking { interpreter(state, logic(0, 0x72, 2, 1, messages = mapOf(1 to "Larry"))).run(0) }
         assertEquals("Larry", state.strings[2])
     }
 }

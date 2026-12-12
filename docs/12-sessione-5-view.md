@@ -171,3 +171,28 @@ Fatto:
 Controllo a occhio: il titolo si anima (passano la nuotatrice e Larry, poi i nomi degli autori); sulla strada Larry cammina e, uscendo di lato, arriva nel vicolo (stanza 9), dove può comparire il rapinatore. Premendo invio nel titolo si passa al quiz sull'età, che per ora chiude il gioco perché non si può ancora scrivere la risposta.
 
 **Da risolvere nel 5d**: alcune logiche aspettano un tasto girando su `have.key` (la schermata di aiuto di F1, la calcolatrice). Nell'interprete di adesso quel giro non finisce mai e la finestra resterebbe bloccata: `have.key` deve poter aspettare il tasto senza fermare la finestra.
+
+### Blocco 5d (fatto, da provare dal maintainer)
+
+**Come si aspetta un tasto.** Alcune logiche girano a vuoto finché non arriva un tasto, e più avanti anche i messaggi e le domande fermeranno una logica a metà.
+
+| Opzione | Pro | Contro |
+| --- | --- | --- |
+| **A. Funzioni `suspend`** | Un solo thread, niente dati condivisi; chiudendo la finestra il gioco si ferma da solo; va bene su PC e Android | `cycle()` si può chiamare solo da una coroutine, anche nei test |
+| B. Il gioco su un thread suo | Nessuna parola in più nel codice | Tasti e schermo condivisi tra due thread, da proteggere; il thread va fermato a mano |
+
+Scelta: **A**. Le coroutine erano già previste nel version catalog per il ciclo della finestra.
+
+`have.key` ha due usi: quasi sempre è una domanda fatta una volta per ciclo ("è arrivato un tasto?"), qualche volta è un giro di attesa. L'interprete li distingue così: la prima domanda senza tasto riceve subito "no"; dalla seconda in poi, nello stesso ciclo, si lascia passare un attimo e si prende il primo tasto che arriva. Nelle 46 logiche di Larry non ci sono altri giri che dipendono da chi gioca.
+
+Fatto:
+
+- `GameWindow` e `RunningGame` in `shared-ui`: il gioco parte dal titolo, alla velocità di `v10`. Lo schermo è già quello intero, 320x200, con le righe del testo ancora vuote.
+- In alto, i comandi per le prove: **Dal titolo**, **Dalla strada** (stanza 11), **Stanze**. Nel visore delle stanze **Invio** entra nella stanza che si sta guardando, se ne esiste la logica.
+- `AgiKeys`: frecce, tastierino numerico con e senza Bloc Num (anche le diagonali), tasti funzione, Alt e una lettera. Un tasto tenuto premuto vale una volta sola: se no, con la ripetizione automatica, Larry partirebbe e si fermerebbe di continuo.
+- `newGame` in `GameLoader`: prepara una partita dai file, per la finestra e per `--run`.
+- `--tasti` accetta anche `alt-x` e simili.
+- La finestra è un po' più alta (490), altrimenti lo schermo del gioco non ci starebbe al doppio.
+- **166 test**, tutti verdi; l'app Android si compila. Il test della finestra fa partire il gioco, aspetta l'animazione del titolo, va sulla strada con un clic e porta Larry nel vicolo con le frecce.
+
+**Cosa non c'è ancora**: testi, messaggi, menu, riga dei comandi e suoni. Premendo un tasto nel titolo si passa al quiz sull'età, che chiude subito il gioco: si riparte con **Dalla strada**. Se Larry muore non si vede il messaggio, e si riparte allo stesso modo.

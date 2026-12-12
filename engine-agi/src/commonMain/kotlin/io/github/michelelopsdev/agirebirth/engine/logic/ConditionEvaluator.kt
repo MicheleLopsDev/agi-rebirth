@@ -8,10 +8,12 @@ class ConditionEvaluator(
     private val state: GameState,
     // Il parser arriva nella fase 5: fino ad allora nessuna frase è stata detta.
     private val said: (words: List<Int>) -> Boolean = { false },
+    // have.key può aspettare: chi gioca deve avere il tempo di premere un tasto.
+    private val hasKey: suspend () -> Boolean = { state.variable(GameState.KEY_PRESSED) != 0 },
     // I test sugli oggetti animati (posn, obj.in.box…) li fa ObjectCommands.
     private val objectTest: (name: String, arguments: IntArray) -> Boolean = { _, _ -> false },
 ) {
-    fun evaluate(reader: CodeReader): Boolean {
+    suspend fun evaluate(reader: CodeReader): Boolean {
         var result = true
         var orGroup: Boolean? = null
         var negate = false
@@ -34,7 +36,7 @@ class ConditionEvaluator(
         }
     }
 
-    private fun test(code: Int, reader: CodeReader): Boolean {
+    private suspend fun test(code: Int, reader: CodeReader): Boolean {
         if (code == CommandTable.SAID) {
             val count = reader.nextByte()
             return said(List(count) { reader.nextWord() })
@@ -55,7 +57,7 @@ class ConditionEvaluator(
             "has" -> state.inventoryRoom(arguments[0]) == GameState.CARRIED
             "obj.in.room" -> state.inventoryRoom(arguments[0]) == v(1)
             "controller" -> state.controllers[arguments[0]]
-            "have.key" -> state.variable(GameState.KEY_PRESSED) != 0
+            "have.key" -> hasKey()
             "compare.strings" -> sameText(state.strings[arguments[0]], state.strings[arguments[1]])
             else -> objectTest(test.name, arguments)
         }

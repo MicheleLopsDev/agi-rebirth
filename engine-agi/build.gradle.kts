@@ -20,6 +20,8 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            // Le logiche possono aspettare un tasto (suspend): i test le fanno girare con runBlocking.
+            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }

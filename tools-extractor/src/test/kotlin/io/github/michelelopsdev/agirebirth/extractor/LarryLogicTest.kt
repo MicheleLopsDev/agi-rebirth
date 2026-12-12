@@ -72,4 +72,15 @@ class LarryLogicTest {
         assertNull(parseKeys("destra"))
         assertNull(parseKeys("10:boh"))
     }
+
+    @Test
+    fun `l'aiuto di F1 aspetta un tasto per pagina e poi il gioco riprende`() {
+        val path = System.getProperty("agi.game.dir") ?: return println("LarryLogicTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(path))
+        // Alt-X accende i tasti funzione, che il gioco tiene spenti fino alla fine del quiz.
+        val keys = parseKeys("5:alt-x,10:f1,20:spazio,21:spazio")!!
+        val (lines, interpreter) = runInConsole(files, 30, startRoom = 11, keys = keys)
+        assertEquals(2, lines.count { it.endsWith("il gioco aspetta un tasto") })
+        assertEquals(30, interpreter.cycles)
+    }
 }

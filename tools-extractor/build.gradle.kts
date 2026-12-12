@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":engine-agi"))
     implementation(project(":content-pack"))
     implementation(libs.commons.csv)
+    implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.kotlin.test)
 }
 

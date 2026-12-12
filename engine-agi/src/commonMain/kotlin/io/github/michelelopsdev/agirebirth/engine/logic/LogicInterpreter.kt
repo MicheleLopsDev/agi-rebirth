@@ -22,7 +22,7 @@ class LogicInterpreter(
     // I comandi saltati perché non ancora supportati, con quante volte.
     val skipped = mutableMapOf<String, Int>()
 
-    fun run(number: Int, depth: Int = 0): RunResult {
+    suspend fun run(number: Int, depth: Int = 0): RunResult {
         if (depth > MAX_DEPTH) throw LogicException("Troppe logiche una dentro l'altra (logica $number)")
         val reader = CodeReader(loadLogic(number))
         while (!reader.atEnd) {
@@ -50,7 +50,7 @@ class LogicInterpreter(
     }
 
     // I comandi che cambiano il percorso dell'esecuzione. null vuol dire "si continua".
-    private fun flow(name: String, arguments: IntArray, logic: LogicCode, depth: Int): RunResult? {
+    private suspend fun flow(name: String, arguments: IntArray, logic: LogicCode, depth: Int): RunResult? {
         when (name) {
             "return" -> return RunResult.Finished
             "new.room" -> return RunResult.NewRoom(arguments[0])

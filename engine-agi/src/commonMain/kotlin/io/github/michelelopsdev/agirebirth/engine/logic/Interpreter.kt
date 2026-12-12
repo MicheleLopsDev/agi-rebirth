@@ -7,6 +7,7 @@ import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
 
 // Il ciclo del gioco: legge un tasto, sceglie le direzioni, esegue la logica 0 che chiama le altre,
 // anima e muove gli oggetti e ricompone lo schermo. Chi lo usa chiama cycle() ogni cycleMilliseconds.
+// cycle() è suspend perché una logica può fermarsi a metà ad aspettare il giocatore.
 class Interpreter(
     val state: GameState,
     loadLogic: (Int) -> LogicCode,
@@ -29,7 +30,7 @@ class Interpreter(
     private val logics = LogicInterpreter(
         state,
         loadLogic,
-        conditions = ConditionEvaluator(state, objectTest = objects::test),
+        conditions = ConditionEvaluator(state, hasKey = { keyboard.hasKey(host::waitingForKey) }, objectTest = objects::test),
         host = host,
         objects = objects,
     )
@@ -55,7 +56,7 @@ class Interpreter(
 
     fun pressKey(key: AgiKey) = keyboard.press(key)
 
-    fun cycle() {
+    suspend fun cycle() {
         if (quit) return
         cycles++
         clock.advance(cycleMilliseconds)
@@ -75,7 +76,7 @@ class Interpreter(
     }
 
     // Dopo un cambio di stanza la logica 0 riparte subito, nello stesso ciclo.
-    private fun runLogics() {
+    private suspend fun runLogics() {
         repeat(MAX_ROOM_CHANGES) {
             when (val result = logics.run(0)) {
                 RunResult.Finished -> return

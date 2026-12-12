@@ -23,11 +23,9 @@ fun App(
         val installed = installer.installedGames().firstOrNull()
         mutableStateOf(if (installed != null) ImportState.Installed(installed.title) else ImportState.NoGame)
     }
-    // Per ora, a gioco installato, si vedono le stanze: l'interprete vero arriva dalla fase 3.
     val installed = installer.installedGames().firstOrNull()
     if (state is ImportState.Installed && installed != null) {
-        val resources = remember(installed) { AgiResources(installer.installedFiles(installed)) }
-        PictureViewer(resources, remember { loadGameFont() })
+        InstalledGame(remember(installed) { installer.installedFiles(installed) })
         return
     }
     ImportScreen(
@@ -36,4 +34,20 @@ fun App(
             { pick { files -> state = importStateFor(installer.install(files)) } }
         },
     )
+}
+
+// Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
+@Composable
+private fun InstalledGame(files: GameFiles) {
+    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, startRoom = null)) }
+    val running = game
+    if (running != null) {
+        GameWindow(running, onStart = { room -> game = RunningGame(files, room) }, onShowPictures = { game = null })
+    } else {
+        PictureViewer(
+            resources = remember { AgiResources(files) },
+            font = remember { loadGameFont() },
+            onEnterRoom = { room -> game = RunningGame(files, room) },
+        )
+    }
 }

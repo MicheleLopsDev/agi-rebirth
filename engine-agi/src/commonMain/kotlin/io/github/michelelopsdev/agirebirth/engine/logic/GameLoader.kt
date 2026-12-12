@@ -1,0 +1,26 @@
+package io.github.michelelopsdev.agirebirth.engine.logic
+
+import io.github.michelelopsdev.agirebirth.engine.GameFiles
+import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
+import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
+import io.github.michelelopsdev.agirebirth.engine.view.ViewResource
+import io.github.michelelopsdev.agirebirth.engine.view.readView
+
+// Prepara una partita nuova dai file del gioco. Logiche e VIEW si leggono una volta sola.
+fun newGame(files: GameFiles, host: GameHost = object : GameHost {}, startRoom: Int? = null): Interpreter {
+    val resources = AgiResources(files)
+    val inventory = files.read("OBJECT")?.let { readInventoryObjects(it) }.orEmpty()
+    val logics = mutableMapOf<Int, LogicCode>()
+    val views = mutableMapOf<Int, ViewResource>()
+    return Interpreter(
+        GameState(inventory.map { it.startRoom }),
+        loadLogic = { number -> logics.getOrPut(number) { readLogicCode(number, resources.logic(number)) } },
+        host = host,
+        loadPicture = { number ->
+            host.pictureLoaded(number)
+            resources.picture(number)
+        },
+        loadView = { number -> views.getOrPut(number) { readView(number, resources.view(number)) } },
+        startRoom = startRoom,
+    )
+}

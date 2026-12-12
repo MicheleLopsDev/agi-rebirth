@@ -34,11 +34,12 @@ import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
 import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
 import io.github.michelelopsdev.agirebirth.engine.screen.TextScreen
 
-// Schermata di prova della fase 2: le stanze del gioco una alla volta.
-// Frecce sinistra e destra per cambiare immagine, P per vedere il piano delle priorità.
+// Schermata di prova: le stanze del gioco una alla volta.
+// Frecce sinistra e destra per cambiare immagine, P per vedere il piano delle priorità, Invio per
+// entrare a giocare nella stanza con lo stesso numero, se esiste.
 // Sotto la stanza, una riga scritta con il carattere 8x8 del gioco.
 @Composable
-fun PictureViewer(resources: AgiResources, font: Font8x8) {
+fun PictureViewer(resources: AgiResources, font: Font8x8, onEnterRoom: (Int) -> Unit = {}) {
     val numbers = remember { resources.numbers(ResourceType.PICTURE) }
     var index by remember { mutableIntStateOf(0) }
     var showPriorities by remember { mutableStateOf(false) }
@@ -59,6 +60,7 @@ fun PictureViewer(resources: AgiResources, font: Font8x8) {
                 when (event.key) {
                     Key.DirectionRight -> index = (index + 1) % numbers.size
                     Key.DirectionLeft -> index = (index - 1 + numbers.size) % numbers.size
+                    Key.Enter -> if (resources.has(ResourceType.LOGIC, numbers[index])) onEnterRoom(numbers[index])
                     Key.P -> showPriorities = !showPriorities
                     else -> return@onKeyEvent false
                 }
@@ -67,7 +69,7 @@ fun PictureViewer(resources: AgiResources, font: Font8x8) {
     ) {
         val plane = if (showPriorities) "delle priorità" else "dei colori"
         BasicText(
-            text = "Immagine ${numbers[index]} (${index + 1} di ${numbers.size}), piano $plane.   ← → cambia, P piano",
+            text = "Immagine ${numbers[index]} (${index + 1} di ${numbers.size}), piano $plane.   ← → cambia, P piano, Invio entra",
             style = TextStyle(color = Color.White),
             modifier = Modifier.fillMaxWidth().padding(8.dp),
         )
