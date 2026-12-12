@@ -97,3 +97,24 @@ Alla fine di ogni blocco mi fermo, mando un resoconto breve e aspetto il via.
 
 1. Le classi che il maintainer vuole scrivere, oppure "fai tutto tu". Per allenarsi consiglio la **3 `PriorityBands`** (un conto e due test) o la **1 `ViewResource`** (lettura di byte compressi, simile a quella delle immagini).
 2. Come arrivare alla strada prima del parser: A o B (punto 4).
+
+Scelte del maintainer: **fai tutto tu**, **stanza di partenza per le prove** (A).
+
+## 9. Implementazione
+
+### Blocco 5a (fatto)
+
+Prima del codice ho letto `view.cpp` e la tabella delle priorità di ScummVM (in `graphics.cpp`). Quello che hanno confermato o corretto:
+
+- Le posizioni dei loop sono contate dall'inizio della risorsa; quelle dei cel **dall'inizio del loop**.
+- Ogni riga di un cel finisce con un byte `00`, anche quando è già piena; i punti che restano sono trasparenti.
+- **Lo specchio si decide quando si legge la VIEW**: un cel con il bit alto acceso, letto in un loop diverso da quello scritto nei bit 4-6, si salva già girato, compresi i punti trasparenti in fondo alla riga. Chi disegna non deve sapere nulla dello specchio.
+- La tabella delle priorità ha 14 bande da 12 righe; le prime quattro valgono tutte 4. Quindi la riga 167 vale **14**, non 15.
+
+Fatto:
+
+- `ViewResource`, `ViewLoop`, `Cel` e `readView` (`engine/view`): una VIEW rovinata dà un errore con il suo numero, non un crash.
+- `PriorityBands`: `priorityOf(riga)` e `firstRowOf(priorità)`.
+- `--view <cartella> <numero|tutte> <png o cartella>`: un loop per riga, punti larghi il doppio, sfondo blu-grigio dove il cel è trasparente.
+- Test: 7 con VIEW fatte a mano (righe, trasparenza, specchio, descrizione, errori, bande) e `LarryViewsTest`: 151 VIEW, 274 loop, 1.121 cel. I cel con il bit dello specchio sono 254, ma ognuno compare dritto nel suo loop e girato nell'altro, quindi quelli girati sono 127.
+- **119 test**, tutti verdi. Le 151 VIEW di Larry sono in `games/lsl1/views/` (fuori da git): la VIEW 0 è Larry che cammina nelle quattro direzioni, con il loop verso sinistra specchiato da quello verso destra.

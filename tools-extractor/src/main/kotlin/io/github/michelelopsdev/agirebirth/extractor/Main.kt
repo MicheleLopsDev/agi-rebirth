@@ -17,6 +17,7 @@ import io.github.michelelopsdev.agirebirth.engine.text.StringKind
 import io.github.michelelopsdev.agirebirth.engine.text.extractGameStrings
 import io.github.michelelopsdev.agirebirth.engine.text.readInventoryObjects
 import io.github.michelelopsdev.agirebirth.engine.text.readVocabulary
+import io.github.michelelopsdev.agirebirth.engine.view.readView
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.system.exitProcess
@@ -33,6 +34,7 @@ fun main(arguments: Array<String>) {
             saveLogic(folder, arguments[2], arguments.getOrNull(3)?.let { File(it) })
         command == "--run" && folder != null && arguments.size == 3 -> runGame(folder, arguments[2])
         command == "--picture" && folder != null && arguments.size == 4 -> savePicture(folder, arguments[2], File(arguments[3]))
+        command == "--view" && folder != null && arguments.size == 4 -> saveView(folder, arguments[2], File(arguments[3]))
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
         command == "--import-csv" && arguments.size == 5 ->
             importSheet(File(arguments[1]), File(arguments[2]), arguments[3], File(arguments[4]))
@@ -45,6 +47,7 @@ fun main(arguments: Array<String>) {
             println("  --logic <cartella> <numero|tutte> [<file o cartella>]   la logica in forma leggibile")
             println("  --run <cartella> <cicli>   fa girare il gioco senza grafica e racconta cosa succede")
             println("  --picture <cartella> <numero|tutte> <png o cartella>   disegna un'immagine PIC in PNG")
+            println("  --view <cartella> <numero|tutte> <png o cartella>   tutti i cel di una VIEW in PNG, un loop per riga")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
             exitProcess(1)
@@ -139,6 +142,27 @@ private fun savePicture(folder: File, which: String, output: File) {
     output.absoluteFile.parentFile.mkdirs()
     ImageIO.write(picturePlanesImage(renderPicture(resources.picture(number))), "png", output)
     println("Salvata l'immagine $number in ${output.path}")
+}
+
+// "tutte" salva ogni VIEW nella cartella data, con il nome view-<numero>.png.
+private fun saveView(folder: File, which: String, output: File) {
+    val resources = AgiResources(readGameFolder(folder))
+    fun image(number: Int) = viewImage(readView(number, resources.view(number)))
+    if (which == "tutte") {
+        output.mkdirs()
+        val numbers = resources.numbers(ResourceType.VIEW)
+        for (number in numbers) ImageIO.write(image(number), "png", File(output, "view-%03d.png".format(number)))
+        println("Salvate ${numbers.size} VIEW in ${output.path}")
+        return
+    }
+    val number = which.toIntOrNull()
+    if (number == null || !resources.has(ResourceType.VIEW, number)) {
+        println("Non c'è la VIEW $which. Le VIEW sono: ${resources.numbers(ResourceType.VIEW).joinToString(", ")}")
+        exitProcess(2)
+    }
+    output.absoluteFile.parentFile.mkdirs()
+    ImageIO.write(image(number), "png", output)
+    println("Salvata la VIEW $number in ${output.path}")
 }
 
 // Con un numero scrive la logica sullo schermo o nel file dato; con "tutte" un file per logica nella cartella.
