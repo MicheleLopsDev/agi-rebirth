@@ -1,0 +1,22 @@
+{title}
+Pacchetto di traduzione per AGI Rebirth, versione {version}
+Autori: {authors}
+
+Questa è una traduzione amatoriale e gratuita, fatta per passione.
+È un lavoro separato dall'app AGI Rebirth e non contiene il gioco.
+Non è affiliata né approvata dai proprietari del gioco e del marchio.
+
+Vale solo per la versione AGI {interpreter} del gioco: l'app la rifiuta
+per qualsiasi altra versione.
+
+Come si installa
+1. Importa nell'app la tua copia originale del gioco.
+2. Premi "Lingua", poi "Importa una traduzione", e scegli questo zip
+   senza estrarlo.
+3. Per tornare all'inglese, in "Lingua" scegli "Inglese".
+
+Richieste di rimozione
+Se sei titolare di diritti sul gioco e vuoi che questa traduzione venga
+tolta, basta una semplice email a {contact}: il pacchetto verrà rimosso.
+Chi ha il gioco può sempre crearsi la propria traduzione con i tool del
+progetto: https://github.com/MicheleLopsDev/agi-rebirth

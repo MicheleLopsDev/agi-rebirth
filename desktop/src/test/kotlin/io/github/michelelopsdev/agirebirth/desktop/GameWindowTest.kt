@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import io.github.michelelopsdev.agirebirth.content.GameInstaller
 import io.github.michelelopsdev.agirebirth.content.SaveStore
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
@@ -17,6 +18,7 @@ import io.github.michelelopsdev.agirebirth.content.parseCatalog
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.content.translationFor
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
+import io.github.michelelopsdev.agirebirth.ui.App
 import io.github.michelelopsdev.agirebirth.ui.GameWindow
 import io.github.michelelopsdev.agirebirth.ui.RunningGame
 import androidx.compose.runtime.getValue
@@ -289,6 +291,61 @@ class GameWindowTest {
                 onNodeWithText("Stanza 11").assertExists()
                 save("ripresa", session = "8c")
             }
+        } finally {
+            dataFolder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `si importa una traduzione e la partita continua in italiano`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("GameWindowTest saltato: manca agi.game.dir")
+        val strings = System.getProperty("agi.translation") ?: return println("GameWindowTest saltato: manca agi.translation")
+        val dataFolder = createTempDirectory("agi-language").toFile()
+        GameInstaller(dataFolder.path, loadSupportedGames()).install(readGameFolder(File(gameFolder)))
+        var picked = "non è una traduzione".encodeToByteArray()
+
+        fun inWindow(play: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 680, height = 440) {
+            mainClock.autoAdvance = false
+            setContent { App(dataFolder.path, pickGameFolder = null, pickTranslation = { onPicked -> onPicked(picked) }) }
+            mainClock.advanceTimeBy(1_000)
+            play()
+        }
+        fun DesktopComposeUiTest.click(text: String) {
+            onNodeWithText(text).performClick()
+            mainClock.advanceTimeBy(500)
+        }
+        fun DesktopComposeUiTest.press(keys: List<Key>) = keys.forEach {
+            onRoot().performKeyInput { pressKey(it) }
+            mainClock.advanceTimeBy(300)
+        }
+        try {
+            inWindow {
+                click("Dalla strada")
+                click("Lingua: Inglese")
+                click("Importa una traduzione")
+                onNodeWithText("Questo file non è una traduzione di questo gioco.").assertExists()
+
+                picked = File(strings).readBytes()
+                click("Importa una traduzione")
+                onNodeWithText("Lingua: Italiano").assertExists()
+                onNodeWithText("Stanza 11").assertExists()
+                save("continua-in-italiano", session = "8d")
+                press(listOf(Key.G, Key.U, Key.A, Key.R, Key.D, Key.A, Key.Enter))
+                save("messaggio", session = "8d")
+
+                // "Guarda" dà due messaggi: la lingua cambia quando si è chiuso anche il secondo.
+                click("Inglese")
+                press(listOf(Key.Enter))
+                onNodeWithText("Cambio lingua appena rispondi al gioco.").assertExists()
+                press(listOf(Key.Enter))
+                onNodeWithText("Cambio lingua appena rispondi al gioco.").assertDoesNotExist()
+                onNodeWithText("Stanza 11").assertExists()
+                press(listOf(Key.L, Key.O, Key.O, Key.K, Key.Enter))
+                save("di-nuovo-inglese", session = "8d")
+                press(listOf(Key.Enter, Key.Enter))
+                click("Italiano")
+            }
+            inWindow { onNodeWithText("Lingua: Italiano").assertExists() }
         } finally {
             dataFolder.deleteRecursively()
         }

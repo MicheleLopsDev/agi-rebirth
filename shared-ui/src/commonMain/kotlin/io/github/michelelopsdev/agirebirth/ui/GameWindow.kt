@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -31,7 +35,8 @@ import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 // Il gioco che gira: in alto i comandi per le prove, sotto lo schermo. Le frecce e il tastierino
 // muovono Larry; la stessa freccia premuta di nuovo lo ferma, come nell'originale.
 @Composable
-fun GameWindow(game: RunningGame, onStart: (room: Int?) -> Unit, onShowPictures: () -> Unit) {
+fun GameWindow(game: RunningGame, onStart: (room: Int?) -> Unit, onShowPictures: () -> Unit, languages: LanguageMenu? = null) {
+    var showLanguages by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     // Tenendo premuto un tasto il sistema lo ripete: senza questo elenco Larry partirebbe e si
     // fermerebbe di continuo.
@@ -61,12 +66,17 @@ fun GameWindow(game: RunningGame, onStart: (room: Int?) -> Unit, onShowPictures:
             .focusable(),
     ) {
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            TestCommand("Dal titolo") { onStart(null) }
-            TestCommand("Dalla strada") { onStart(STREET) }
-            TestCommand("Stanze", onShowPictures)
+            TopCommand("Dal titolo") { onStart(null) }
+            TopCommand("Dalla strada") { onStart(STREET) }
+            TopCommand("Stanze", onShowPictures)
+            if (languages != null) TopCommand("Lingua: ${languageName(languages.current)}") { showLanguages = !showLanguages }
             BasicText(game.ended ?: "Stanza ${game.room}", style = TextStyle(color = Color.White))
         }
-        PixelImage(game.image, Modifier.fillMaxSize())
+        // Il gioco va avanti sotto: fermarlo a metà di una logica lo romperebbe.
+        Box {
+            PixelImage(game.image, Modifier.fillMaxSize())
+            if (languages != null && showLanguages) LanguageRow(languages)
+        }
     }
 }
 
@@ -75,7 +85,7 @@ private const val STREET = 11
 
 // Non prende mai il fuoco, così i tasti restano al gioco.
 @Composable
-private fun TestCommand(label: String, onClick: () -> Unit) {
+internal fun TopCommand(label: String, onClick: () -> Unit) {
     BasicText(
         text = label,
         style = TextStyle(color = Color(0xFF55FFFF)),

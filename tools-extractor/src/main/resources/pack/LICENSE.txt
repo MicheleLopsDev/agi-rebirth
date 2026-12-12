@@ -1,0 +1,8 @@
+Il gioco e il suo testo originale sono commerciali e restano dei
+rispettivi proprietari. Questo pacchetto non dà alcun diritto su di essi.
+
+La traduzione deriva da quel testo ed è un lavoro amatoriale e gratuito
+di {authors}. Non si può vendere né usare a scopo commerciale.
+
+È fatta per chi possiede una copia del gioco. È data così com'è, senza
+alcuna garanzia.

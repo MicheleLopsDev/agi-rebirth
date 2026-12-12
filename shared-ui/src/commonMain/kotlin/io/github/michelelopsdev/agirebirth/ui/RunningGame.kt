@@ -12,6 +12,7 @@ import io.github.michelelopsdev.agirebirth.engine.logic.LogicException
 import io.github.michelelopsdev.agirebirth.engine.logic.newGame
 import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
 import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
 import io.github.michelelopsdev.agirebirth.engine.screen.EgaPalette
 import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
@@ -31,6 +32,8 @@ class RunningGame(
     private val soundOutput: SoundOutput? = null,
     translation: Translation = Translation(),
     saveSlots: SaveSlots = MemorySaveSlots(),
+    // Una partita da continuare invece di cominciare dal titolo.
+    private var resumeFrom: SavedGame? = null,
 ) : GameHost {
     private val interpreter = newGame(files, host = this, startRoom = startRoom, translation = translation, saveSlots = saveSlots)
 
@@ -51,6 +54,12 @@ class RunningGame(
     // Il gioco aspetta la risposta a una domanda.
     val asking: Boolean get() = interpreter.asking
 
+    // A metà di un ciclo una logica è ferma ad aspettare: da lì non si può riprendere.
+    private var inCycle = false
+
+    // La partita com'è adesso, o null se prima bisogna rispondere al gioco.
+    fun snapshot(): SavedGame? = if (inCycle) null else interpreter.snapshot()
+
     fun press(key: AgiKey) = interpreter.pressKey(key)
 
     suspend fun run() {
@@ -58,7 +67,11 @@ class RunningGame(
         try {
             while (ended == null) {
                 try {
+                    inCycle = true
                     interpreter.cycle()
+                    resumeFrom?.let(interpreter::resume)
+                    resumeFrom = null
+                    inCycle = false
                 } catch (error: LogicException) {
                     ended = "Il gioco si è fermato: ${error.message}"
                 }

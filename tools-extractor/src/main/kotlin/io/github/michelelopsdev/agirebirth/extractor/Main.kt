@@ -45,6 +45,8 @@ fun main(arguments: Array<String>) {
         command == "--export-csv" && arguments.size == 3 -> exportSheet(File(arguments[1]), File(arguments[2]))
         command == "--import-csv" && arguments.size == 5 ->
             importSheet(File(arguments[1]), File(arguments[2]), arguments[3], File(arguments[4]))
+        command == "--pack" && arguments.size == 6 ->
+            createPack(File(arguments[1]), arguments[2], arguments[3], contact = arguments[4], output = File(arguments[5]))
         else -> {
             println("AGI Rebirth, strumenti per il PC.")
             println("  --verify <cartella>   dice se la cartella contiene un gioco supportato")
@@ -58,6 +60,7 @@ fun main(arguments: Array<String>) {
             println("  --sound <cartella> <numero|tutti> <wav o cartella>   un suono in WAV, da ascoltare")
             println("  --export-csv <strings_en.json> <foglio.csv>   crea il foglio di traduzione")
             println("  --import-csv <strings_en.json> <foglio.csv> <lingua> <strings_xx.json>   rilegge il foglio tradotto")
+            println("  --pack <strings_xx.json> <versione> <autori> <email> <zip>   crea il pacchetto di una traduzione; gli autori si separano con la virgola")
             exitProcess(1)
         }
     }
@@ -131,6 +134,17 @@ private fun importSheet(catalogFile: File, sheet: File, language: String, output
     println("Solo bozza:         ${result.fromDraft}")
     println("Ancora in inglese:  ${result.missing}")
     println("Scritto ${output.path}")
+}
+
+private fun createPack(stringsFile: File, version: String, authors: String, contact: String, output: File) {
+    val catalog = parseCatalog(readExisting(stringsFile))
+    val number = version.toIntOrNull()
+    if (number == null || number < 1) {
+        println("La versione deve essere un numero intero da 1 in su, non $version")
+        exitProcess(2)
+    }
+    buildPack(catalog, number, authors.split(",").map { it.trim() }, contact, output)
+    println("Creato ${output.path}: ${catalog.strings.size} testi, lingua ${catalog.language}, versione $number")
 }
 
 private fun readExisting(file: File): String {

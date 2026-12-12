@@ -170,3 +170,17 @@ Limiti: la parola d'ordine resta "Ken sent me", come la scrive il muro del bagno
 **Dal titolo F7 non funziona subito**: è il gioco che lo attiva solo dopo il quiz. Chi torna preme **Alt-X e poi F7**, senza rispondere alle domande. Vale anche partendo con "Dalla strada".
 
 La prova più importante: la partita italiana si salva al bar, si riprende in un'altra partita che sta in un'altra stanza, e si finisce con gli stessi 20 punti. **270 test**, tutti verdi; l'app Android si compila.
+
+### Blocco 8d (fatto)
+
+- **`TranslationPackage.kt`** (`:content-pack`): legge lo zip (`pack.json` e `strings_it.json`) oppure un file dei testi fatto da sé. Se gioco, versione e lingua non combaciano lo rifiuta.
+- **`TranslationStore`** (in più rispetto alla lista): la traduzione installata sta in `<cartella dei dati>/translations/lsl1/`. Una lingua per gioco; tornando all'inglese resta lì per dopo. Se il file si rovina si gioca in inglese.
+- **`--pack <strings> <versione> <autori> <email> <zip>`**: crea il pacchetto, con LEGGIMI e licenza. I testi di contesto, che contengono pezzi di inglese, non ci vanno. La **licenza non è MIT** come per Zork: dice che il testo originale è commerciale e che la traduzione è amatoriale e gratuita.
+- **"Lingua"** nella riga in alto: inglese, italiano, **Importa una traduzione**. La scelta si ricorda alla prossima apertura.
+- **Cambiando lingua la partita continua dallo stesso punto**: si prende lo stato come per un salvataggio e lo si rimette in un interprete con gli altri testi. Se c'è un messaggio aperto, il cambio aspetta che lo si chiuda.
+
+`agi.translation` in `local.properties` ora serve solo ai test: `:desktop:run` legge le traduzioni importate.
+
+Il pacchetto di prova è `games/lsl1/lsl1-it-1.zip`, fuori da git. Nel LEGGIMI il contatto è "indirizzo-da-decidere": va messo quello vero prima di un'eventuale pubblicazione (fase 9).
+
+**279 test**, tutti verdi; l'app Android si compila. Su Android il file della traduzione si potrà scegliere dalla fase 8, come la cartella del gioco.

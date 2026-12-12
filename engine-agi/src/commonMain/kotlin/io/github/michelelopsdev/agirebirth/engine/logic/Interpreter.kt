@@ -3,6 +3,7 @@ package io.github.michelelopsdev.agirebirth.engine.logic
 import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
 import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.text.CommandTranslator
@@ -74,11 +75,8 @@ class Interpreter(
         confirm = { texts.showMessage(interpreterText(it)) },
         restoreGame = { saves.restore() },
     )
-    private val saves: SaveCommands = SaveCommands(
-        state, keyboard, timedHost, texts,
-        GameSaver(state, screen, motion, objects, texts, inputs, status, sounds, logics, menu, loadView),
-        saveSlots, interpreterText,
-    )
+    private val saver = GameSaver(state, screen, motion, objects, texts, inputs, status, sounds, logics, menu, loadView)
+    private val saves: SaveCommands = SaveCommands(state, keyboard, timedHost, texts, saver, saveSlots, interpreterText)
 
     // Chi gioca sta scrivendo una risposta e non muovendo Larry.
     val asking: Boolean get() = inputs.asking || saves.asking
@@ -121,6 +119,13 @@ class Interpreter(
             menu = menu.picture,
             moved = shake.moved,
         )
+
+    // La partita com'è tra un ciclo e l'altro, per continuarla in un altro interprete: si usa per cambiare lingua.
+    // null con una finestra aperta, che andrebbe persa.
+    fun snapshot(): SavedGame? = if (texts.window == null) saver.take() else null
+
+    // Da chiamare dopo il primo ciclo, in cui il gioco prepara menu e tasti.
+    fun resume(saved: SavedGame) = saver.putBack(saved)
 
     fun pressKey(key: AgiKey) = keyboard.press(key)
 

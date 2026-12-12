@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Sessione 8, blocco 8d: pacchetto di traduzione (`--pack`), "Lingua" nella finestra, cambio di lingua senza perdere la partita; 279 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8d-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8c: i salvataggi in dodici posti, con descrizione; si riprende anche dopo aver chiuso la finestra; 270 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8c-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8b: i comandi in italiano (982 voci); la partita di prova si gioca in italiano; 255 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8b-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8a: il gioco parla italiano (messaggi, menu, inventario, descrizioni); 246 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8a-fatto) |
@@ -68,7 +69,8 @@ La sessione 8: l'italiano e i salvataggi.
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Sessione 8, blocco 8d**: il pacchetto di traduzione e la scelta della lingua ([Sessione 8](15-sessione-8-italiano-e-salvataggi.md#7-blocchi)).
+2. **Il maintainer prova la sessione 8 sul PC**: importare `games/lsl1/lsl1-it-1.zip` da **Lingua**, scrivere comandi in italiano, salvare con F5 e riprendere con F7 (dal titolo: Alt-X, poi F7).
+3. **Fase 8, Android**: prima un documento su come si gioca sul telefono ([Architettura](06-architettura.md#7-punti-da-decidere-più-avanti)).
 
 ## Decisioni aperte
 

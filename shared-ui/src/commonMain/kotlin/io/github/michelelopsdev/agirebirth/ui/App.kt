@@ -1,21 +1,22 @@
 package io.github.michelelopsdev.agirebirth.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.michelelopsdev.agirebirth.content.GameInstaller
 import io.github.michelelopsdev.agirebirth.content.SaveStore
+import io.github.michelelopsdev.agirebirth.content.TranslationStore
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
-import io.github.michelelopsdev.agirebirth.content.parseCatalog
-import io.github.michelelopsdev.agirebirth.content.translationFor
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
 import io.github.michelelopsdev.agirebirth.engine.resources.AgiResources
 import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
+import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundOutput
-import io.github.michelelopsdev.agirebirth.engine.text.Translation
+import kotlinx.coroutines.delay
 
 // La piattaforma passa la sua cartella dei dati e il modo di scegliere la cartella del gioco;
 // il resto è uguale su PC e Android. Senza soundOutput il gioco è muto. pickGameFolder riceve la funzione da chiamare con i file letti.
@@ -24,8 +25,8 @@ fun App(
     dataFolder: String,
     pickGameFolder: ((onPicked: (GameFiles) -> Unit) -> Unit)?,
     soundOutput: SoundOutput? = null,
-    // Il contenuto di strings_<lingua>.json; null per giocare in inglese. Al blocco 8d arriverà dai pacchetti.
-    translationJson: String? = null,
+    // Fa scegliere il file di una traduzione e ne passa il contenuto; null dove non si può ancora.
+    pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
 ) {
     val installer = remember { GameInstaller(dataFolder, loadSupportedGames()) }
     var state by remember {
@@ -37,7 +38,8 @@ fun App(
         InstalledGame(
             files = remember(installed) { installer.installedFiles(installed) },
             soundOutput = soundOutput,
-            translation = remember(installed) { translationJson?.let { translationFor(installed, parseCatalog(it)) } ?: Translation() },
+            translations = remember(installed) { TranslationStore(dataFolder, installed) },
+            pickTranslation = pickTranslation,
             saveSlots = remember(installed) { SaveStore(dataFolder, installed) },
         )
         return
@@ -52,15 +54,74 @@ fun App(
 
 // Il gioco parte dal titolo. Dalle stanze si può entrare in quella che si sta guardando, per provarla.
 @Composable
-private fun InstalledGame(files: GameFiles, soundOutput: SoundOutput?, translation: Translation, saveSlots: SaveSlots) {
+private fun InstalledGame(
+    files: GameFiles,
+    soundOutput: SoundOutput?,
+    translations: TranslationStore,
+    pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)?,
+    saveSlots: SaveSlots,
+) {
     val font = remember { loadGameFont() }
-    var game: RunningGame? by remember { mutableStateOf(RunningGame(files, font, startRoom = null, soundOutput, translation, saveSlots)) }
-    fun start(room: Int?) {
-        game = RunningGame(files, font, room, soundOutput, translation, saveSlots)
+    fun newGame(room: Int? = null, resumeFrom: SavedGame? = null) =
+        RunningGame(files, font, room, soundOutput, translations.load(), saveSlots, resumeFrom)
+    var game: RunningGame? by remember { mutableStateOf(newGame()) }
+    var language by remember { mutableStateOf(translations.chosen) }
+    var message: String? by remember { mutableStateOf(null) }
+
+    var changing by remember { mutableStateOf(false) }
+
+    // La partita continua dallo stesso punto, con i testi nell'altra lingua. Se il gioco aspetta una
+    // risposta, il cambio avviene appena l'ha avuta.
+    LaunchedEffect(changing) {
+        while (changing) {
+            val saved = game?.snapshot()
+            if (saved != null) {
+                game = newGame(resumeFrom = saved)
+                message = null
+                changing = false
+            } else {
+                message = "Cambio lingua appena rispondi al gioco."
+                delay(LANGUAGE_CHECK_MILLISECONDS)
+            }
+        }
     }
+
+    // Una partita nuova nasce già nella lingua scelta.
+    fun start(room: Int?) {
+        changing = false
+        message = null
+        game = newGame(room)
+    }
+
+    fun changeLanguage() {
+        language = translations.chosen
+        changing = true
+    }
+
     val running = game
     if (running != null) {
-        GameWindow(running, onStart = ::start, onShowPictures = { game = null })
+        GameWindow(
+            running,
+            onStart = ::start,
+            onShowPictures = { game = null },
+            languages = LanguageMenu(
+                current = language,
+                installed = translations.installed,
+                message = message,
+                onChoose = { chosen ->
+                    translations.useTranslation(chosen != null)
+                    changeLanguage()
+                },
+                onImport = pickTranslation?.let { pick ->
+                    {
+                        pick { content ->
+                            if (translations.install(content)) changeLanguage()
+                            else message = "Questo file non è una traduzione di questo gioco."
+                        }
+                    }
+                },
+            ),
+        )
     } else {
         PictureViewer(
             resources = remember { AgiResources(files) },
@@ -69,3 +130,5 @@ private fun InstalledGame(files: GameFiles, soundOutput: SoundOutput?, translati
         )
     }
 }
+
+private const val LANGUAGE_CHECK_MILLISECONDS = 50L
