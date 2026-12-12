@@ -53,6 +53,8 @@ class LarryPlayTest {
         assertEquals(76, larry.score)
         larry.outsideTheCasinoInItalian()
         assertEquals(80, larry.score)
+        larry.atTheDiscoInItalian()
+        assertEquals(115, larry.score)
         larry.saveMessages()
     }
 

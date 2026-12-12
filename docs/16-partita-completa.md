@@ -11,7 +11,7 @@ Un test gioca a Larry in italiano, dal primo schermo al finale, e controlla il p
 - **`LarryPlayer`** scrive i comandi, cammina e risponde alle domande. Se si blocca, lascia la schermata in `tools-extractor/build/partita/bloccato.png`.
 - **`LarryRoute.kt`** è il percorso, un pezzo per funzione.
 - **`LarryPlayTest`** gioca i pezzi uno dopo l'altro. I messaggi usciti restano in `tools-extractor/build/partita/messaggi.txt`, fuori da git.
-- **I numeri a caso sono fissi**: con lo stesso seme la partita va sempre allo stesso modo. Con la variabile d'ambiente `LARRY_SEED` si provano altre partite; i pezzi 1-4 passano con i semi da 1 a 7.
+- **I numeri a caso sono fissi**: con lo stesso seme la partita va sempre allo stesso modo. Con la variabile d'ambiente `LARRY_SEED` si provano altre partite; i pezzi 1-5 passano con i semi da 1 a 7.
 
 I punti vengono dalle logiche: sommando tutti i comandi che aumentano il punteggio si arriva **esattamente a 222**.
 
@@ -23,7 +23,7 @@ I punti vengono dalle logiche: sommando tutti i comandi che aumentano il puntegg
 | 2 | Cioccolatini 2, martello 3, primo taxi 1; al negozio vino 1, rivista 1 e 1, profilattico 4; fuori coltellino 5, telefono 1, Sierra 5, sondaggio 2, risposta 5 | 31 | 52 | Fatto |
 | 3 | Di nuovo in camera da Lefty's: 10, 11 e 1 | 22 | 74 | Fatto |
 | 4 | Casinò: tessera 1, cabaret 1, mela 3, uomo con l'impermeabile 1; vincere soldi al gioco | 6 | 80 | Fatto |
-| 5 | Discoteca: tessera 5, sguardo 1, sedersi 1, parlare 1, ballo 5, rosa 5, cioccolatini 5, anello 5, soldi 7 | 35 | 115 | |
+| 5 | Discoteca: tessera 5, sguardo 1, sedersi 1, parlare 1, ballo 5, rosa 5, cioccolatini 5, anello 5, soldi 7 | 35 | 115 | Fatto |
 | 6 | Matrimonio 12; radio 1, vino a domicilio 5, corda tagliata 10, corda presa 3 | 31 | 146 | |
 | 7 | Le pillole dalla scala antincendio | 8 | 154 | |
 | 8 | Attico: pillole 5, ascensore 5, bambola 5, 5 e 8, mela 15, finale 25 | 68 | 222 | |
@@ -44,6 +44,8 @@ L'ordine dei pezzi 3-8 può cambiare un po' giocando. Nel pezzo 4 bisogna vincer
 | 4 | I testi dicono "portacenere", il comando conosceva solo "posacenere" | Valgono tutti e due |
 | 4 | "Basta" alla slot machine chiedeva di chiudere il gioco: succede anche nell'originale, con `stop` | "basta" e "smetti" valgono `exit`; per chiudere c'è "abbandona" |
 | 4 | "Alzati dal tavolo" al blackjack non si capiva | Vale `leave table` |
+| 5 | "Regala", "regalale i cioccolatini", "dalle l'anello" non si capivano | Aggiunto "regala" e le forme con il pronome: "dalle", "mostragli", "parlale", "guardala", "baciala"… |
+| 5 | "Dai cento dollari alla ragazza": "cento" era sconosciuto | "cento" e "100" valgono `hundred` |
 
 Le correzioni ai testi sono nel pacchetto locale `games/lsl1/lsl1-it-2.zip`.
 
@@ -53,4 +55,5 @@ Le correzioni ai testi sono nel pacchetto locale `games/lsl1/lsl1-it-2.zip`.
 - Nella camera sopra Lefty's si entra passando **a sinistra della ringhiera**: la zona davanti è la scala. Per scendere si sale prima diritti e poi si va a destra: in diagonale il gioco rimanda indietro.
 - **L'uomo delle mele** davanti al casinò arriva una volta su tre: basta entrare e uscire.
 - **La partita finisce all'alba**, alle 5 nel gioco; dopo il casinò sono circa le 22:15.
+- **In discoteca, finito il ballo, Larry deve spostarsi**: se resta davanti alla ragazza, lei non riesce a tornare al tavolo. È così nelle logiche del gioco.
 - Il telefono squilla dopo il sondaggio, solo se si esce dalla strada e ci si torna.

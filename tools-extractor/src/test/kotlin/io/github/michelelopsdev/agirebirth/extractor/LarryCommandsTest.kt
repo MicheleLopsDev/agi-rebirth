@@ -143,6 +143,15 @@ class LarryCommandsTest {
             lascia il tavolo
             basta
             smetti di giocare
+            regala la rosa alla ragazza
+            regalale i cioccolatini
+            dalle l'anello
+            dalle cento dollari
+            dagli i soldi
+            mostragli la tessera
+            parlale
+            parlagli
+            guardala
             esci dal taxi
             paga il tassista
             compra i preservativi

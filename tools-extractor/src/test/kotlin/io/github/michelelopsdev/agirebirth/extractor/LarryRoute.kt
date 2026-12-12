@@ -111,7 +111,8 @@ fun LarryPlayer.fromStreetToStoreInItalian() {
 }
 
 fun LarryPlayer.byTaxi(place: String, destination: Int) {
-    walkTo(72..88, 156..163)
+    // Davanti alla cappella il marciapiede è più in alto.
+    walkTo(72..88, if (room == 33) 146..150 else 156..163)
     type("chiama un taxi")
     waitUntil("il taxi") { variable(64) == 4 }
     type("sali sul taxi")
@@ -326,4 +327,48 @@ fun LarryPlayer.outsideTheCasinoInItalian() {
     waitUntil("la cappella") { room == 33 }
     walkTo(120..142, 129..144)
     ask("parla con l'uomo", "Tappo")
+}
+
+// Tessera 5, ragazza 3, regali 15, ballo 5, soldi 7.
+fun LarryPlayer.atTheDiscoInItalian() {
+    byTaxi("in discoteca", 23)
+    walkTo(65..91, 120..127)
+    wait(20)
+    ask("mostra la tessera al buttafuori", "Prego, entri")
+    walkTo(74..80, 112..118)
+    press(AgiKey.UP)
+    waitUntil("la discoteca") { room == 24 }
+
+    walkTo(112..122, 121..124)
+    ask("siediti", "cadendo a pezzi")
+    type("guarda la ragazza")
+    waitUntil("la ragazza da vicino") { room == 25 }
+    wait(5)
+    ask("guarda la ragazza", "DEVE essere amore")
+    ask("parla con la ragazza", "Sparisci")
+    ask("dai la rosa alla ragazza", "le rose")
+    ask("regalale i cioccolatini", "i cioccolatini")
+    ask("dalle l'anello", "i diamanti")
+
+    ask("balla con la ragazza", "ballare")
+    waitUntil("la pista") { room == 24 }
+    waitUntil("il turno di Larry") { variable(65) == 6 }
+    type("alzati")
+    // Giù dai gradini, poi verso la pista.
+    walkTo(85..100, 140..150)
+    walkTo(76..84, 112..117)
+    press(AgiKey.LEFT)
+    waitUntil("Larry sulla pista") { variable(65) >= 7 }
+    waitUntil("l'ultimo passo") { variable(65) >= 17 }
+    // Se Larry resta in mezzo, la ragazza non riesce a tornare al tavolo.
+    walkTo(30..52, 105..135)
+    waitUntil("la fine del ballo") { game.state.flag(74) }
+
+    walkTo(112..122, 121..124)
+    type("siediti")
+    type("guarda la ragazza")
+    waitUntil("la ragazza da vicino") { room == 25 }
+    waitUntil("la proposta") { game.state.flag(97) }
+    ask("dai cento dollari alla ragazza", "Cappella dei Matrimoni")
+    waitUntil("la ragazza che esce") { messages.any { it.contains("In cosa ti sei cacciato") } }
 }
