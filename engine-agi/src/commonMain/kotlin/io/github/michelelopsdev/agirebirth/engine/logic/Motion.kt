@@ -30,9 +30,23 @@ class Motion(
     private val ego get() = screen.objects[GameScreen.EGO]
     private fun isEgo(item: AnimatedObject) = item.number == GameScreen.EGO
 
+    // Dove il giocatore vuole che Larry vada, toccando lo schermo; null se lo guida con le frecce.
+    private var walk: Walk? = null
+
+    // Larry può camminare: c'è, e lo guida il giocatore.
+    val canWalk: Boolean get() = playerControl && ego in screen.activeObjects
+
     fun resetForRoom() {
         playerControl = true
         block = null
+        walk = null
+    }
+
+    // Larry porta i piedi in questo punto della stanza, in linea retta. Un punto fuori lo fa uscire dal bordo.
+    fun walkTo(x: Int, y: Int) {
+        if (!canWalk) return
+        ego.motionKind = MotionKind.NORMAL
+        walk = Walk(x, y, direction = state.variable(GameState.EGO_DIRECTION))
     }
 
     fun syncEgoDirection() {
@@ -43,7 +57,7 @@ class Motion(
     fun chooseDirections() {
         for (item in screen.activeObjects.filter { it.stepCountdown == 1 }) {
             when (item.motionKind) {
-                MotionKind.NORMAL -> Unit
+                MotionKind.NORMAL -> if (isEgo(item)) continueWalk()
                 MotionKind.MOVE_TO -> aimAtTarget(item)
                 MotionKind.FOLLOW_EGO -> followEgo(item)
                 MotionKind.WANDER -> wander(item)
@@ -103,6 +117,29 @@ class Motion(
     private fun turn(item: AnimatedObject, direction: Int) {
         item.direction = direction
         if (isEgo(item)) state.setVariable(GameState.EGO_DIRECTION, direction)
+    }
+
+    // La strada finisce se Larry arriva, se trova un ostacolo, oppure se una freccia o il gioco gli hanno
+    // cambiato direzione.
+    private fun continueWalk() {
+        val walk = walk ?: return
+        val place = ego.x to ego.y
+        if (!playerControl || state.variable(GameState.EGO_DIRECTION) != walk.direction) {
+            this.walk = null
+        } else if (place == walk.lastPlace) {
+            this.walk = null
+            turn(ego, 0)
+        } else {
+            turn(ego, directionTowards(walk.x - (ego.x + ego.width / 2), walk.y - ego.y, ego.stepSize))
+            walk.direction = ego.direction
+            walk.lastPlace = place
+            if (ego.direction == 0) this.walk = null
+        }
+    }
+
+    private class Walk(val x: Int, val y: Int, var direction: Int) {
+        // Dov'era Larry prima dell'ultimo passo: se è ancora lì, qualcosa lo blocca.
+        var lastPlace: Pair<Int, Int>? = null
     }
 
     private fun aimAtTarget(item: AnimatedObject) {

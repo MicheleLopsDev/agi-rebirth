@@ -6,6 +6,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.center
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.test.swipe
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadHelp
+import io.github.michelelopsdev.agirebirth.content.loadQuickCommands
 import io.github.michelelopsdev.agirebirth.content.loadRoomKeys
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.engine.logic.Writing
@@ -236,6 +238,70 @@ class PhoneScreenTest {
             save("barra")
         }
         assertTrue(TouchSettings.load(settingsPath).helpSeen)
+    }
+
+    @Test
+    fun `toccando un punto Larry ci va`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("PhoneScreenTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11)
+            setContent { PhoneScreen(game, settingsPath, onStart = {}) }
+            mainClock.advanceTimeBy(2_000)
+            val (startX, startY) = game.egoPlace
+            // A 2 punti per pixel la stanza comincia a x 125 e y 21.
+            onNodeWithContentDescription("Schermo di gioco").performTouchInput { click(Offset(125f + 4 * 110, 21f + 2 * 150)) }
+            mainClock.advanceTimeBy(4_000)
+            save("cammina")
+            val (x, y) = game.egoPlace
+            assertNotEquals(startX to startY, x to y)
+            assertTrue(x in 100..110 && y in 148..152, "Larry è in $x, $y")
+        }
+    }
+
+    @Test
+    fun `le parole pronte si mandano o si finiscono`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("PhoneScreenTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = 11)
+            setContent { PhoneScreen(game, settingsPath, onStart = {}, quickCommands = loadQuickCommands(null)) }
+            fun click(text: String) {
+                onNodeWithText(text).performClick()
+                mainClock.advanceTimeBy(500)
+            }
+            mainClock.advanceTimeBy(2_000)
+            click("Scrivi")
+            click("+ Parole")
+            save("parole")
+            click("open …")
+            onNodeWithContentDescription("Comando").performTextInput("door")
+            mainClock.advanceTimeBy(300)
+            onNodeWithText("open door").assertExists()
+            click("+ Parole")
+            click("look")
+            assertEquals(Writing.NOTHING, game.writing, "Il gioco non ha risposto con un messaggio")
+        }
+    }
+
+    @Test
+    fun `dal titolo si può saltare il quiz`() {
+        val gameFolder = System.getProperty("agi.game.dir") ?: return println("PhoneScreenTest saltato: manca agi.game.dir")
+        val files = readGameFolder(File(gameFolder))
+        runDesktopComposeUiTest(width = 891, height = 411) {
+            mainClock.autoAdvance = false
+            val game = RunningGame(files, loadGameFont(), startRoom = null)
+            setContent { PhoneScreen(game, settingsPath, onStart = {}, roomKeys = loadRoomKeys("lsl1")) }
+            mainClock.advanceTimeBy(2_000)
+            save("titolo")
+            onNodeWithText("Salta il quiz").performClick()
+            mainClock.advanceTimeBy(2_000)
+            onNodeWithContentDescription("Schermo di gioco").performClick()
+            mainClock.advanceTimeBy(2_000)
+            assertEquals(11, game.room)
+        }
     }
 
     private fun DesktopComposeUiTest.save(name: String) {

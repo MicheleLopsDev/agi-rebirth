@@ -17,6 +17,7 @@ import io.github.michelelopsdev.agirebirth.content.VerificationResult
 import io.github.michelelopsdev.agirebirth.content.loadAgiGames
 import io.github.michelelopsdev.agirebirth.content.loadGameFont
 import io.github.michelelopsdev.agirebirth.content.loadHelp
+import io.github.michelelopsdev.agirebirth.content.loadQuickCommands
 import io.github.michelelopsdev.agirebirth.content.loadRoomKeys
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.engine.GameFiles
@@ -180,6 +181,7 @@ private fun InstalledGame(
             languages = languages,
             help = help,
             roomKeys = remember { loadRoomKeys(gameId) },
+            quickCommands = remember(language) { loadQuickCommands(language) },
         )
     } else if (running != null) {
         GameWindow(

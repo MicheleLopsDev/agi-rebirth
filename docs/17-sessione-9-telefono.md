@@ -175,4 +175,14 @@ Il motore dice ora cosa succede scrivendo (`Writing`: un comando, una risposta, 
 
 302 test. Provato sull'emulatore con Android 16: quiz, domanda sull'età, comando in inglese e in italiano, traduzione importata dallo zip, salvataggio con F5. I pulsanti del casinò li controlla solo un test.
 
-Da sapere: F7 carica solo dopo il quiz sull'età, come nell'originale. **Dalla strada** salta il quiz e quindi F7 lì non fa niente. Nel 9c conviene un pulsante per saltare il quiz (Alt-X nell'originale).
+Da sapere: F7 carica solo dopo il quiz sull'età, come nell'originale. **Dalla strada** salta il quiz e quindi F7 lì non fa niente. Dal 9c c'è il pulsante **Salta il quiz**.
+
+## Blocco 9c: fatto, da provare sul telefono vero
+
+- **Si tocca un punto e Larry ci va**, in linea retta: prima in diagonale, poi dritto. Si ferma se trova un ostacolo, se si usa la croce o se il gioco lo ferma. Toccando l'orlo della stanza esce. Con un messaggio o un menu aperto il tocco vale ancora Invio.
+- **+ Parole**, accanto al campo dei comandi, mostra le parole più usate. "guarda", "siediti" e "alzati" partono subito; quelle con i puntini, come "apri …", aspettano il resto. Sono in `quick-commands-it.json` e `quick-commands-en.json`, uguali per tutti i giochi. Un test controlla che Larry le conosca.
+- **Salta il quiz** compare sul titolo e porta davanti a Lefty's. Nell'originale era la combinazione nascosta Alt-X. Dopo funziona anche F7.
+
+Non c'è più `TouchOnScreen`: bastano una funzione in `TouchLayout` e una in `Motion`.
+
+311 test. Provato sull'emulatore: salto del quiz, camminata al tocco, "apri …" con la tastiera, F7 che carica, F5 sopra un salvataggio che c'era già.

@@ -11,15 +11,16 @@ class RoomKeysTest {
 
     @Test
     fun `al blackjack ci sono i tasti F, e y e n solo quando servono`() {
-        assertEquals(listOf("F4", "F6", "F8"), keysFor(keys, room = 38, Writing.COMMAND))
-        assertEquals(listOf("y", "n"), keysFor(keys, room = 38, Writing.SINGLE_KEY))
-        assertEquals(emptyList(), keysFor(keys, room = 38, Writing.NOTHING))
-        assertEquals(emptyList(), keysFor(keys, room = 11, Writing.COMMAND))
+        assertEquals(setOf("F4", "F6", "F8"), buttonsFor(keys, room = 38, Writing.COMMAND).keys)
+        assertEquals(setOf("y", "n"), buttonsFor(keys, room = 38, Writing.SINGLE_KEY).keys)
+        assertEquals(emptyMap(), buttonsFor(keys, room = 38, Writing.NOTHING))
+        assertEquals(emptyMap(), buttonsFor(keys, room = 11, Writing.COMMAND))
     }
 
     @Test
     fun `i nomi dei tasti`() {
         assertEquals(AgiKey.function(10), agiKeyNamed("F10"))
         assertEquals(AgiKey('a'.code), agiKeyNamed("a"))
+        assertEquals(AgiKey(0, 45), agiKeyNamed("Alt-X"))
     }
 }

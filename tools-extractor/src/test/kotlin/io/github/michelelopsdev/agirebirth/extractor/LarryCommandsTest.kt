@@ -1,6 +1,7 @@
 package io.github.michelelopsdev.agirebirth.extractor
 
 import io.github.michelelopsdev.agirebirth.content.StringCatalog
+import io.github.michelelopsdev.agirebirth.content.loadQuickCommands
 import io.github.michelelopsdev.agirebirth.content.loadSupportedGames
 import io.github.michelelopsdev.agirebirth.content.readGameFolder
 import io.github.michelelopsdev.agirebirth.content.translationFor
@@ -62,6 +63,16 @@ class LarryCommandsTest {
         val special = setOf(Vocabulary.IGNORED_GROUP, Vocabulary.ANY_WORD_GROUP, Vocabulary.REST_OF_LINE_GROUP)
         val missing = expected.flatten().toSet() - reachable - special
         assertEquals(emptyList(), missing.map { vocabulary.wordsOf(it).first() }, "Parole del gioco senza italiano")
+    }
+
+    @Test
+    fun `il gioco conosce le parole pronte del telefono`() {
+        if (files == null) return println("LarryCommandsTest saltato: manca agi.game.dir")
+        val italian = loadQuickCommands("it")
+        val english = loadQuickCommands(null)
+        assertEquals(emptyList(), italian.whole.filterNot(::understood))
+        val words = (italian.toFinish.map { commands.toEnglish(it).english } + english.whole + english.toFinish)
+        assertEquals(emptyList(), words.filter { parseSentence(it, vocabulary).run { unknownWord != null || this.words.isEmpty() } })
     }
 
     @Test

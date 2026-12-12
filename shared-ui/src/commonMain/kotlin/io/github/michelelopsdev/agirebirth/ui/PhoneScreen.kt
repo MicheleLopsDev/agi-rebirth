@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.michelelopsdev.agirebirth.content.HelpSection
+import io.github.michelelopsdev.agirebirth.content.QuickCommands
 import io.github.michelelopsdev.agirebirth.content.RoomKeys
 import io.github.michelelopsdev.agirebirth.engine.logic.AgiKey
 import io.github.michelelopsdev.agirebirth.engine.logic.Writing
@@ -47,6 +48,7 @@ fun PhoneScreen(
     languages: LanguageMenu? = null,
     help: List<HelpSection> = emptyList(),
     roomKeys: List<RoomKeys> = emptyList(),
+    quickCommands: QuickCommands? = null,
 ) {
     var settings by remember { mutableStateOf(TouchSettings.load(settingsPath)) }
     fun change(newSettings: TouchSettings) {
@@ -82,6 +84,7 @@ fun PhoneScreen(
                 // Qui conta vederlo grande, anche se i punti non vengono tutti uguali.
                 Image(game.image, contentDescription = null, Modifier.weight(1f).fillMaxHeight(), contentScale = ContentScale.Fit)
                 CommandField(
+                    quickCommands = quickCommands,
                     question = game.question,
                     singleKey = game.writing == Writing.SINGLE_KEY,
                     onWrite = {
@@ -100,8 +103,17 @@ fun PhoneScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .semantics { contentDescription = "Schermo di gioco" }
-                // Un tocco chiude i messaggi. Mentre il gioco fa una domanda fa scrivere la risposta.
-                .pointerInput(game) { detectTapGestures { if (game.asking) startWriting() else game.press(AgiKey.ENTER) } },
+                // Un tocco fa camminare Larry o chiude i messaggi. Mentre il gioco fa una domanda fa scrivere la risposta.
+                .pointerInput(game) {
+                    detectTapGestures { touch ->
+                        if (game.asking) {
+                            startWriting()
+                        } else {
+                            val side = TouchLayout.MIN_SIDE.roundToPx()
+                            game.touch(TouchLayout.touchedPoint(touch.x, touch.y, size.width, size.height, game.image.width, game.image.height, side))
+                        }
+                    }
+                },
         )
         game.ended?.let {
             BasicText(it, style = TextStyle(color = Color.White), modifier = Modifier.align(Alignment.TopCenter).background(Color.Black).padding(8.dp))
@@ -132,7 +144,7 @@ fun PhoneScreen(
             ),
         )
         if (panel == Panel.NONE) {
-            RoomKeyRow(keysFor(roomKeys, game.room, game.writing), ::press, Modifier.align(BESIDE_THE_INPUT_LINE))
+            RoomKeyRow(buttonsFor(roomKeys, game.room, game.writing), ::press, Modifier.align(BESIDE_THE_INPUT_LINE))
         }
         if (panel == Panel.LANGUAGES && languages != null) {
             Row(Modifier.align(Alignment.TopCenter)) { LanguageRow(languages, onClose = ::resume) }
@@ -149,20 +161,22 @@ fun PhoneScreen(
 // In basso, a destra del testo che il gioco scrive nella riga dei comandi.
 private val BESIDE_THE_INPUT_LINE = BiasAlignment(horizontalBias = 0.6f, verticalBias = 1f)
 
-// I tasti che servono in questa stanza. Le lettere solo quando il gioco ne aspetta una:
-// altrimenti finirebbero nella riga dei comandi.
-internal fun keysFor(roomKeys: List<RoomKeys>, room: Int, writing: Writing): List<String> =
-    roomKeys.filter { room in it.rooms }.flatMap { it.keys }.filter { name ->
+// I pulsanti che servono in questa stanza, con i tasti che premono. Dove si scrivono comandi solo i tasti F:
+// una lettera finirebbe nella riga dei comandi.
+internal fun buttonsFor(roomKeys: List<RoomKeys>, room: Int, writing: Writing): Map<String, List<AgiKey>> {
+    val buttons = roomKeys.filter { room in it.rooms }.flatMap { it.buttons.entries }
+    return buttons.filter { (_, keys) ->
         when (writing) {
-            Writing.COMMAND -> name.length > 1
-            Writing.SINGLE_KEY -> name.length == 1
+            Writing.COMMAND -> keys.all { it.startsWith("F") }
+            Writing.SINGLE_KEY -> keys.none { it.startsWith("F") }
             else -> false
         }
-    }
+    }.associate { (label, keys) -> label to keys.map(::agiKeyNamed) }
+}
 
 @Composable
-private fun RoomKeyRow(names: List<String>, onPress: (AgiKey) -> Unit, modifier: Modifier) {
+private fun RoomKeyRow(buttons: Map<String, List<AgiKey>>, onPress: (AgiKey) -> Unit, modifier: Modifier) {
     Row(modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        for (name in names) BarButton(name) { onPress(agiKeyNamed(name)) }
+        for ((label, keys) in buttons) BarButton(label) { keys.forEach(onPress) }
     }
 }

@@ -2,6 +2,7 @@ package io.github.michelelopsdev.agirebirth.ui
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.floor
 
 // I controlli sopra il gioco. id è il nome nelle impostazioni salvate: non va cambiato.
 enum class TouchControl(val id: String, val size: Dp) {
@@ -23,6 +24,14 @@ object TouchLayout {
     // La scala intera più grande per un'immagine che lasci side pixel a ogni lato; mai sotto 1.
     fun scale(width: Int, height: Int, imageWidth: Int, imageHeight: Int, side: Int = 0): Int =
         maxOf(1, minOf((width - 2 * side) / imageWidth, height / imageHeight))
+
+    // Quale punto dell'immagine è stato toccato; null se il tocco è nel nero intorno.
+    fun touchedPoint(touchX: Float, touchY: Float, width: Int, height: Int, imageWidth: Int, imageHeight: Int, side: Int = 0): Pair<Int, Int>? {
+        val scale = scale(width, height, imageWidth, imageHeight, side)
+        val x = floor((touchX - (width - imageWidth * scale) / 2) / scale).toInt()
+        val y = floor((touchY - (height - imageHeight * scale) / 2) / scale).toInt()
+        return if (x in 0 until imageWidth && y in 0 until imageHeight) x to y else null
+    }
 
     // La croce in mezzo alla banda di sinistra, i pulsanti in colonna in quella di destra.
     // sideFraction è la larghezza di una banda rispetto allo schermo.

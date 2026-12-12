@@ -1,0 +1,4 @@
+{
+  "whole": ["guarda", "siediti", "alzati"],
+  "toFinish": ["guarda", "prendi", "apri", "chiudi", "parla con", "dai", "usa", "leggi", "compra", "bussa", "premi"]
+}

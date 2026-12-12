@@ -1,0 +1,4 @@
+{
+  "whole": ["look", "sit down", "stand up"],
+  "toFinish": ["look at", "take", "open", "close", "talk to", "give", "use", "read", "buy", "knock", "push"]
+}

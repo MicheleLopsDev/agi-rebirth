@@ -5,8 +5,9 @@
       "device": "phone",
       "lines": [
         "Croce: Larry cammina finché la tieni premuta. Puoi scorrere da una direzione all'altra.",
-        "Tocca lo schermo: chiude i messaggi e sceglie la voce di un menu.",
-        "Scrivi: apre la tastiera. Il gioco si ferma mentre scrivi.",
+        "Tocca un punto dello schermo: Larry ci va in linea retta, e si ferma se trova un ostacolo.",
+        "Con un messaggio o un menu aperto il tocco vale Invio.",
+        "Scrivi: apre la tastiera. Il gioco si ferma mentre scrivi. + Parole: i comandi più usati, già pronti.",
         "Oggetti: che cosa hai in tasca. Menu: salvare, caricare e altro; ci si muove con la croce.",
         "Tasti: da F1 a F10, la lingua, gli altri giochi, e i controlli da spostare o rendere trasparenti."
       ]

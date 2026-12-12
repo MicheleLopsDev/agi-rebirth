@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Blocco 9c: si tocca un punto e Larry ci va, parole pronte con "+ Parole", pulsante per saltare il quiz; 311 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9c-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | Blocco 9b: sul telefono si scrivono i comandi, si risponde alle domande e al quiz, ci sono i tasti F, la traduzione e la schermata di aiuto; 302 test, provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9b-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | L'app si apre sull'elenco dei 14 giochi AGI; si gioca solo Larry, gli altri dicono "gioco ancora non supportato" | [L'elenco dei giochi](18-elenco-dei-giochi.md) |
 | 2026-12-12 | Blocco 9a: sul telefono si sceglie la cartella del gioco e Larry cammina con la croce; i controlli si spostano e si fanno trasparenti; provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9a-fatto-da-provare-sul-telefono-vero) |
@@ -81,7 +82,7 @@ Le fasi da 0 a 7 sono concluse: si gioca sul PC, in inglese e in italiano, e il 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Fase 8, Android**: provare i blocchi 9a e 9b sul telefono del maintainer, poi il 9c, pannello "+" e tocco per camminare ([Sessione 9](17-sessione-9-telefono.md#blocchi)).
+2. **Fase 8, Android**: provare i blocchi 9a, 9b e 9c sul telefono del maintainer, poi il 9d, suono e partita al sicuro ([Sessione 9](17-sessione-9-telefono.md#blocchi)).
 3. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
 
 ## Decisioni aperte

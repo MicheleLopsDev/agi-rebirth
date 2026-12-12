@@ -5,8 +5,9 @@
       "device": "phone",
       "lines": [
         "Pad: Larry walks while you hold it. You can slide from one direction to another.",
-        "Tap the screen: closes messages and picks a menu item.",
-        "Scrivi (write): opens the keyboard. The game stops while you type.",
+        "Tap a spot on the screen: Larry walks there in a straight line, and stops if something is in the way.",
+        "With a message or a menu open, a tap is Enter.",
+        "Scrivi (write): opens the keyboard. The game stops while you type. + Parole (words): the most used commands.",
         "Oggetti (items): what you are carrying. Menu: save, restore and more; move with the pad.",
         "Tasti (keys): F1 to F10, the language, the other games, and controls you can move or make transparent."
       ]

@@ -4,6 +4,7 @@ import io.github.michelelopsdev.agirebirth.engine.picture.PicturePlanes
 import io.github.michelelopsdev.agirebirth.engine.save.MemorySaveSlots
 import io.github.michelelopsdev.agirebirth.engine.save.SaveSlots
 import io.github.michelelopsdev.agirebirth.engine.save.SavedGame
+import io.github.michelelopsdev.agirebirth.engine.screen.Font8x8
 import io.github.michelelopsdev.agirebirth.engine.screen.ScreenPainter
 import io.github.michelelopsdev.agirebirth.engine.sound.SoundResource
 import io.github.michelelopsdev.agirebirth.engine.text.CommandTranslator
@@ -140,6 +141,14 @@ class Interpreter(
     fun resume(saved: SavedGame) = saver.putBack(saved)
 
     fun pressKey(key: AgiKey) = keyboard.press(key)
+
+    // Un tocco sullo schermo può far camminare Larry. Con un messaggio aperto o una domanda no.
+    val canWalk: Boolean get() = question == null && !keyboard.blocked && motion.canWalk
+
+    // x e y sono punti dello schermo di 320x200.
+    fun walkTo(x: Int, y: Int) {
+        if (canWalk) motion.walkTo(x / 2, y - texts.roomRow * Font8x8.SIZE)
+    }
 
     suspend fun cycle() {
         if (quit) return

@@ -50,6 +50,7 @@ class GameSaver(
         objects.drawAgain(saved.pictures)
         for ((number, values) in saved.objects) screen.objects[number].restore(values, loadView)
         screen.horizon = saved.settings.getValue(HORIZON)
+        motion.resetForRoom()
         motion.playerControl = saved.settings[PLAYER_CONTROL] != 0
         motion.block = saved.block?.let { (left, top, right, bottom) -> Block(left, top, right, bottom) }
         logics.startPositions.clear()

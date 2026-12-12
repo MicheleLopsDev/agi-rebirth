@@ -77,6 +77,14 @@ class RunningGame(
         if (!paused || key == AgiKey.RELEASED) interpreter.pressKey(key)
     }
 
+    // Un tocco sullo schermo, in punti del gioco; null fuori dall'immagine. Larry va lì. Se non può camminare
+    // il tocco vale Invio: chiude i messaggi e sceglie dai menu.
+    fun touch(place: Pair<Int, Int>?) {
+        if (paused) return
+        if (!interpreter.canWalk) press(AgiKey.ENTER)
+        else place?.let { (x, y) -> interpreter.walkTo(x, y) }
+    }
+
     // Scrive al posto della tastiera: una frase o una risposta con Invio, oppure un tasto solo.
     fun write(text: String) {
         val letters = text.map { if (it in CURLY_APOSTROPHES) '\'' else it }.filter { it.code in 32..255 }

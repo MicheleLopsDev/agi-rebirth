@@ -44,6 +44,60 @@ class MotionTest {
     }
 
     @Test
+    fun `con un tocco Larry porta i piedi in quel punto e si ferma`() {
+        val ego = show(0, 50, 100)
+        motion.walkTo(70, 110)
+        cycles(50)
+        assertEquals(70 to 110, ego.x + ego.width / 2 to ego.y)
+        assertEquals(0, state.variable(GameState.EGO_DIRECTION))
+    }
+
+    @Test
+    fun `una freccia o il gioco che lo ferma valgono più del tocco`() {
+        val ego = show(0, 50, 100)
+        motion.walkTo(150, 100)
+        cycles(3)
+        walkEgo(0)
+        cycles(5)
+        assertEquals(53, ego.x)
+    }
+
+    @Test
+    fun `davanti a un ostacolo Larry si ferma, e non riparte da solo`() {
+        val ego = show(0, 50, 100)
+        val obstacle = show(1, 60, 100)
+        motion.walkTo(100, 100)
+        cycles(20)
+        assertEquals(0, state.variable(GameState.EGO_DIRECTION))
+        val stopped = ego.x
+        obstacle.placeAt(60, 150)
+        cycles(20)
+        assertEquals(stopped, ego.x)
+    }
+
+    @Test
+    fun `un tocco oltre il bordo fa uscire Larry`() {
+        show(0, 5, 100)
+        motion.walkTo(0, 100)
+        var edge = 0
+        repeat(10) {
+            cycles(1)
+            edge = maxOf(edge, state.variable(GameState.EGO_EDGE))
+        }
+        assertEquals(ScreenEdge.LEFT, edge)
+    }
+
+    @Test
+    fun `se lo guida il gioco il tocco non conta`() {
+        val ego = show(0, 50, 100)
+        motion.playerControl = false
+        motion.walkTo(100, 100)
+        motion.playerControl = true
+        cycles(5)
+        assertEquals(50, ego.x)
+    }
+
+    @Test
     fun `con step time 3 si muove un ciclo su tre`() {
         val ego = show(0, 50, 100)
         ego.stepTime = 3

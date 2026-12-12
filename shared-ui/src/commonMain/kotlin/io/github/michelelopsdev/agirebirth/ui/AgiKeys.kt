@@ -18,10 +18,12 @@ fun agiKeyFor(event: KeyEvent, answering: Boolean = false): AgiKey? {
     return if (character in 1..255) AgiKey(character) else null
 }
 
-// Un tasto scritto nei file JSON: "F4", oppure una lettera.
-fun agiKeyNamed(name: String): AgiKey {
-    val function = name.removePrefix("F").toIntOrNull()
-    return if (function != null) AgiKey.function(function) else AgiKey(name.single().code)
+// Un tasto scritto nei file JSON: "F4", "Alt-X", "Enter", oppure una lettera.
+fun agiKeyNamed(name: String): AgiKey = when {
+    name == "Enter" -> AgiKey.ENTER
+    name.startsWith("Alt-") -> AgiKey.alt(name.last()) ?: error("Tasto sconosciuto: $name")
+    name.length > 1 -> AgiKey.function(name.removePrefix("F").toInt())
+    else -> AgiKey(name.single().code)
 }
 
 // In ordine: il posto di un tasto è la sua cifra.
