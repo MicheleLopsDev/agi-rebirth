@@ -13,6 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
+| 2026-12-12 | Il maintainer ha provato la sessione 8 sul PC: funziona. Concluse la sessione 8 e la fase 7 | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md) |
 | 2026-12-12 | Sessione 8, blocco 8d: pacchetto di traduzione (`--pack`), "Lingua" nella finestra, cambio di lingua senza perdere la partita; 279 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8d-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8c: i salvataggi in dodici posti, con descrizione; si riprende anche dopo aver chiuso la finestra; 270 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8c-fatto) |
 | 2026-12-12 | Sessione 8, blocco 8b: i comandi in italiano (982 voci); la partita di prova si gioca in italiano; 255 test | [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#blocco-8b-fatto) |
@@ -64,13 +65,14 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 ## In corso
 
-La sessione 8: l'italiano e i salvataggi.
+Niente: le fasi da 0 a 7 sono concluse. Si gioca sul PC, in inglese e in italiano.
 
 ## Prossimi passi
 
 1. **Il maintainer, se vuole, rilegge la traduzione** nel foglio `games/lsl1/catalog/lsl1-it.csv` (colonna `traduzione`); le correzioni tornano nel foglio, che resta la fonte.
-2. **Il maintainer prova la sessione 8 sul PC**: importare `games/lsl1/lsl1-it-1.zip` da **Lingua**, scrivere comandi in italiano, salvare con F5 e riprendere con F7 (dal titolo: Alt-X, poi F7).
+2. **La partita completa**: il test automatico arriva a 20 punti su 222, dalla strada alle scale del retro. Va portato fino al finale ([Architettura](06-architettura.md#5-come-si-verifica)).
 3. **Fase 8, Android**: prima un documento su come si gioca sul telefono ([Architettura](06-architettura.md#7-punti-da-decidere-più-avanti)).
+4. **Fase 9, rifiniture e release**: pacchetto per il PC con Java incluso, APK, schermata Informazioni con licenze e crediti.
 
 ## Decisioni aperte
 
