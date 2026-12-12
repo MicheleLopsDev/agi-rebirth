@@ -6,6 +6,7 @@ Ogni scelta con data e motivo, le più recenti in cima. Una scelta superata rest
 
 | Data | Scelta | Motivo |
 | --- | --- | --- |
+| 2026-12-12 | I controlli sul telefono si **spostano** e si fanno **più o meno trasparenti**, come in Open Mutant Rebirth | Richiesta del maintainer |
 | 2026-12-12 | Sul telefono: **solo in orizzontale**, croce a 8 direzioni e tocco per camminare, tastiera con il pannello "+", gioco fermo mentre si scrive, **schermata di aiuto** con i comandi e le cose utili; le classi le scrive l'assistente (vedi [Sessione 9](17-sessione-9-telefono.md)) | Orizzontale e aiuto sono scelte del maintainer, il resto le opzioni consigliate |
 | 2026-12-12 | L'indirizzo dei testi è **logica + messaggio** (`53.12`), `object.5` per i nomi degli oggetti e `view.101` per le loro descrizioni | Era l'opzione consigliata; fisso per una release, come l'indirizzo in Zork, e ora lo usa l'interprete |
 | 2026-12-12 | Sessione 8: le classi le scrive tutte l'assistente; **dodici posti** per i salvataggi, come nell'originale; il **quiz resta tradotto com'è**, con Alt-X per saltarlo; i **pacchetti di traduzione restano in locale**: se e dove pubblicarli si decide prima della release, perché il testo di Larry è commerciale (vedi [Sessione 8](15-sessione-8-italiano-e-salvataggi.md#4-scelte)) | Scelta del maintainer |

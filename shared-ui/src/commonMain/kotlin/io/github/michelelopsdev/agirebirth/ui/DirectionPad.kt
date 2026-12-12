@@ -24,9 +24,9 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 // La croce a 8 direzioni. Larry cammina finché il dito resta giù; facendolo scorrere cambia direzione
-// senza staccarlo, e al centro si ferma.
+// senza staccarlo, e al centro si ferma. Con enabled = false si vede soltanto.
 @Composable
-fun DirectionPad(onPress: (AgiKey) -> Unit, modifier: Modifier = Modifier) {
+fun DirectionPad(onPress: (AgiKey) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val press by rememberUpdatedState(onPress)
     var pressed: AgiKey? by remember { mutableStateOf(null) }
     fun change(direction: AgiKey?) {
@@ -37,7 +37,8 @@ fun DirectionPad(onPress: (AgiKey) -> Unit, modifier: Modifier = Modifier) {
     Canvas(
         modifier
             .semantics { contentDescription = "Croce per camminare" }
-            .pointerInput(Unit) {
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val finger = awaitFirstDown()
                     finger.consume()

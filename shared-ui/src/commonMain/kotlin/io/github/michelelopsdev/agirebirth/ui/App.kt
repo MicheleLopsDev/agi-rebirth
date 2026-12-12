@@ -44,6 +44,7 @@ fun App(
             pickTranslation = pickTranslation,
             saveSlots = remember(installed) { SaveStore(dataFolder, installed) },
             touch = touch,
+            settingsPath = "$dataFolder/settings.properties",
         )
         return
     }
@@ -64,6 +65,7 @@ private fun InstalledGame(
     pickTranslation: ((onPicked: (ByteArray) -> Unit) -> Unit)?,
     saveSlots: SaveSlots,
     touch: Boolean,
+    settingsPath: String,
 ) {
     val font = remember { loadGameFont() }
     fun newGame(room: Int? = null, resumeFrom: SavedGame? = null) =
@@ -104,7 +106,7 @@ private fun InstalledGame(
 
     val running = game
     if (running != null && touch) {
-        PhoneScreen(running, onStart = ::start)
+        PhoneScreen(running, settingsPath, onStart = ::start)
     } else if (running != null) {
         GameWindow(
             running,

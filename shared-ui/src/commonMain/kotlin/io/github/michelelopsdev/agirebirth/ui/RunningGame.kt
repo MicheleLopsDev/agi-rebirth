@@ -52,6 +52,9 @@ class RunningGame(
     private var lastStop = TimeSource.Monotonic.markNow()
     private var late = 0L
 
+    // Il gioco resta fermo dov'è, finché non torna false.
+    var paused = false
+
     // Il gioco aspetta la risposta a una domanda.
     val asking: Boolean get() = interpreter.asking
 
@@ -95,6 +98,7 @@ class RunningGame(
         val wanted = milliseconds - late
         // Almeno 1 millesimo: la finestra deve poter disegnare e leggere i tasti.
         delay(maxOf(1, wanted - lastStop.elapsedNow().inWholeMilliseconds))
+        while (paused) delay(PAUSE_CHECK)
         late = (lastStop.elapsedNow().inWholeMilliseconds - wanted).coerceIn(0, MOST_LATE)
         lastStop = TimeSource.Monotonic.markNow()
     }
@@ -125,6 +129,7 @@ class RunningGame(
     private companion object {
         // Se il PC si blocca più a lungo, il gioco non corre per recuperare.
         const val MOST_LATE = 200L
+        const val PAUSE_CHECK = 50L
     }
 }
 

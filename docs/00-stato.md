@@ -13,7 +13,7 @@ Il repository è avviato con README, licenza GPLv3, `.gitignore`, `.gitattribute
 
 | Data | Cosa | Documento |
 | --- | --- | --- |
-| 2026-12-12 | Blocco 9a: sul telefono si sceglie la cartella del gioco e Larry cammina con la croce; provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9a-fatto-da-provare-sul-telefono-vero) |
+| 2026-12-12 | Blocco 9a: sul telefono si sceglie la cartella del gioco e Larry cammina con la croce; i controlli si spostano e si fanno trasparenti; provato sull'emulatore | [Sessione 9](17-sessione-9-telefono.md#blocco-9a-fatto-da-provare-sul-telefono-vero) |
 | 2026-12-12 | Analisi della fase Android: come si gioca sul telefono: solo in orizzontale, con una schermata di aiuto | [Sessione 9](17-sessione-9-telefono.md) |
 | 2026-12-12 | **Partita completa finita: 222 punti su 222 in italiano**, dal bar al finale; pacchetto locale versione 3 | [Partita completa](16-partita-completa.md) |
 | 2026-12-12 | Partita completa, pezzo 7: le pillole, 154 punti; chiuso il pezzo 6 con altre frasi dei comandi | [Partita completa](16-partita-completa.md) |

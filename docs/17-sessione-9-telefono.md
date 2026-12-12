@@ -86,6 +86,14 @@ Chiesta dal maintainer. Il pulsante **Aiuto** la apre, e il gioco intanto si fer
 
 Non svela la soluzione. I testi stanno in `help_it.json` e `help_en.json`, come in Z-Machine Rebirth. L'aiuto originale del gioco resta su F1.
 
+### 6. Controlli spostabili e trasparenti
+
+Chiesti dal maintainer dopo il blocco 9a, come in Open Mutant Rebirth. I controlli stanno sopra il gioco, e il pulsante **Tasti** apre una barra; intanto il gioco si ferma.
+
+- **Sposta**: ogni controllo prende un bordo giallo e si trascina dove si vuole. **Blocca** salva le posizioni, **Ripristina** torna a quelle di partenza.
+- **Trasparenza**: da 0% a 80%, a passi di 10. Più in là non si vedrebbero più.
+- Le scelte restano in `settings.properties`. Le posizioni sono frazioni dello schermo, quindi valgono su ogni telefono.
+
 ## Il resto, senza scelte da fare
 
 - **Messaggi**: un tocco sullo schermo vale Invio. Larry non si muove con quel tocco.
@@ -138,13 +146,19 @@ Ogni blocco finisce con una prova sul telefono vero.
 ## Blocco 9a: fatto, da provare sul telefono vero
 
 - **`MainActivity`** apre il selettore delle cartelle, nasconde le barre di sistema e tiene acceso lo schermo. **`GameFolderReader`** legge i file scelti.
-- **`PhoneScreen`**: la croce a sinistra, il gioco al centro, i pulsanti a destra. I lati sono stretti apposta: su 2400x1080 il gioco ci sta ingrandito 5 volte.
+- **`PhoneScreen`**: la croce a sinistra, il gioco al centro, i pulsanti a destra. Ai lati restano almeno 120 dp: su 2400x1080 il gioco ci sta ingrandito 5 volte, sul razr del maintainer (2992x1224) 6.
 - **`DirectionPad`**: il dito può scorrere da una direzione all'altra senza staccarsi; al centro Larry si ferma.
 - **`AgiKey.RELEASED`**, nel motore: il dito che si alza. Ferma Larry anche se intanto si è aperto un messaggio, ma non chiude il messaggio.
 - **`GameKeyboard`**: i tasti del PC, spostati da `GameWindow`, così vanno anche con una tastiera collegata al telefono.
 - Un tocco sullo schermo chiude i messaggi. Durante una domanda non fa niente, per non mandare una risposta vuota.
-- I pulsanti **Dal titolo** e **Dalla strada** servono solo alle prove, finché non si può rispondere al quiz (9b).
+- I comandi **Dal titolo** e **Dalla strada**, nella barra che si apre con **Tasti**, servono solo alle prove, finché non si può rispondere al quiz (9b).
 
-**287 test**, tutti verdi. Provato sull'emulatore con Android 16: cartella sbagliata e cartella giusta, camminata, messaggi, uscita e ritorno nell'app.
+**Aggiunta: controlli spostabili e trasparenti** ([punto 6](#6-controlli-spostabili-e-trasparenti)):
+
+- **`TouchControls`** disegna i controlli sopra il gioco, la barra di **Tasti** e il trascinamento. Ci sono già anche **Menu** e **Oggetti**.
+- **`TouchLayout`**: dove stanno se nessuno li sposta. **`TouchSettings`**: trasparenza e posizioni, salvate in `settings.properties`.
+- **`RunningGame.paused`**: il gioco sta fermo mentre si sistemano i controlli. Servirà anche per scrivere.
+
+**293 test**, tutti verdi. Provato sull'emulatore con Android 16: cartella sbagliata e cartella giusta, camminata, messaggi, uscita e ritorno nell'app, controlli spostati che restano al loro posto dopo il riavvio.
 
 Per provarlo: copiare la cartella del gioco sul telefono, per esempio in `Documenti/larry`. Android non permette di scegliere la cartella `Download` intera, ma una cartella dentro sì.
